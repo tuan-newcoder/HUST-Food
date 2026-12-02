@@ -5,20 +5,29 @@ import {
   getPlaces,
   getNearbyPlaces,
   getPlaceById,
+  createPlace,
+  updatePlace,
+  deletePlace,
 } from "../services/place.service";
+
+import {
+  createPlaceSchema,
+  updatePlaceSchema,
+  validateBody,
+} from "../utils/place.validation";
+
+import { AppError } from "../utils/AppError";
 
 // ==========================================
 // HÀM HỖ TRỢ
 // ==========================================
 
-// Lấy query parameter kiểu string
 const getQueryString = (req: Request, key: string): string | undefined => {
   const value = req.query[key];
 
   return typeof value === "string" ? value : undefined;
 };
 
-// Lấy query parameter kiểu number
 const getQueryNumber = (
   req: Request,
   key: string,
@@ -37,7 +46,6 @@ const getQueryNumber = (
   return Number(value);
 };
 
-// Trả lỗi validation
 const sendValidationError = (res: Response, message: string): void => {
   res.status(400).json({
     success: false,
@@ -50,7 +58,7 @@ const sendValidationError = (res: Response, message: string): void => {
 
 // ==========================================
 // F06: GET /api/v1/places
-// Lấy danh sách quán ăn
+// LẤY DANH SÁCH QUÁN ĂN
 // ==========================================
 
 export const getPlacesController = async (
@@ -59,7 +67,6 @@ export const getPlacesController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    // Lấy các tham số lọc từ Frontend
     const query = {
       q: getQueryString(req, "q"),
       category: getQueryString(req, "category"),
@@ -69,10 +76,8 @@ export const getPlacesController = async (
       limit: getQueryString(req, "limit"),
     };
 
-    // Gọi Service lấy danh sách quán
     const result = await getPlaces(query);
 
-    // Trả kết quả thành công
     res.status(200).json({
       success: true,
       message: "Lấy danh sách quán ăn thành công",
@@ -86,7 +91,7 @@ export const getPlacesController = async (
 
 // ==========================================
 // F11 - F13: GET /api/v1/places/nearby
-// Tìm quán ăn gần vị trí GPS
+// TÌM QUÁN ĂN THEO VỊ TRÍ GPS
 // ==========================================
 
 export const getNearbyPlacesController = async (
@@ -95,39 +100,34 @@ export const getNearbyPlacesController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    // Lấy tọa độ GPS
     const lat = getQueryNumber(req, "lat");
     const lng = getQueryNumber(req, "lng");
 
-    // Bán kính mặc định 1500 mét
     const radius = getQueryNumber(req, "radius", 1500);
 
-    // Số lượng quán tối đa
     const limit = getQueryNumber(req, "limit", 50);
 
-    // Các bộ lọc
     const category = getQueryString(req, "category") ?? "ALL";
 
     const maxPrice = getQueryNumber(req, "maxPrice");
-    const minRating = getQueryNumber(req, "minRating");
 
-    // ======================================
-    // VALIDATION
-    // ======================================
+    const minRating = getQueryNumber(req, "minRating");
 
     // Kiểm tra vĩ độ
     if (lat === undefined || !Number.isFinite(lat) || lat < -90 || lat > 90) {
       sendValidationError(res, "lat phải nằm trong khoảng -90 đến 90");
+
       return;
     }
 
     // Kiểm tra kinh độ
     if (lng === undefined || !Number.isFinite(lng) || lng < -180 || lng > 180) {
       sendValidationError(res, "lng phải nằm trong khoảng -180 đến 180");
+
       return;
     }
 
-    // Kiểm tra bán kính tìm kiếm
+    // Kiểm tra bán kính
     if (
       radius === undefined ||
       !Number.isFinite(radius) ||
@@ -135,6 +135,7 @@ export const getNearbyPlacesController = async (
       radius > 5000
     ) {
       sendValidationError(res, "radius phải từ 500 đến 5000 mét");
+
       return;
     }
 
@@ -146,6 +147,7 @@ export const getNearbyPlacesController = async (
       limit > 50
     ) {
       sendValidationError(res, "limit phải là số nguyên từ 1 đến 50");
+
       return;
     }
 
@@ -155,6 +157,7 @@ export const getNearbyPlacesController = async (
       (!Number.isFinite(maxPrice) || maxPrice < 0)
     ) {
       sendValidationError(res, "maxPrice không hợp lệ");
+
       return;
     }
 
@@ -164,6 +167,7 @@ export const getNearbyPlacesController = async (
       (!Number.isFinite(minRating) || minRating < 0 || minRating > 5)
     ) {
       sendValidationError(res, "minRating phải từ 0 đến 5");
+
       return;
     }
 
@@ -179,13 +183,11 @@ export const getNearbyPlacesController = async (
 
     if (!allowedCategories.includes(category)) {
       sendValidationError(res, "Danh mục quán không hợp lệ");
+
       return;
     }
 
-    // ======================================
-    // GỌI SERVICE
-    // ======================================
-
+    // Gọi Service tìm kiếm
     const places = await getNearbyPlaces({
       lat,
       lng,
@@ -196,7 +198,6 @@ export const getNearbyPlacesController = async (
       minRating,
     });
 
-    // Trả kết quả
     res.status(200).json({
       success: true,
       message: "Tìm quán ăn gần vị trí thành công",
@@ -209,7 +210,7 @@ export const getNearbyPlacesController = async (
 
 // ==========================================
 // F07: GET /api/v1/places/:id
-// Xem chi tiết quán ăn
+// LẤY CHI TIẾT QUÁN ĂN
 // ==========================================
 
 export const getPlaceDetailController = async (
@@ -218,37 +219,128 @@ export const getPlaceDetailController = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    // Lấy ID quán từ URL
     const { id } = req.params;
 
-    // Kiểm tra ObjectId
     if (typeof id !== "string" || !Types.ObjectId.isValid(id)) {
-      sendValidationError(res, "ID quán ăn không hợp lệ");
-      return;
+      throw new AppError(400, "VALIDATION_ERROR", "ID quán ăn không hợp lệ");
     }
 
-    // Gọi Service tìm quán ăn
     const place = await getPlaceById(id);
 
-    // Không tìm thấy quán
     if (!place) {
-      res.status(404).json({
-        success: false,
-        error: {
-          code: "NOT_FOUND",
-          message: "Không tìm thấy quán ăn",
-        },
-      });
-      return;
+      throw new AppError(404, "NOT_FOUND", "Không tìm thấy quán ăn");
     }
 
-    // Trả thông tin chi tiết
     res.status(200).json({
       success: true,
       message: "Lấy chi tiết quán ăn thành công",
       data: {
         place,
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==========================================
+// F08: POST /api/v1/places
+// THÊM QUÁN ĂN
+// ==========================================
+
+export const createPlaceController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    // Kiểm tra dữ liệu gửi lên
+    const input = validateBody(createPlaceSchema, req.body);
+
+    // Lấy ID người dùng từ middleware
+    const userId = res.locals.user.id;
+
+    // Gọi Service tạo quán ăn
+    const place = await createPlace(input, userId);
+
+    res.status(201).json({
+      success: true,
+      message: "Thêm quán ăn thành công",
+      data: {
+        place,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==========================================
+// F08: PUT /api/v1/places/:id
+// CẬP NHẬT QUÁN ĂN
+// ==========================================
+
+export const updatePlaceController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    // Kiểm tra ID quán ăn
+    if (typeof id !== "string" || !Types.ObjectId.isValid(id)) {
+      throw new AppError(400, "VALIDATION_ERROR", "ID quán ăn không hợp lệ");
+    }
+
+    // Kiểm tra dữ liệu cập nhật
+    const input = validateBody(updatePlaceSchema, req.body);
+
+    const userId = res.locals.user.id;
+    const role = res.locals.user.role;
+
+    // Gọi Service cập nhật
+    const place = await updatePlace(id, input, userId, role);
+
+    res.status(200).json({
+      success: true,
+      message: "Cập nhật quán ăn thành công",
+      data: {
+        place,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==========================================
+// F08, F24: DELETE /api/v1/places/:id
+// XÓA QUÁN ĂN
+// ==========================================
+
+export const deletePlaceController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    // Kiểm tra ID quán ăn
+    if (typeof id !== "string" || !Types.ObjectId.isValid(id)) {
+      throw new AppError(400, "VALIDATION_ERROR", "ID quán ăn không hợp lệ");
+    }
+
+    const role = res.locals.user.role;
+
+    // Gọi Service xóa quán ăn
+    const result = await deletePlace(id, role);
+
+    res.status(200).json({
+      success: true,
+      message: "Xóa quán ăn thành công",
+      data: result,
     });
   } catch (error) {
     next(error);
