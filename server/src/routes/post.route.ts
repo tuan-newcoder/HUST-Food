@@ -9,7 +9,7 @@ import { POST_TYPES, RECIPE_DIFFICULTIES } from '../constants/enums';
 const router = Router();
 
 const recipeInfoSchema = z.object({
-  cookingTimeMinutes: z.number().min(1).optional(),
+  cookingTimeMinutes: z.number().min(0).optional(),
   estimatedCost: z.number().min(0).optional(),
   servings: z.number().min(1).optional(),
   difficulty: z.enum(RECIPE_DIFFICULTIES).optional(),
@@ -17,7 +17,7 @@ const recipeInfoSchema = z.object({
     .array(
       z.object({
         name: z.string().min(1),
-        amount: z.string().min(1),
+        amount: z.string().optional().default(''),
       })
     )
     .optional(),

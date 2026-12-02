@@ -45,12 +45,14 @@ export function parseComposerText(raw: string) {
 }
 
 export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClose, onPostCreated }) => {
-  const { user } = useAuthStore();
+  const { user, accessToken, updateUser } = useAuthStore();
+  const isDemoMode = !accessToken || accessToken === 'demo_access_token';
   const places = usePlaceStore((s) => s.places);
 
   const [postType, setPostType] = useState<PostType>('EXPERIENCE');
   const [text, setText] = useState('');
   const [images, setImages] = useState<string[]>([]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [placeId, setPlaceId] = useState<string>('');
   const [showRecipeExtra, setShowRecipeExtra] = useState(false);
   const [ingredientsText, setIngredientsText] = useState('');
@@ -65,6 +67,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
   const reset = () => {
     setText('');
     setImages([]);
+    setImageFiles([]);
     setPlaceId('');
     setIngredientsText('');
     setCookingTime('');
@@ -75,8 +78,9 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
     if (!files) return;
     const room = MAX_IMAGES - images.length;
     if (files.length > room) toast.warning(`Tối đa ${MAX_IMAGES} ảnh cho mỗi bài viết`);
-    // Xem trước cục bộ; khi có API dùng postService.uploadImages để lấy URL Cloudinary
-    setImages((prev) => [...prev, ...Array.from(files).slice(0, room).map((f) => URL.createObjectURL(f))]);
+    const picked = Array.from(files).slice(0, room);
+    setImageFiles((prev) => [...prev, ...picked]);
+    setImages((prev) => [...prev, ...picked.map((f) => URL.createObjectURL(f))]);
   };
 
   const buildRecipeInfo = (): RecipeInfo | undefined => {
@@ -108,23 +112,43 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
     }
     setIsLoading(true);
 
+    const validPlaceId =
+      postType === 'EXPERIENCE' && placeId && /^[a-f\d]{24}$/i.test(placeId)
+        ? placeId
+        : null;
+
+    let uploadedImages: string[] = [];
+    if (!isDemoMode && imageFiles.length > 0) {
+      try {
+        const uploadRes = await postService.uploadImages(imageFiles);
+        uploadedImages = uploadRes.data?.urls || [];
+      } catch {
+        toast.error('Không thể tải ảnh lên, vui lòng thử lại');
+        setIsLoading(false);
+        return;
+      }
+    }
+
+    const finalImages =
+      uploadedImages.length > 0
+        ? uploadedImages
+        : !isDemoMode
+          ? [DEFAULT_IMAGE[postType]]
+          : images.length > 0
+            ? images
+            : [DEFAULT_IMAGE[postType]];
+
     const payload = {
       postType,
       title: parsed.title,
       content: parsed.content,
-      images: images.length > 0 ? images : [DEFAULT_IMAGE[postType]],
+      images: finalImages,
       tags: parsed.tags,
-      placeId: postType === 'EXPERIENCE' && placeId ? placeId : null,
+      placeId: validPlaceId,
       recipeInfo: buildRecipeInfo(),
     };
 
-    try {
-      const res = await postService.createPost(payload);
-      if (res.data?.post) {
-        onPostCreated?.(res.data.post);
-      }
-    } catch {
-      // Backend chưa sẵn sàng → tạo bài offline để hiển thị ngay trên bảng tin
+    if (isDemoMode) {
       const mockPost: Post = {
         _id: 'post_' + Date.now(),
         authorId: user?._id || 'usr_hust_01',
@@ -136,7 +160,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
         },
         ...payload,
         place:
-          payload.placeId && selectedPlace
+          placeId && selectedPlace
             ? {
                 _id: selectedPlace._id,
                 name: selectedPlace.name,
@@ -151,13 +175,32 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
         createdAt: new Date().toISOString(),
       };
       onPostCreated?.(mockPost);
+      setIsLoading(false);
+      toast.success('Đã đăng bài viết lên bảng tin!');
+      reset();
+      onClose();
+      return;
+    }
+
+    try {
+      const res = await postService.createPost(payload);
+      if (res.data?.post) {
+        onPostCreated?.(res.data.post);
+      }
+      if (user) {
+        updateUser({ postsCount: (user.postsCount || 0) + 1 });
+      }
+      toast.success('Đã đăng bài viết lên bảng tin!');
+      reset();
+      onClose();
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data
+          ?.error?.message || 'Đăng bài viết thất bại, vui lòng thử lại';
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
-
-    toast.success('Đã đăng bài viết lên bảng tin!');
-    reset();
-    onClose();
   };
 
   const typeButton = (type: PostType, label: string, icon: React.ReactNode) => (

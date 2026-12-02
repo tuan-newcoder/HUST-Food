@@ -65,11 +65,11 @@ const PostSchema = new Schema<IPost>(
       index: true,
     },
     recipeInfo: {
-      cookingTimeMinutes: { type: Number, min: 1 },
+      cookingTimeMinutes: { type: Number, min: 0 },
       estimatedCost: { type: Number, min: 0 },
       servings: { type: Number, default: 1 },
       difficulty: { type: String, enum: RECIPE_DIFFICULTIES },
-      ingredients: [{ name: String, amount: String }],
+      ingredients: [{ name: String, amount: { type: String, default: '' } }],
       steps: [{ stepNumber: Number, instruction: String, imageUrl: String }],
     },
     metrics: {

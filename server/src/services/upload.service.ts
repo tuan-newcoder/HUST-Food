@@ -13,8 +13,10 @@ const isCloudinaryConfigured = (): boolean => {
       apiSecret &&
       cloudName !== 'your_cloud_name' &&
       cloudName !== 'hust-food-demo' &&
+      cloudName !== 'demo_cloud' &&
       apiKey !== 'your_cloudinary_api_key_here' &&
-      apiKey !== 'your_api_key'
+      apiKey !== 'your_api_key' &&
+      apiKey !== '123456789012345'
   );
 };
 
