@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Settings,
   LogOut,
@@ -22,6 +22,7 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { User } from '@/types/user.types';
 import { Post } from '@/types/post.types';
 import { useAuthStore, DEMO_USER } from '@/stores/useAuthStore';
+import { userService } from '@/services/userService';
 import { EditProfileModal } from '../components/EditProfileModal';
 import { FollowersModal } from '../components/FollowersModal';
 import { BookmarksList } from '../components/BookmarksList';
@@ -108,9 +109,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onSelectPost,
   onExploreMore,
 }) => {
-  const { user: currentAuthUser, logout } = useAuthStore();
+  const { user: currentAuthUser, accessToken, updateUser, logout } = useAuthStore();
   const profileUser: User = propUser || currentAuthUser || DEMO_USER;
   const isOwnProfile = currentAuthUser?._id === profileUser._id;
+  const isDemoMode = !accessToken || accessToken === 'demo_access_token';
 
   const [activeTab, setActiveTab] = useState<'posts' | 'places' | 'bookmarks'>('posts');
   const [postFilter, setPostFilter] = useState<'ALL' | 'EXPERIENCE' | 'RECIPE'>('ALL');
@@ -118,6 +120,43 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const [followersModalTitle, setFollowersModalTitle] = useState<'Người theo dõi' | 'Đang theo dõi' | null>(null);
   const [isFollowing, setIsFollowing] = useState(profileUser.isFollowing || false);
   const [followersCount, setFollowersCount] = useState(profileUser.followersCount);
+  const [userPosts, setUserPosts] = useState<Post[]>(isDemoMode ? SAMPLE_USER_POSTS : []);
+  const [isLoadingPosts, setIsLoadingPosts] = useState(false);
+
+  useEffect(() => {
+    if (isDemoMode || !profileUser.username) return;
+    let cancelled = false;
+
+    const fetchProfileAndPosts = async () => {
+      setIsLoadingPosts(true);
+      try {
+        const [profileRes, postsRes] = await Promise.all([
+          isOwnProfile
+            ? userService.getMe()
+            : userService.getUserProfile(profileUser.username),
+          userService.getUserPosts(profileUser.username, { postType: 'ALL', limit: 20 }),
+        ]);
+
+        if (cancelled) return;
+        if (isOwnProfile && profileRes.data?.user) {
+          updateUser(profileRes.data.user);
+        } else if (!isOwnProfile && profileRes.data?.user) {
+          setIsFollowing(Boolean(profileRes.data.user.isFollowing));
+          setFollowersCount(profileRes.data.user.followersCount);
+        }
+        setUserPosts(postsRes.data || []);
+      } catch {
+        if (!cancelled) setUserPosts([]);
+      } finally {
+        if (!cancelled) setIsLoadingPosts(false);
+      }
+    };
+
+    fetchProfileAndPosts();
+    return () => {
+      cancelled = true;
+    };
+  }, [isDemoMode, isOwnProfile, profileUser.username]);
 
   const handleToggleFollow = () => {
     setIsFollowing(!isFollowing);
@@ -125,7 +164,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     toast.success(isFollowing ? 'Đã hủy theo dõi' : `Đang theo dõi ${profileUser.fullName}`);
   };
 
-  const filteredPosts = SAMPLE_USER_POSTS.filter((p) => {
+  const filteredPosts = userPosts.filter((p) => {
     if (postFilter === 'ALL') return true;
     return p.postType === postFilter;
   });
@@ -262,7 +301,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
               <div className="min-h-[44px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
                 <span className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
-                  {profileUser.postsCount || SAMPLE_USER_POSTS.length}
+                  {profileUser.postsCount ?? userPosts.length}
                 </span>
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Bài viết</span>
               </div>
@@ -284,7 +323,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           )}
         >
           <Grid className="w-4 h-4" />
-          <span>Bài viết ({SAMPLE_USER_POSTS.length})</span>
+          <span>Bài viết ({isLoadingPosts ? '...' : userPosts.length})</span>
         </button>
 
         <button
