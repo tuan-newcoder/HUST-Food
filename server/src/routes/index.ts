@@ -1,0 +1,19 @@
+import { Router } from 'express';
+import authRoutes from './auth.route';
+import userRoutes from './user.route';
+import bookmarkRoutes from './bookmark.route';
+import postRoutes from './post.route';
+import commentRoutes from './comment.route';
+import uploadRoutes from './upload.route';
+
+const router = Router();
+
+// BE 1 Routes
+router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
+router.use('/bookmarks', bookmarkRoutes);
+router.use('/posts', postRoutes);
+router.use('/comments', commentRoutes);
+router.use('/upload', uploadRoutes);
+
+export default router;
