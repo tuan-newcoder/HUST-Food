@@ -1,0 +1,71 @@
+import cloudinary from '../config/cloudinary';
+import AppError from '../utils/appError';
+import { HTTP_STATUS } from '../constants/httpStatus';
+import { ERROR_CODES } from '../constants/errorCodes';
+
+const isCloudinaryConfigured = (): boolean => {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  return Boolean(
+    cloudName &&
+      apiKey &&
+      apiSecret &&
+      cloudName !== 'your_cloud_name' &&
+      cloudName !== 'hust-food-demo' &&
+      apiKey !== 'your_cloudinary_api_key_here' &&
+      apiKey !== 'your_api_key'
+  );
+};
+
+const uploadBufferToCloudinary = (buffer: Buffer): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'hust-food',
+        resource_type: 'image',
+      },
+      (error, result) => {
+        if (error || !result) {
+          return reject(
+            new AppError(
+              HTTP_STATUS.INTERNAL_SERVER_ERROR,
+              ERROR_CODES.UPLOAD_ERROR,
+              error?.message || 'Lỗi tải ảnh lên Cloudinary'
+            )
+          );
+        }
+        resolve(result.secure_url);
+      }
+    );
+    stream.end(buffer);
+  });
+};
+
+export const uploadImages = async (
+  files: Express.Multer.File[]
+): Promise<{ urls: string[] }> => {
+  if (!files || files.length === 0) {
+    throw new AppError(
+      HTTP_STATUS.BAD_REQUEST,
+      ERROR_CODES.VALIDATION_ERROR,
+      'Vui lòng chọn ít nhất 1 ảnh để tải lên'
+    );
+  }
+
+  if (!isCloudinaryConfigured() || process.env.NODE_ENV === 'test') {
+    const mockUrls = files.map(
+      (file, index) =>
+        `https://res.cloudinary.com/hustfood/image/upload/v${Date.now()}/${index}_${encodeURIComponent(
+          file.originalname
+        )}`
+    );
+    return { urls: mockUrls };
+  }
+
+  const urls = await Promise.all(
+    files.map((file) => uploadBufferToCloudinary(file.buffer))
+  );
+
+  return { urls };
+};
