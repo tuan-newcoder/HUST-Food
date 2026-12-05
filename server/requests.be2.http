@@ -1,0 +1,182 @@
+# =====================================================================
+# BE2 – Kiểm thử API Quán ăn & Bản đồ (F06 – F08, F11 – F13)
+# Cách chạy: cài extension "REST Client" trong VS Code,
+# bấm chữ "Send Request" hiện phía trên mỗi request, chạy lần lượt từ trên xuống.
+# =====================================================================
+
+@baseUrl = http://localhost:5000/api/v1
+@token = {{login.response.body.$.data.accessToken}}
+@adminToken = {{loginAdmin.response.body.$.data.accessToken}}
+@placeId = {{nearby.response.body.$.data[0]._id}}
+@newPlaceId = {{createPlace.response.body.$.data.place._id}}
+
+### 0a. Đăng ký user thường (chạy 1 lần; lần sau báo trùng là bình thường)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "be2_user",
+  "email": "be2_user@hust.edu.vn",
+  "password": "password123",
+  "fullName": "BE2 User"
+}
+
+### 0b. Đăng ký user sẽ làm Admin
+# Sau khi chạy: vào MongoDB Atlas > collection users > sửa role của be2_admin thành "ADMIN"
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "be2_admin",
+  "email": "be2_admin@hust.edu.vn",
+  "password": "password123",
+  "fullName": "BE2 Admin"
+}
+
+### 1. Đăng nhập user thường
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "emailOrUsername": "be2_user",
+  "password": "password123"
+}
+
+### 2. Đăng nhập Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "emailOrUsername": "be2_admin",
+  "password": "password123"
+}
+
+# ------------------------- F06: Danh sách -------------------------
+
+### 3. [F06] Danh sách mới nhất – mong đợi 200, 5 quán, có nextCursor
+GET {{baseUrl}}/places?limit=5
+
+### 4. [F06] Sắp theo điểm – copy meta.nextCursor dán vào request 5
+GET {{baseUrl}}/places?sortBy=rating&limit=5
+
+### 5. [F06] Trang 2 theo điểm – không được trùng quán nào với request 4
+GET {{baseUrl}}/places?sortBy=rating&limit=5&cursor=eyJ2IjowLCJpZCI6IjZiMDNlOTlmMDQ2MTQxN2UzZjgzMjUyNiJ9
+
+### 6. [F06] Lọc danh mục + tìm kiếm – mong đợi chỉ có quán CAFE
+GET {{baseUrl}}/places?category=CAFE&q=cafe
+
+### 7. [F06] Có đăng nhập – mỗi quán có isBookmarked
+GET {{baseUrl}}/places?limit=3
+Authorization: Bearer {{token}}
+
+### 8. [F06] Sai sortBy – mong đợi 400 VALIDATION_ERROR
+GET {{baseUrl}}/places?sortBy=abc
+
+# ------------------------- F11 – F13: Bản đồ -------------------------
+
+### 9. [F12] Quán quanh Hồ Gươm bán kính 1km – có distanceMeters, xếp gần -> xa
+# @name nearby
+GET {{baseUrl}}/places/nearby?lat=21.0285&lng=105.8542&radius=1000
+
+### 10. [F12] Thiếu lat – mong đợi 400
+GET {{baseUrl}}/places/nearby?lng=105.8542
+
+### 11. [F12] Bán kính 100m (< 500) – mong đợi 400
+GET {{baseUrl}}/places/nearby?lat=21.0285&lng=105.8542&radius=100
+
+# ------------------------- F07: Chi tiết -------------------------
+
+### 12. [F07] Chi tiết (khách) – mong đợi 200, isBookmarked=false, myReview=null
+GET {{baseUrl}}/places/{{placeId}}
+
+### 13. [F07] Chi tiết (đã đăng nhập)
+GET {{baseUrl}}/places/{{placeId}}
+Authorization: Bearer {{token}}
+
+### 14. [F07] Id không tồn tại – mong đợi 404
+GET {{baseUrl}}/places/000000000000000000000000
+
+# ------------------------- F08: Thêm / sửa / xóa -------------------------
+
+### 15. [F08] Thêm quán không có token – mong đợi 401
+POST {{baseUrl}}/places
+Content-Type: application/json
+
+{}
+
+### 16. [F08] Thêm quán (user thường) – mong đợi 201
+# @name createPlace
+POST {{baseUrl}}/places
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Bún chả test BE2",
+  "category": "RESTAURANT",
+  "address": "1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội",
+  "coverImage": "https://placehold.co/600x400/png",
+  "priceRange": { "min": 30000, "max": 60000 },
+  "openingHours": { "open": "07:00", "close": "21:30" },
+  "menu": [{ "name": "Bún chả", "price": 40000 }],
+  "location": { "type": "Point", "coordinates": [105.8432, 21.0056] }
+}
+
+### 17. [F08] Gửi kèm totalReviews (bị .strict() chặn) – mong đợi 400
+POST {{baseUrl}}/places
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Quán gian lận",
+  "category": "CAFE",
+  "address": "Hà Nội",
+  "coverImage": "https://placehold.co/600x400/png",
+  "priceRange": { "min": 10000, "max": 20000 },
+  "location": { "type": "Point", "coordinates": [105.84, 21.0] },
+  "totalReviews": 999
+}
+
+### 18. [F08] Giá min > max – mong đợi 400
+POST {{baseUrl}}/places
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Quán sai giá",
+  "category": "CAFE",
+  "address": "Hà Nội",
+  "coverImage": "https://placehold.co/600x400/png",
+  "priceRange": { "min": 90000, "max": 20000 },
+  "location": { "type": "Point", "coordinates": [105.84, 21.0] }
+}
+
+### 19. [F08] Người tạo sửa quán của mình – mong đợi 200
+PUT {{baseUrl}}/places/{{newPlaceId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "openingHours": { "open": "06:30", "close": "22:00" }
+}
+
+### 20. [F08] User thường sửa quán seed (không phải người tạo) – mong đợi 403
+PUT {{baseUrl}}/places/{{placeId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Đổi tên trái phép"
+}
+
+### 21. [F08] User thường xóa quán – mong đợi 403
+DELETE {{baseUrl}}/places/{{newPlaceId}}
+Authorization: Bearer {{token}}
+
+### 22. [F08, F24] Admin xóa quán – mong đợi 200, có deletedPlaceId
+DELETE {{baseUrl}}/places/{{newPlaceId}}
+Authorization: Bearer {{adminToken}}
+
+### 23. Xem lại quán vừa xóa – mong đợi 404 (đã ẩn)
+GET {{baseUrl}}/places/{{newPlaceId}}
