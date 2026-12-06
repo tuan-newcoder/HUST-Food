@@ -1,0 +1,139 @@
+ =====================================================================
+# BE2 – Kiểm thử API Đánh giá sao (F09, F10)
+# Chạy lần lượt từ trên xuống bằng "Send Request" (extension REST Client)
+# =====================================================================
+
+@baseUrl = http://localhost:5000/api/v1
+@token = {{login.response.body.$.data.accessToken}}
+@adminToken = {{loginAdmin.response.body.$.data.accessToken}}
+@placeId = {{nearby.response.body.$.data[0]._id}}
+@reviewId = {{createReview.response.body.$.data.review._id}}
+
+### 1. Đăng nhập user thường
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "emailOrUsername": "be2_user",
+  "password": "password123"
+}
+
+### 2. Đăng nhập Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "emailOrUsername": "be2_admin",
+  "password": "password123"
+}
+
+### 3. Lấy 1 quán để đánh giá (quán gần Hồ Gươm nhất)
+# @name nearby
+GET {{baseUrl}}/places/nearby?lat=21.0285&lng=105.8542&radius=1000&limit=1
+
+# ------------------------- F09: Viết đánh giá -------------------------
+
+### 4. [F09] Không có token – mong đợi 401
+POST {{baseUrl}}/places/{{placeId}}/reviews
+Content-Type: application/json
+
+{}
+
+### 5. [F09] Điểm 6 sao (vượt quá 5) – mong đợi 400
+POST {{baseUrl}}/places/{{placeId}}/reviews
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ratings": { "taste": 6, "price": 4, "hygiene": 4, "service": 3 },
+  "content": "Quán ngon, phục vụ hơi chậm."
+}
+
+### 6. [F09] Nhận xét quá ngắn – mong đợi 400
+POST {{baseUrl}}/places/{{placeId}}/reviews
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ratings": { "taste": 5, "price": 4, "hygiene": 4, "service": 3 },
+  "content": "Ngon"
+}
+
+### 7. [F09] Viết đánh giá – mong đợi 201, review.ratings.overall = 4, updatedPlaceStats.totalReviews = 1
+# @name createReview
+POST {{baseUrl}}/places/{{placeId}}/reviews
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ratings": { "taste": 5, "price": 4, "hygiene": 4, "service": 3 },
+  "content": "Quán ngon, giá hợp lý, phục vụ hơi chậm vào giờ trưa.",
+  "images": ["https://placehold.co/600x400/png"]
+}
+
+### 8. [F09] Đánh giá lần 2 cùng quán – mong đợi 400 DUPLICATE_REVIEW
+POST {{baseUrl}}/places/{{placeId}}/reviews
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ratings": { "taste": 1, "price": 1, "hygiene": 1, "service": 1 },
+  "content": "Đánh giá lần hai để thử chặn trùng."
+}
+
+# ------------------------- F10: Xem / lọc -------------------------
+
+### 9. [F10] Danh sách đánh giá – mong đợi 200, có author { username, fullName, avatarUrl }
+GET {{baseUrl}}/places/{{placeId}}/reviews
+
+### 10. [F10] Lọc 4 sao – mong đợi thấy review vừa viết (overall = 4)
+GET {{baseUrl}}/places/{{placeId}}/reviews?star=4
+
+### 11. [F10] Lọc 5 sao – mong đợi data rỗng []
+GET {{baseUrl}}/places/{{placeId}}/reviews?star=5
+
+### 12. [F10] Lọc có ảnh – mong đợi thấy review vừa viết
+GET {{baseUrl}}/places/{{placeId}}/reviews?hasImages=true
+
+### 13. [F07] Chi tiết quán – mong đợi averageRatings.overall = 4, totalReviews = 1, myReview KHÁC null
+GET {{baseUrl}}/places/{{placeId}}
+Authorization: Bearer {{token}}
+
+# ------------------------- F10: Sửa / xóa -------------------------
+
+### 14. [F10] Tác giả sửa: đổi hết thành 5 sao – mong đợi 200, overall = 5, updatedPlaceStats.averageRatings.overall = 5
+PUT {{baseUrl}}/reviews/{{reviewId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ratings": { "taste": 5, "price": 5, "hygiene": 5, "service": 5 }
+}
+
+### 15. [F10] Admin sửa review của người khác – mong đợi 403
+PUT {{baseUrl}}/reviews/{{reviewId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "content": "Admin cố sửa nội dung của người khác."
+}
+
+### 16. [F10] Gửi kèm overall (bị .strict() chặn) – mong đợi 400
+PUT {{baseUrl}}/reviews/{{reviewId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ratings": { "taste": 1, "price": 1, "hygiene": 1, "service": 1, "overall": 5 }
+}
+
+### 17. [F10] Tác giả xóa – mong đợi 200, updatedPlaceStats.totalReviews = 0, overall = 0
+DELETE {{baseUrl}}/reviews/{{reviewId}}
+Authorization: Bearer {{token}}
+
+### 18. [F10] Xóa lần nữa – mong đợi 404
+DELETE {{baseUrl}}/reviews/{{reviewId}}
+Authorization: Bearer {{token}}

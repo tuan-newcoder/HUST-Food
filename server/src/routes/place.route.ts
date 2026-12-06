@@ -10,7 +10,8 @@ import {
   createPlaceSchema,
   updatePlaceSchema,
 } from "../utils/place.validation";
-
+import * as reviewController from "../controllers/review.controller";
+import { createReviewSchema } from "../utils/review.validation";
 const router = Router();
 
 // Route tĩnh (/nearby) PHẢI đặt trước /:id
@@ -36,5 +37,13 @@ router.delete(
   requireRole("ADMIN"),
   placeController.deletePlace,
 ); // F08, F24
+// F09, F10: Đánh giá của một quán
+router.get("/:id/reviews", reviewController.getPlaceReviews);
+router.post(
+  "/:id/reviews",
+  authenticate,
+  validate(createReviewSchema),
+  reviewController.createReview,
+);
 
 export default router;
