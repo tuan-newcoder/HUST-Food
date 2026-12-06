@@ -31,8 +31,24 @@ export const createReviewSchema = z
   .strict(); // chặn client gửi overall, status, authorId...
 
 // ========== BODY: Sửa đánh giá (F10) ==========
-export const updateReviewSchema = createReviewSchema
-  .partial()
+export const updateReviewSchema = z
+  .object({
+    ratings: ratingsSchema
+      .partial()
+      .refine(
+        (r) => Object.keys(r).length > 0,
+        "ratings cần ít nhất 1 tiêu chí",
+      )
+      .optional(),
+    content: z
+      .string()
+      .trim()
+      .min(10, "Nhận xét tối thiểu 10 ký tự")
+      .max(2000)
+      .optional(),
+    images: z.array(z.string().url()).max(5, "Tối đa 5 ảnh").optional(),
+  })
+  .strict()
   .refine(
     (data) => Object.keys(data).length > 0,
     "Cần ít nhất một trường để cập nhật",

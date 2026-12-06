@@ -198,7 +198,16 @@ export const updateReview = async (
     );
   }
 
-  if (input.ratings) review.ratings = { ...input.ratings };
+  // Gộp điểm mới với điểm cũ: tiêu chí nào không gửi thì giữ nguyên
+  if (input.ratings) {
+    const current = review.ratings;
+    review.ratings = {
+      taste: input.ratings.taste ?? current.taste,
+      price: input.ratings.price ?? current.price,
+      hygiene: input.ratings.hygiene ?? current.hygiene,
+      service: input.ratings.service ?? current.service,
+    };
+  }
   if (input.content !== undefined) review.content = input.content;
   if (input.images !== undefined) review.images = input.images;
 

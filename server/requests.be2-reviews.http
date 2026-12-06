@@ -7,7 +7,7 @@
 @token = {{login.response.body.$.data.accessToken}}
 @adminToken = {{loginAdmin.response.body.$.data.accessToken}}
 @placeId = {{nearby.response.body.$.data[0]._id}}
-@reviewId = {{createReview.response.body.$.data.review._id}}
+@reviewId = {{list.response.body.$.data[0]._id}}
 
 ### 1. Đăng nhập user thường
 # @name login
@@ -86,6 +86,7 @@ Content-Type: application/json
 # ------------------------- F10: Xem / lọc -------------------------
 
 ### 9. [F10] Danh sách đánh giá – mong đợi 200, có author { username, fullName, avatarUrl }
+# @name list
 GET {{baseUrl}}/places/{{placeId}}/reviews
 
 ### 10. [F10] Lọc 4 sao – mong đợi thấy review vừa viết (overall = 4)
@@ -110,6 +111,15 @@ Content-Type: application/json
 
 {
   "ratings": { "taste": 5, "price": 5, "hygiene": 5, "service": 5 }
+}
+
+### 14b. [F10] Sửa MỘT PHẦN điểm – chỉ gửi taste: 3 – mong đợi 200, các tiêu chí khác giữ 5, overall = 4.5
+PUT {{baseUrl}}/reviews/{{reviewId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ratings": { "taste": 3 }
 }
 
 ### 15. [F10] Admin sửa review của người khác – mong đợi 403
