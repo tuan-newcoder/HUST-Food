@@ -8,6 +8,8 @@ import uploadRoutes from "./upload.route";
 import placeRoutes from "./place.route";
 import reviewRoutes from "./review.route";
 import notificationRoutes from "./notification.route";
+import reportRoutes from "./report.route";
+import adminRoutes from "./admin.route";
 
 const router = Router();
 
@@ -22,5 +24,7 @@ router.use("/upload", uploadRoutes);
 router.use("/places", placeRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/reports", reportRoutes);
+router.use("/admin", adminRoutes);
 
 export default router;

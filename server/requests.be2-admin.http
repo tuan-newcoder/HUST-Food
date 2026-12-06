@@ -1,0 +1,157 @@
+# =====================================================================
+# BE2 – Kiểm thử Báo cáo vi phạm & Quản trị Admin (F20, F23, F24, F25)
+# Chạy lần lượt từ trên xuống. BẮT BUỘC chạy đến request 22 để mở khóa be2_user và dọn dữ liệu.
+# =====================================================================
+
+@baseUrl = http://localhost:5000/api/v1
+@token = {{login.response.body.$.data.accessToken}}
+@adminToken = {{loginAdmin.response.body.$.data.accessToken}}
+@adminId = {{loginAdmin.response.body.$.data.user._id}}
+@userId = {{login.response.body.$.data.user._id}}
+@placeId = {{nearby.response.body.$.data[0]._id}}
+@reviewId = {{createReview.response.body.$.data.review._id}}
+@reportId = {{reports.response.body.$.data[0]._id}}
+
+### 1. Đăng nhập user thường
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "emailOrUsername": "be2_user", "password": "password123" }
+
+### 2. Đăng nhập Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "emailOrUsername": "be2_admin", "password": "password123" }
+
+### 3. Lấy 1 quán
+# @name nearby
+GET {{baseUrl}}/places/nearby?lat=21.0285&lng=105.8542&radius=1000&limit=1
+
+### 4. User viết 1 đánh giá để lát nữa bị báo cáo – mong đợi 201, ghi nhớ totalReviews
+# @name createReview
+POST {{baseUrl}}/places/{{placeId}}/reviews
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ratings": { "taste": 1, "price": 1, "hygiene": 1, "service": 1 },
+  "content": "Nội dung spam để kiểm thử chức năng báo cáo vi phạm."
+}
+
+# ------------------------- F20: Báo cáo -------------------------
+
+### 5. [F20] Không có token – mong đợi 401
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{}
+
+### 6. [F20] targetType REVIEW nhưng thiếu targetReviewId – mong đợi 400
+POST {{baseUrl}}/reports
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "targetType": "REVIEW", "reason": "SPAM" }
+
+### 7. [F20] Admin báo cáo review – mong đợi 201, status PENDING
+# @name report
+POST {{baseUrl}}/reports
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "targetType": "REVIEW",
+  "targetReviewId": "{{reviewId}}",
+  "reason": "SPAM",
+  "description": "Đánh giá không có nội dung thật"
+}
+
+### 8. [F20] Báo cáo trùng – mong đợi 400 "Bạn đã báo cáo nội dung này"
+POST {{baseUrl}}/reports
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "targetType": "REVIEW", "targetReviewId": "{{reviewId}}", "reason": "SPAM" }
+
+# ------------------------- F23, F24: Admin -------------------------
+
+### 9. [F23] User thường vào trang admin – mong đợi 403
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{token}}
+
+### 10. [F23] Thống kê – mong đợi 200, pendingReportsCount >= 1
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{adminToken}}
+
+### 11. [F24] Danh sách báo cáo chờ duyệt – mong đợi thấy reporter be2_admin, targetReview có content
+# @name reports
+GET {{baseUrl}}/admin/reports?status=PENDING
+Authorization: Bearer {{adminToken}}
+
+### 12. [F24] Ẩn review bị báo cáo – mong đợi 200, report.status RESOLVED, targetStatus HIDDEN
+PATCH {{baseUrl}}/admin/reports/{{reportId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "action": "HIDE_TARGET" }
+
+### 13. [F24] Xử lý lại lần nữa – mong đợi 400 "Báo cáo này đã được xử lý"
+PATCH {{baseUrl}}/admin/reports/{{reportId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "action": "REJECT_REPORT" }
+
+### 14. Chi tiết quán – mong đợi totalReviews giảm 1 so với request 4 (review bị ẩn không còn được tính)
+GET {{baseUrl}}/places/{{placeId}}
+
+# ------------------------- F25: Quản lý tài khoản -------------------------
+
+### 15. [F25] Tìm user "be2" – mong đợi thấy be2_user và be2_admin
+GET {{baseUrl}}/admin/users?q=be2
+Authorization: Bearer {{adminToken}}
+
+### 16. [F25] Admin tự khóa mình – mong đợi 400
+PATCH {{baseUrl}}/admin/users/{{adminId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "BANNED" }
+
+### 17. [F25] Khóa be2_user – mong đợi 200, status BANNED
+PATCH {{baseUrl}}/admin/users/{{userId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "BANNED" }
+
+### 18. be2_user dùng token cũ – mong đợi 403 FORBIDDEN_BANNED
+GET {{baseUrl}}/notifications
+Authorization: Bearer {{token}}
+
+### 19. be2_user đăng nhập lại – mong đợi 403
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "emailOrUsername": "be2_user", "password": "password123" }
+
+### 20. [F25] Mở khóa be2_user – mong đợi 200, status ACTIVE  (BẮT BUỘC CHẠY)
+PATCH {{baseUrl}}/admin/users/{{userId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "ACTIVE" }
+
+### 21. Đăng nhập lại user sau khi mở khóa – mong đợi 200
+# @name login2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "emailOrUsername": "be2_user", "password": "password123" }
+
+### 22. Dọn dữ liệu: xóa review test – mong đợi 200 (để lần sau chạy lại được)
+DELETE {{baseUrl}}/reviews/{{reviewId}}
+Authorization: Bearer {{login2.response.body.$.data.accessToken}}
