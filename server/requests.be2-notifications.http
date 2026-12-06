@@ -1,0 +1,53 @@
+# =====================================================================
+# BE2 – Kiểm thử API Thông báo (F21, F22)
+# Chạy SAU khi đã chạy "npx tsx tests/socket.manual.ts" (để be2_user có thông báo FOLLOW)
+# =====================================================================
+
+@baseUrl = http://localhost:5000/api/v1
+@token = {{login.response.body.$.data.accessToken}}
+@adminToken = {{loginAdmin.response.body.$.data.accessToken}}
+@notifId = {{list.response.body.$.data[0]._id}}
+
+### 1. Đăng nhập user thường
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "emailOrUsername": "be2_user",
+  "password": "password123"
+}
+
+### 2. Đăng nhập Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "emailOrUsername": "be2_admin",
+  "password": "password123"
+}
+
+### 3. [F22] Không có token – mong đợi 401
+GET {{baseUrl}}/notifications
+
+### 4. [F21, F22] Danh sách thông báo – mong đợi 200, có type FOLLOW, sender.username = be2_admin, meta.unreadCount >= 1
+# @name list
+GET {{baseUrl}}/notifications?limit=5
+Authorization: Bearer {{token}}
+
+### 5. [F22] Admin đánh dấu thông báo của be2_user – mong đợi 404 (không phải của mình)
+PATCH {{baseUrl}}/notifications/{{notifId}}/read
+Authorization: Bearer {{adminToken}}
+
+### 6. [F22] Đánh dấu 1 thông báo đã đọc – mong đợi 200, isRead = true, unreadCount giảm 1
+PATCH {{baseUrl}}/notifications/{{notifId}}/read
+Authorization: Bearer {{token}}
+
+### 7. [F22] Đọc tất cả – mong đợi 200, unreadCount = 0
+PATCH {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{token}}
+
+### 8. [F22] Xem lại – mong đợi meta.unreadCount = 0, mọi isRead = true
+GET {{baseUrl}}/notifications?limit=5
+Authorization: Bearer {{token}}
