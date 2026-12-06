@@ -8,6 +8,7 @@
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
+    "seed": "tsx src/utils/seedData.ts",
     "test": "tsx --test tests/**/*.test.ts"
   },
   "keywords": [
