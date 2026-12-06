@@ -5,11 +5,11 @@
  * Chạy (server đang chạy cổng 5000):  npx tsx tests/ratelimit.manual.ts
  * Sau khi test xong: KHỞI ĐỘNG LẠI server để xóa bộ đếm (nếu không sẽ bị chặn đăng nhập 15 phút).
  */
-const URL = "http://localhost:5000/api/v1/auth/login";
+const LOGIN_URL = "http://localhost:5000/api/v1/auth/login";
 
 const main = async () => {
   for (let i = 1; i <= 25; i++) {
-    const res = await fetch(URL, {
+    const res = await fetch(LOGIN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
