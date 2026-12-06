@@ -10,8 +10,21 @@ import reviewRoutes from "./review.route";
 import notificationRoutes from "./notification.route";
 import reportRoutes from "./report.route";
 import adminRoutes from "./admin.route";
+import {
+  apiLimiter,
+  authLimiter,
+  writeLimiter,
+  reportLimiter,
+} from "../middlewares/rateLimit.middleware";
 
 const router = Router();
+
+// Chống spam (BE2) – phải đặt TRƯỚC khi gắn các route
+router.use(apiLimiter);
+router.use("/auth/login", authLimiter);
+router.use("/auth/forgot-password", authLimiter);
+router.use("/reports", reportLimiter);
+router.use(writeLimiter);
 
 // BE 1 Routes
 router.use("/auth", authRoutes);
