@@ -45,6 +45,7 @@ export interface Place {
   bookmarksCount?: number;
   isBookmarked?: boolean;
   distanceMeters?: number;
+  createdBy?: string;
   authorId?: string;
   createdAt: string;
   updatedAt?: string;

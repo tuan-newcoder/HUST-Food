@@ -13,6 +13,8 @@ interface PlaceState {
   places: Place[];
   reviews: Record<string, Review[]>;
   addPlace: (place: Place) => void;
+  updatePlace: (placeId: string, updated: Partial<Place>) => void;
+  deletePlace: (placeId: string) => void;
   toggleBookmark: (placeId: string) => boolean;
   saveReview: (placeId: string, payload: ReviewPayload, author: User, reviewId?: string) => Review;
   deleteReview: (placeId: string, reviewId: string) => void;
@@ -58,6 +60,16 @@ export const usePlaceStore = create<PlaceState>((set, get) => ({
 
   addPlace: (place) =>
     set((s) => ({ places: [place, ...s.places], reviews: { ...s.reviews, [place._id]: [] } })),
+
+  updatePlace: (placeId, updated) =>
+    set((s) => ({
+      places: s.places.map((p) => (p._id === placeId ? { ...p, ...updated } : p)),
+    })),
+
+  deletePlace: (placeId) =>
+    set((s) => ({
+      places: s.places.filter((p) => p._id !== placeId),
+    })),
 
   toggleBookmark: (placeId) => {
     const next = !get().places.find((p) => p._id === placeId)?.isBookmarked;

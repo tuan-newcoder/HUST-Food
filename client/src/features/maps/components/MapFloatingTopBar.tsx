@@ -1,4 +1,5 @@
 import React from 'react';
+import { Crosshair, Search, Star, Wallet } from 'lucide-react';
 import { PlaceCategory } from '../types';
 
 interface MapFloatingTopBarProps {
@@ -39,10 +40,7 @@ export const MapFloatingTopBar: React.FC<MapFloatingTopBarProps> = ({
       <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_6px_24px_rgba(15,23,42,0.1)] border border-slate-200/90 p-2.5 flex items-center gap-3">
         {/* Search input */}
         <div className="flex-1 relative flex items-center">
-          <svg className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
@@ -55,7 +53,7 @@ export const MapFloatingTopBar: React.FC<MapFloatingTopBarProps> = ({
         {/* Radius Segment Slider */}
         <div className="flex items-center bg-slate-100/90 p-1 rounded-xl shrink-0 gap-1">
           <span className="text-[10px] font-bold text-slate-500 uppercase px-1.5 flex items-center gap-1">
-            <span>🎯</span> Bán kính:
+            <Crosshair className="w-3.5 h-3.5 text-brand-600" /> Bán kính:
           </span>
           {radiusOptions.map((r) => {
             const isActive = radiusMeters === r;
@@ -138,7 +136,7 @@ export const MapFloatingTopBar: React.FC<MapFloatingTopBarProps> = ({
               : 'bg-white/90 text-slate-600 border-slate-200 hover:bg-white'
           }`}
         >
-          <span>💰</span>
+          <Wallet className="w-3.5 h-3.5" />
           <span>{maxPrice ? '< 50.000đ' : 'Giá < 50k'}</span>
         </button>
 
@@ -151,7 +149,7 @@ export const MapFloatingTopBar: React.FC<MapFloatingTopBarProps> = ({
               : 'bg-white/90 text-slate-600 border-slate-200 hover:bg-white'
           }`}
         >
-          <span>⭐</span>
+          <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
           <span>{minRating ? '≥ 4.7★' : 'Đánh giá cao'}</span>
         </button>
       </div>

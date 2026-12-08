@@ -1,5 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { useAuthStore } from '@/stores/useAuthStore';
+import { DEMO_ACCESS_TOKEN, DEMO_REFRESH_TOKEN, useAuthStore } from '@/stores/useAuthStore';
+import { ApiErrorResponse } from '@/types/api.types';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
 
@@ -8,8 +9,31 @@ export const axiosClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  timeout: 60000,
 });
+
+/**
+ * Trích xuất thông báo lỗi chuẩn hóa từ API Backend (hoặc fallback mặc định)
+ */
+export const getApiErrorMessage = (error: unknown, fallback = 'Đã có lỗi xảy ra'): string => {
+  const axiosError = error as AxiosError<ApiErrorResponse & { message?: string }>;
+  const apiError = axiosError.response?.data?.error;
+  if (apiError?.message) {
+    return apiError.message;
+  }
+  if (axiosError.response?.data?.message) {
+    return axiosError.response.data.message;
+  }
+  return axiosError.message || fallback;
+};
+
+/**
+ * Kiểm tra lỗi có phải do mất kết nối / chưa bật server Backend hay không
+ */
+export const isNetworkError = (error: unknown): boolean => {
+  const axiosError = error as AxiosError;
+  return !axiosError.response && (axiosError.code === 'ERR_NETWORK' || axiosError.message?.includes('Network Error'));
+};
 
 // Biến quản lý hàng đợi khi refresh token đang diễn ra
 let isRefreshing = false;
@@ -29,11 +53,11 @@ const processQueue = (error: AxiosError | null, token: string | null = null) => 
   failedQueue = [];
 };
 
-// Request Interceptor: Tự động gắn Bearer Token
+// Request Interceptor: Tự động gắn Bearer Token (bỏ qua demo token)
 axiosClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = useAuthStore.getState().accessToken;
-    if (token && config.headers) {
+    if (token && token !== DEMO_ACCESS_TOKEN && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -47,7 +71,6 @@ axiosClient.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-    // Bỏ qua nếu lỗi không có response hoặc URL là auth endpoint (tránh lặp vô tận)
     if (!error.response || !originalRequest) {
       return Promise.reject(error);
     }
@@ -76,8 +99,8 @@ axiosClient.interceptors.response.use(
 
       const refreshToken = useAuthStore.getState().refreshToken;
 
-      if (!refreshToken) {
-        useAuthStore.getState().logout();
+      if (!refreshToken || refreshToken === DEMO_REFRESH_TOKEN) {
+        useAuthStore.getState().logout({ skipApi: true });
         isRefreshing = false;
         return Promise.reject(error);
       }
@@ -87,12 +110,9 @@ axiosClient.interceptors.response.use(
         const { accessToken, refreshToken: newRefreshToken } = response.data.data;
 
         useAuthStore.getState().setAccessToken(accessToken);
-        if (newRefreshToken) {
-          useAuthStore.getState().setAuth(
-            useAuthStore.getState().user!,
-            accessToken,
-            newRefreshToken
-          );
+        const currentUser = useAuthStore.getState().user;
+        if (newRefreshToken && currentUser) {
+          useAuthStore.getState().setAuth(currentUser, accessToken, newRefreshToken);
         }
 
         processQueue(null, accessToken);
@@ -103,7 +123,7 @@ axiosClient.interceptors.response.use(
         return axiosClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError as AxiosError, null);
-        useAuthStore.getState().logout();
+        useAuthStore.getState().logout({ skipApi: true });
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
@@ -115,4 +135,3 @@ axiosClient.interceptors.response.use(
 );
 
 export default axiosClient;
-

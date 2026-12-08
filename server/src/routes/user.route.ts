@@ -14,12 +14,14 @@ const updateMeSchema = z.object({
 
 router.get('/me', authenticate, userController.getMe);
 router.put('/me', authenticate, validate(updateMeSchema), userController.updateMe);
+router.get('/top-reviewers', optionalAuthenticate, userController.getTopReviewers);
 
 router.get('/:id/followers', userController.getFollowers);
 router.get('/:id/following', userController.getFollowing);
 router.post('/:id/follow', authenticate, userController.toggleFollow);
 
 router.get('/:username/posts', optionalAuthenticate, userController.getUserPosts);
+router.get('/:username/places', optionalAuthenticate, userController.getUserPlaces);
 router.get('/:username', optionalAuthenticate, userController.getUserByUsername);
 
 export default router;

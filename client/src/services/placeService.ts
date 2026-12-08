@@ -32,6 +32,20 @@ export const placeService = {
     return response.data;
   },
 
+  /** Tìm quán ăn quanh vị trí GPS ($geoNear) (F11 - F13) */
+  async getNearbyPlaces(params: {
+    lat: number;
+    lng: number;
+    radius?: number;
+    category?: 'ALL' | PlaceCategory;
+    maxPrice?: number;
+    minRating?: number;
+    limit?: number;
+  }): Promise<ApiResponse<Place[]>> {
+    const response = await axiosClient.get<ApiResponse<Place[]>>('/places/nearby', { params });
+    return response.data;
+  },
+
   /** Chi tiết quán ăn (F07) */
   async getPlaceById(
     id: string
@@ -54,6 +68,12 @@ export const placeService = {
     payload: Partial<CreatePlacePayload>
   ): Promise<ApiResponse<{ place: Place }>> {
     const response = await axiosClient.put<ApiResponse<{ place: Place }>>(`/places/${id}`, payload);
+    return response.data;
+  },
+
+  /** Xóa mềm quán ăn (Admin) (F08, F24) */
+  async deletePlace(id: string): Promise<ApiResponse<{ deletedPlaceId: string }>> {
+    const response = await axiosClient.delete<ApiResponse<{ deletedPlaceId: string }>>(`/places/${id}`);
     return response.data;
   },
 };

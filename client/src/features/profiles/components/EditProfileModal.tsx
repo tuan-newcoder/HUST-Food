@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
-import { Camera, Lock, User as UserIcon, FileText, Check } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Camera, Lock, User as UserIcon, Check, Upload, Loader2 } from 'lucide-react';
 import { Modal } from '@/components/common/Modal';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { User } from '@/types/user.types';
 import { userService } from '@/services/userService';
+import { authService } from '@/services/authService';
+import { postService } from '@/services/postService';
+import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 
@@ -12,6 +15,7 @@ export interface EditProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: User;
+  onProfileUpdated?: (updatedUser: User) => void;
 }
 
 const PRESET_AVATARS = [
@@ -26,11 +30,16 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   isOpen,
   onClose,
   user,
+  onProfileUpdated,
 }) => {
+  const { updateUser, isDemoMode } = useAuthStore();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const [activeTab, setActiveTab] = useState<'info' | 'password'>('info');
   const [fullName, setFullName] = useState(user.fullName || '');
   const [bio, setBio] = useState(user.bio || '');
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl || PRESET_AVATARS[0]);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   // Password state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -38,7 +47,57 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [isLoading, setIsLoading] = useState(false);
-  const { updateUser } = useAuthStore();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setFullName(user.fullName || '');
+    setBio(user.bio || '');
+    setAvatarUrl(user.avatarUrl || PRESET_AVATARS[0]);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+  }, [isOpen, user.fullName, user.bio, user.avatarUrl]);
+
+  const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.warning('Kích thước ảnh đại diện tối đa 5MB');
+      e.target.value = '';
+      return;
+    }
+
+    if (isDemoMode) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setAvatarUrl(reader.result);
+          toast.success('Đã chọn ảnh đại diện mới (Demo)');
+        }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const res = await postService.uploadImages([file]);
+      const uploadedUrl = res.data?.urls?.[0];
+      if (uploadedUrl) {
+        setAvatarUrl(uploadedUrl);
+        toast.success('Tải ảnh đại diện lên thành công!');
+      } else {
+        toast.error('Không nhận được đường dẫn ảnh từ máy chủ');
+      }
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Không thể tải ảnh đại diện lên'));
+    } finally {
+      setIsUploadingAvatar(false);
+      e.target.value = '';
+    }
+  };
 
   const handleSaveInfo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,30 +110,44 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       return;
     }
 
+    const resolvedAvatar = avatarUrl.trim() || user.avatarUrl || PRESET_AVATARS[0];
+    const payload = {
+      fullName: fullName.trim(),
+      avatarUrl: resolvedAvatar,
+      bio: bio.trim(),
+    };
+
+    if (isDemoMode) {
+      const nextUser = { ...user, ...payload };
+      updateUser(payload);
+      onProfileUpdated?.(nextUser);
+      toast.success('Đã lưu thay đổi hồ sơ cá nhân (Demo)!');
+      onClose();
+      return;
+    }
+
     setIsLoading(true);
     try {
-      // Gọi API cập nhật
-      await userService.updateMe({
-        fullName: fullName.trim(),
-        avatarUrl,
-        bio: bio.trim(),
-      });
+      const res = await userService.updateMe(payload);
+      const updated = res.data?.user || { ...user, ...payload };
       updateUser({
-        fullName: fullName.trim(),
-        avatarUrl,
-        bio: bio.trim(),
+        fullName: updated.fullName,
+        avatarUrl: updated.avatarUrl,
+        bio: updated.bio,
       });
+      onProfileUpdated?.(updated);
       toast.success('Hồ sơ đã được cập nhật thành công!', 'Cập nhật hoàn tất');
       onClose();
-    } catch {
-      // Fallback offline mock update
-      updateUser({
-        fullName: fullName.trim(),
-        avatarUrl,
-        bio: bio.trim(),
-      });
-      toast.success('Đã lưu thay đổi hồ sơ cá nhân!');
-      onClose();
+    } catch (error) {
+      if (isNetworkError(error)) {
+        const nextUser = { ...user, ...payload };
+        updateUser(payload);
+        onProfileUpdated?.(nextUser);
+        toast.success('Đã lưu thay đổi cục bộ (mất kết nối máy chủ)');
+        onClose();
+      } else {
+        toast.error(getApiErrorMessage(error, 'Không thể cập nhật hồ sơ cá nhân'));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -95,15 +168,35 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       return;
     }
 
+    if (isDemoMode) {
+      setIsLoading(true);
+      await new Promise((r) => setTimeout(r, 400));
+      setIsLoading(false);
+      toast.success('Đổi mật khẩu thành công (Chế độ Demo)!', 'Bảo mật');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      onClose();
+      return;
+    }
+
     setIsLoading(true);
     try {
-      // Mock / API call
-      await new Promise((r) => setTimeout(r, 600));
+      await authService.changePassword({
+        currentPassword,
+        newPassword,
+      });
       toast.success('Đổi mật khẩu thành công!', 'Bảo mật');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
       onClose();
+    } catch (error) {
+      toast.error(
+        isNetworkError(error)
+          ? 'Không thể kết nối máy chủ để đổi mật khẩu'
+          : getApiErrorMessage(error, 'Đổi mật khẩu thất bại')
+      );
     } finally {
       setIsLoading(false);
     }
@@ -151,24 +244,54 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               Ảnh đại diện (Avatar)
             </label>
             <div className="flex items-center gap-4 mb-3">
-              <div className="relative">
+              <div className="relative shrink-0">
                 <img
-                  src={avatarUrl}
+                  src={avatarUrl || PRESET_AVATARS[0]}
                   alt="Preview"
                   className="w-16 h-16 rounded-full object-cover ring-4 ring-rose-100 dark:ring-rose-900/30 shadow-sm"
                 />
-                <div className="absolute -bottom-1 -right-1 bg-brand-600 p-1.5 rounded-full text-white shadow">
-                  <Camera className="w-3 h-3" />
-                </div>
-              </div>
-              <div className="flex-1">
-                <Input
-                  type="url"
-                  placeholder="Dán link ảnh đại diện..."
-                  value={avatarUrl}
-                  onChange={(e) => setAvatarUrl(e.target.value)}
-                  className="text-xs"
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploadingAvatar}
+                  title="Tải ảnh đại diện lên"
+                  className="absolute -bottom-1 -right-1 bg-brand-600 hover:bg-brand-700 p-1.5 rounded-full text-white shadow transition"
+                >
+                  {isUploadingAvatar ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <Camera className="w-3 h-3" />
+                  )}
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarFileChange}
+                  className="hidden"
                 />
+              </div>
+              <div className="flex-1 flex gap-2">
+                <div className="flex-1">
+                  <Input
+                    type="url"
+                    placeholder="Dán link ảnh đại diện..."
+                    value={avatarUrl}
+                    onChange={(e) => setAvatarUrl(e.target.value)}
+                    className="text-xs"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  isLoading={isUploadingAvatar}
+                  leftIcon={<Upload className="w-3.5 h-3.5" />}
+                  className="shrink-0"
+                >
+                  Tải ảnh
+                </Button>
               </div>
             </div>
 
@@ -227,7 +350,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             <Button
               type="submit"
               variant="primary"
-              isLoading={isLoading}
+              isLoading={isLoading || isUploadingAvatar}
               rightIcon={<Check className="w-4 h-4" />}
             >
               Lưu thay đổi

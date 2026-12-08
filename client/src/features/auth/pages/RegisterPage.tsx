@@ -3,6 +3,7 @@ import { User, Mail, Lock, Check, ArrowRight } from 'lucide-react';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { authService } from '@/services/authService';
+import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 
@@ -72,11 +73,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
         throw new Error(response.message || 'Đăng ký thất bại');
       }
     } catch (err: unknown) {
-      const axiosError = err as { response?: { data?: { message?: string } }; message?: string };
-      const message = axiosError.response?.data?.message || axiosError.message;
-
-      // Fallback demo nếu server chưa bật
-      if (message?.includes('Network Error') || message?.includes('ERR_CONNECTION_REFUSED') || !axiosError.response) {
+      if (isNetworkError(err)) {
         const mockNewUser = {
           _id: 'usr_' + Date.now(),
           username: username.trim().toLowerCase(),
@@ -95,8 +92,9 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
         toast.success('Đăng ký tài khoản thành công (Chế độ mô phỏng offline)');
         onSuccess?.();
       } else {
-        setErrorMsg(message || 'Đã có lỗi xảy ra trong quá trình đăng ký');
-        toast.error(message || 'Đăng ký không thành công', 'Lỗi');
+        const message = getApiErrorMessage(err, 'Đã có lỗi xảy ra trong quá trình đăng ký');
+        setErrorMsg(message);
+        toast.error(message, 'Lỗi đăng ký');
       }
     } finally {
       setIsLoading(false);

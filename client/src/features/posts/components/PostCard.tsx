@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Heart,
   MessageCircle,
@@ -25,6 +25,7 @@ import { ReportModal } from './ReportModal';
 import { EditPostModal } from './EditPostModal';
 import { postService } from '@/services/postService';
 import { bookmarkService } from '@/services/bookmarkService';
+import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 import { formatDate } from '@/utils/formatDate';
@@ -34,6 +35,8 @@ import { cn } from '@/utils/cn';
 interface PostCardProps {
   post: Post;
   onSelectPost?: (postId: string) => void;
+  onSelectAuthor?: (username: string) => void;
+  onSelectPlace?: (placeId: string) => void;
   onFilterTag?: (tag: string) => void;
   onDeletePost?: (postId: string) => void;
   onPostUpdated?: (updatedPost: Post) => void;
@@ -42,11 +45,13 @@ interface PostCardProps {
 export const PostCard: React.FC<PostCardProps> = ({
   post,
   onSelectPost,
+  onSelectAuthor,
+  onSelectPlace,
   onFilterTag,
   onDeletePost,
   onPostUpdated,
 }) => {
-  const { user } = useAuthStore();
+  const { user, isAuthenticated, isDemoMode } = useAuthStore();
   const isOwnPost = user?._id === post.author._id || user?._id === post.authorId;
 
   // Interaction State
@@ -61,58 +66,104 @@ export const PostCard: React.FC<PostCardProps> = ({
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
+  useEffect(() => {
+    setIsYummied(post.isYummied || false);
+    setYummyCount(post.metrics?.yummyCount || 0);
+    setIsBookmarked(post.isBookmarked || false);
+    setCommentsCount(post.metrics?.commentsCount || 0);
+  }, [post._id, post.isYummied, post.isBookmarked, post.metrics?.yummyCount, post.metrics?.commentsCount]);
+
   // Thả Yummy (Like)
   const handleToggleYummy = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const nextState = !isYummied;
+    if (!isAuthenticated) {
+      toast.warning('Vui lòng đăng nhập để thả Yummy cho bài viết');
+      return;
+    }
+
+    const prevState = isYummied;
+    const prevCount = yummyCount;
+    const nextState = !prevState;
     setIsYummied(nextState);
-    setYummyCount((prev) => (nextState ? prev + 1 : Math.max(0, prev - 1)));
+    setYummyCount(nextState ? prevCount + 1 : Math.max(0, prevCount - 1));
+
+    if (isDemoMode) return;
 
     try {
-      await postService.toggleYummy(post._id);
-    } catch {
-      // Optimistic update fallback
+      const res = await postService.toggleYummy(post._id);
+      if (res.data) {
+        setIsYummied(res.data.isYummied);
+        setYummyCount(res.data.yummyCount);
+      }
+    } catch (err) {
+      if (!isNetworkError(err)) {
+        setIsYummied(prevState);
+        setYummyCount(prevCount);
+        toast.error(getApiErrorMessage(err, 'Không thể thả Yummy'));
+      }
     }
   };
 
   // Lưu Bookmark
   const handleToggleBookmark = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const nextState = !isBookmarked;
-    setIsBookmarked(nextState);
-    if (nextState) {
-      toast.success('Đã lưu bài viết vào danh sách Bookmarks!');
-    } else {
-      toast.info('Đã bỏ lưu bài viết');
+    if (!isAuthenticated) {
+      toast.warning('Vui lòng đăng nhập để lưu bài viết');
+      return;
     }
 
+    const prevState = isBookmarked;
+    const nextState = !prevState;
+    setIsBookmarked(nextState);
+    toast[nextState ? 'success' : 'info'](
+      nextState ? 'Đã lưu bài viết vào danh sách Bookmarks!' : 'Đã bỏ lưu bài viết'
+    );
+
+    if (isDemoMode) return;
+
     try {
-      await bookmarkService.toggleBookmark({
+      const res = await bookmarkService.toggleBookmark({
         targetType: 'POST',
         targetId: post._id,
       });
-    } catch {
-      // Optimistic update fallback
+      if (res.data) {
+        setIsBookmarked(res.data.isBookmarked);
+      }
+    } catch (err) {
+      if (!isNetworkError(err)) {
+        setIsBookmarked(prevState);
+        toast.error(getApiErrorMessage(err, 'Không thể cập nhật Bookmark'));
+      }
     }
   };
 
   // Chia sẻ bài viết
   const handleShare = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    navigator.clipboard?.writeText(window.location.origin + `/#posts-${post._id}`);
+    navigator.clipboard?.writeText(`${window.location.origin}/posts/${post._id}`);
     toast.success('Đã sao chép liên kết bài viết vào bộ nhớ tạm!');
   };
 
   // Xóa bài viết
   const handleDelete = async () => {
-    if (window.confirm('Bạn có chắc chắn muốn xóa bài viết này không?')) {
-      try {
-        await postService.deletePost(post._id);
-        toast.info('Đã xóa bài viết thành công');
+    if (!window.confirm('Bạn có chắc chắn muốn xóa bài viết này không?')) return;
+
+    if (isDemoMode) {
+      toast.info('Đã xóa bài viết khỏi bảng tin');
+      onDeletePost?.(post._id);
+      return;
+    }
+
+    try {
+      await postService.deletePost(post._id);
+      toast.info('Đã xóa bài viết thành công');
+      onDeletePost?.(post._id);
+    } catch (err) {
+      if (isNetworkError(err)) {
+        toast.info('Đã xóa bài viết khỏi bảng tin (chế độ offline)');
         onDeletePost?.(post._id);
-      } catch {
-        toast.info('Đã xóa bài viết khỏi bảng tin');
-        onDeletePost?.(post._id);
+      } else {
+        toast.error(getApiErrorMessage(err, 'Không thể xóa bài viết'));
       }
     }
   };
@@ -122,16 +173,26 @@ export const PostCard: React.FC<PostCardProps> = ({
       {/* 1. Header: Author & Options */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <Avatar
-            src={post.author.avatarUrl}
-            name={post.author.fullName}
-            size="md"
-            className="ring-2 ring-rose-100 dark:ring-rose-900"
-          />
+          <button
+            type="button"
+            onClick={() =>
+              onSelectAuthor ? onSelectAuthor(post.author.username) : onSelectPost?.(post._id)
+            }
+            className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <Avatar
+              src={post.author.avatarUrl}
+              name={post.author.fullName}
+              size="md"
+              className="ring-2 ring-rose-100 dark:ring-rose-900"
+            />
+          </button>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span
-                onClick={() => onSelectPost?.(post._id)}
+                onClick={() =>
+                  onSelectAuthor ? onSelectAuthor(post.author.username) : onSelectPost?.(post._id)
+                }
                 className="font-bold text-slate-900 dark:text-slate-100 hover:text-brand-600 dark:hover:text-rose-400 transition cursor-pointer text-sm"
               >
                 {post.author.fullName}
@@ -253,7 +314,13 @@ export const PostCard: React.FC<PostCardProps> = ({
 
       {/* 4. Experience Place Snippet */}
       {post.postType === 'EXPERIENCE' && post.place && (
-        <div className="mb-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div
+          onClick={() => post.place && onSelectPlace?.(post.place._id)}
+          className={cn(
+            'mb-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3',
+            onSelectPlace && 'cursor-pointer hover:border-brand-300 dark:hover:border-rose-800 transition'
+          )}
+        >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-brand-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-100 dark:border-rose-900/60">
               <MapPin className="w-4 h-4" />

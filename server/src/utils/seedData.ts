@@ -1,111 +1,619 @@
-import "dotenv/config";
-import mongoose from "mongoose";
-import { randomBytes } from "node:crypto";
-import Place from "../models/Place";
-import { connectDB } from "../config/db";
+import 'dotenv/config';
+import mongoose from 'mongoose';
+import User from '../models/User';
+import Place from '../models/Place';
+import Review from '../models/Review';
+import Post from '../models/Post';
+import Report from '../models/Report';
+import Follow from '../models/Follow';
+import Notification from '../models/Notification';
+import { connectDB } from '../config/db';
+import { hashPassword } from '../utils/passwordHash';
+import { recalculatePlaceRatings } from '../services/review.service';
 
-const samplePlaces = [
-  ["Bún chả mẫu 01", "RESTAURANT", "Bún chả"],
-  ["Phở bò mẫu 02", "RESTAURANT", "Phở bò"],
-  ["Cơm rang mẫu 03", "RESTAURANT", "Cơm rang"],
-  ["Bún riêu mẫu 04", "STREET_FOOD", "Bún riêu"],
-  ["Bánh mì mẫu 05", "STREET_FOOD", "Bánh mì"],
-  ["Cafe mẫu 06", "CAFE", "Cà phê sữa"],
-  ["Trà sữa mẫu 07", "CAFE", "Trà sữa"],
-  ["Bánh ngọt mẫu 08", "BAKERY", "Bánh kem"],
-  ["Bún bò mẫu 09", "RESTAURANT", "Bún bò"],
-  ["Xôi mẫu 10", "STREET_FOOD", "Xôi"],
-  ["Nem nướng mẫu 11", "RESTAURANT", "Nem nướng"],
-  ["Bánh cuốn mẫu 12", "STREET_FOOD", "Bánh cuốn"],
-  ["Cafe sách mẫu 13", "CAFE", "Cà phê"],
-  ["Lẩu mẫu 14", "RESTAURANT", "Lẩu"],
-  ["Bánh bao mẫu 15", "BAKERY", "Bánh bao"],
-  ["Chè mẫu 16", "STREET_FOOD", "Chè"],
-  ["Mì cay mẫu 17", "RESTAURANT", "Mì cay"],
-  ["Sinh tố mẫu 18", "CAFE", "Sinh tố"],
-  ["Bánh donut mẫu 19", "BAKERY", "Donut"],
-  ["Cơm tấm mẫu 20", "RESTAURANT", "Cơm tấm"],
-] as const;
+interface SeedPlaceItem {
+  slug: string;
+  name: string;
+  category: 'RESTAURANT' | 'CAFE' | 'STREET_FOOD' | 'BAKERY';
+  address: string;
+  coverImage: string;
+  priceRange: { min: number; max: number };
+  openingHours: { open: string; close: string };
+  coordinates: [number, number]; // [lng, lat]
+  menu: { name: string; price: number }[];
+}
+
+// 20 địa điểm ẩm thực quanh Đại học Bách Khoa Hà Nội (tâm ~ [105.8431, 21.0055])
+const HUST_PLACES: SeedPlaceItem[] = [
+  {
+    slug: 'hust-place-01-bun-ca-cay-ngo-tu-do',
+    name: 'Bún Cá Cay Hải Phòng - Ngõ Tự Do',
+    category: 'STREET_FOOD',
+    address: 'Số 18 Ngõ Tự Do, Trần Đại Nghĩa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 30000, max: 50000 },
+    openingHours: { open: '06:30', close: '21:30' },
+    coordinates: [105.8464, 21.0007],
+    menu: [
+      { name: 'Bún cá cay thường', price: 35000 },
+      { name: 'Bún cá cay đặc biệt thập cẩm', price: 45000 },
+      { name: 'Trà đá', price: 3000 },
+    ],
+  },
+  {
+    slug: 'hust-place-02-banh-mi-chao-cot-dien',
+    name: 'Bánh Mì Chảo Cột Điện Quán - Ngõ 27 Tạ Quang Bửu',
+    category: 'STREET_FOOD',
+    address: '105B Ngõ 27 Tạ Quang Bửu, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1509722747041-616f39b57569?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 35000, max: 60000 },
+    openingHours: { open: '08:00', close: '22:00' },
+    coordinates: [105.8448, 21.0044],
+    menu: [
+      { name: 'Chảo đầy đủ (Pate, trứng, xúc xích, khoai)', price: 42000 },
+      { name: 'Chảo bít tết sốt tiêu đen', price: 58000 },
+      { name: 'Sữa đậu nành nhà làm', price: 12000 },
+    ],
+  },
+  {
+    slug: 'hust-place-03-com-nieu-kombo-le-thanh-nghi',
+    name: 'Cơm Niêu Singapore Kombo - Lê Thanh Nghị',
+    category: 'RESTAURANT',
+    address: '110 Lê Thanh Nghị, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 65000, max: 115000 },
+    openingHours: { open: '09:30', close: '22:00' },
+    coordinates: [105.8469, 21.0021],
+    menu: [
+      { name: 'Cơm niêu bò nướng sốt tiêu đen', price: 89000 },
+      { name: 'Cơm niêu gà sốt nấm', price: 79000 },
+      { name: 'Canh chua ngao thanh mát', price: 25000 },
+    ],
+  },
+  {
+    slug: 'hust-place-04-the-study-cafe-ta-quang-buu',
+    name: 'The Study Cafe & Tea - View Thư Viện HUST',
+    category: 'CAFE',
+    address: 'Tầng 2, 45 Tạ Quang Bửu, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 25000, max: 55000 },
+    openingHours: { open: '07:00', close: '23:30' },
+    coordinates: [105.8439, 21.0049],
+    menu: [
+      { name: 'Trà đào cam sả', price: 38000 },
+      { name: 'Bạc xỉu cốt dừa', price: 35000 },
+      { name: 'Matcha latte đá xay', price: 45000 },
+    ],
+  },
+  {
+    slug: 'hust-place-05-nem-nuong-nha-trang-tran-dai-nghia',
+    name: 'Nem Nướng Nha Trang Cô Hạnh - Trần Đại Nghĩa',
+    category: 'STREET_FOOD',
+    address: '72 Trần Đại Nghĩa, Đồng Tâm, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 35000, max: 55000 },
+    openingHours: { open: '10:00', close: '22:30' },
+    coordinates: [105.8456, 21.0019],
+    menu: [
+      { name: 'Mẹt nem nướng 1 người', price: 40000 },
+      { name: 'Mẹt nem nướng đầy đủ 2 người', price: 78000 },
+      { name: 'Trà tắc khổng lồ', price: 15000 },
+    ],
+  },
+  {
+    slug: 'hust-place-06-bun-dau-met-nga-tu-bk',
+    name: 'Bún Đậu Mắm Tôm Ngõ 17 Tạ Quang Bửu',
+    category: 'RESTAURANT',
+    address: '17 Ngõ 17 Tạ Quang Bửu, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 35000, max: 65000 },
+    openingHours: { open: '10:00', close: '21:30' },
+    coordinates: [105.8452, 21.0052],
+    menu: [
+      { name: 'Bún đậu chả cốm thịt chân giò', price: 45000 },
+      { name: 'Mẹt đặc biệt full topping (nem rán, dồi sụn)', price: 60000 },
+    ],
+  },
+  {
+    slug: 'hust-place-07-aha-cafe-tran-dai-nghia',
+    name: 'Aha Cafe Góc Ngã Tư Trần Đại Nghĩa',
+    category: 'CAFE',
+    address: '30 Trần Đại Nghĩa, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 25000, max: 55000 },
+    openingHours: { open: '07:00', close: '23:00' },
+    coordinates: [105.8455, 21.0046],
+    menu: [
+      { name: 'Cà phê cốt dừa', price: 39000 },
+      { name: 'Trà chanh mật ong', price: 29000 },
+    ],
+  },
+  {
+    slug: 'hust-place-08-tiem-banh-ngot-paris-gateaux',
+    name: 'Tiệm Bánh Ngọt Bách Khoa - Lê Thanh Nghị',
+    category: 'BAKERY',
+    address: '54 Lê Thanh Nghị, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 20000, max: 90000 },
+    openingHours: { open: '06:30', close: '22:00' },
+    coordinates: [105.8443, 21.0029],
+    menu: [
+      { name: 'Bánh bông lan trứng muối sốt phô mai', price: 45000 },
+      { name: 'Croissant bơ Pháp', price: 28000 },
+      { name: 'Bánh su kem hộp 6 chiếc', price: 35000 },
+    ],
+  },
+  {
+    slug: 'hust-place-09-com-tam-sai-gon-le-thanh-nghi',
+    name: 'Cơm Tấm Sườn Bì Chả Sài Gòn - Ngõ 40 Tạ Quang Bửu',
+    category: 'RESTAURANT',
+    address: '28 Ngõ 40 Tạ Quang Bửu, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 40000, max: 65000 },
+    openingHours: { open: '10:00', close: '21:30' },
+    coordinates: [105.8459, 21.0038],
+    menu: [
+      { name: 'Cơm tấm sườn nướng mật ong', price: 45000 },
+      { name: 'Cơm tấm sườn bì chả ốp la', price: 58000 },
+    ],
+  },
+  {
+    slug: 'hust-place-10-bun-bo-hue-bach-mai',
+    name: 'Bún Bò Huế O Xuân - Bạch Mai',
+    category: 'RESTAURANT',
+    address: '142 Bạch Mai, Thanh Nhàn, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 40000, max: 65000 },
+    openingHours: { open: '06:30', close: '22:00' },
+    coordinates: [105.8508, 21.0048],
+    menu: [
+      { name: 'Bún bò Huế tái nạm chả cua', price: 50000 },
+      { name: 'Bún bò giò heo đặc biệt', price: 60000 },
+    ],
+  },
+  {
+    slug: 'hust-place-11-che-ngon-ta-quang-buu',
+    name: 'Chè Bốn Mùa Sinh Viên - Ký Túc Xá B7',
+    category: 'STREET_FOOD',
+    address: 'Ki-ốt 06 Đối diện KTX B7 Bách Khoa, Tạ Quang Bửu',
+    coverImage: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 15000, max: 30000 },
+    openingHours: { open: '11:00', close: '23:00' },
+    coordinates: [105.8473, 21.0047],
+    menu: [
+      { name: 'Chè sầu Đà Nẵng', price: 28000 },
+      { name: 'Chè dừa dầm Hải Phòng', price: 25000 },
+      { name: 'Tào phớ caramen trân châu', price: 18000 },
+    ],
+  },
+  {
+    slug: 'hust-place-12-tra-sua-tocotoco-giai-phong',
+    name: 'Trà Sữa TocoToco - Cổng Parabol Giải Phóng',
+    category: 'CAFE',
+    address: '89 Giải Phóng, Đồng Tâm, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1558857563-b371033873b8?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 25000, max: 52000 },
+    openingHours: { open: '08:30', close: '23:00' },
+    coordinates: [105.8414, 21.0049],
+    menu: [
+      { name: 'Trà sữa trân châu hoàng gia (M)', price: 32000 },
+      { name: 'Sữa tươi trân châu đường hổ', price: 42000 },
+    ],
+  },
+  {
+    slug: 'hust-place-13-lau-nuong-sv-dai-co-viet',
+    name: 'Lẩu Nướng Không Khói Bách Khoa - Đại Cồ Việt',
+    category: 'RESTAURANT',
+    address: '36 Đại Cồ Việt, Lê Đại Hành, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 139000, max: 199000 },
+    openingHours: { open: '11:00', close: '23:30' },
+    coordinates: [105.8457, 21.0079],
+    menu: [
+      { name: 'Buffet lẩu nướng sinh viên', price: 159000 },
+      { name: 'Nồi lẩu Thái Tomyum 4 người', price: 280000 },
+    ],
+  },
+  {
+    slug: 'hust-place-14-xoi-xeo-gio-cha-ngon',
+    name: 'Xôi Xéo Mỡ Hành Cô Lan - Sân Bóng Bách Khoa',
+    category: 'STREET_FOOD',
+    address: 'Đầu ngõ 15 Tạ Quang Bửu, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 15000, max: 35000 },
+    openingHours: { open: '06:00', close: '10:30' },
+    coordinates: [105.8435, 21.0036],
+    menu: [
+      { name: 'Xôi xéo chả giò trứng kho', price: 25000 },
+      { name: 'Xôi thập cẩm gà xé lạp xưởng', price: 32000 },
+    ],
+  },
+  {
+    slug: 'hust-place-15-tiem-banh-mi-dan-to',
+    name: 'Bánh Mì Dân Tổ Nóng Giòn - Ngõ Tự Do',
+    category: 'BAKERY',
+    address: 'Số 6 Ngõ Tự Do, Đồng Tâm, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 20000, max: 35000 },
+    openingHours: { open: '06:00', close: '23:00' },
+    coordinates: [105.8461, 21.0002],
+    menu: [
+      { name: 'Bánh mì dân tổ đặc biệt', price: 25000 },
+      { name: 'Bánh mì thịt nướng xiên', price: 22000 },
+    ],
+  },
+  {
+    slug: 'hust-place-16-pho-bo-nam-dinh-bach-mai',
+    name: 'Phở Bò Gia Truyền Nam Định - Ngã Tư Bạch Mai',
+    category: 'RESTAURANT',
+    address: '210 Bạch Mai, Cầu Dền, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 35000, max: 55000 },
+    openingHours: { open: '06:00', close: '22:30' },
+    coordinates: [105.8511, 21.0063],
+    menu: [
+      { name: 'Phở tái chín nước trong', price: 40000 },
+      { name: 'Phở sốt vang gầu giòn', price: 50000 },
+    ],
+  },
+  {
+    slug: 'hust-place-17-highlands-coffee-dai-co-viet',
+    name: 'Highlands Coffee - Nhà D5 Đại Cồ Việt',
+    category: 'CAFE',
+    address: '01 Đại Cồ Việt, Bách Khoa, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 35000, max: 69000 },
+    openingHours: { open: '07:00', close: '22:30' },
+    coordinates: [105.8432, 21.0074],
+    menu: [
+      { name: 'Phin Sữa Đá (M)', price: 35000 },
+      { name: 'Trà Sen Vàng Củ Năng', price: 45000 },
+      { name: 'Freeze Trà Xanh', price: 55000 },
+    ],
+  },
+  {
+    slug: 'hust-place-18-mi-cay-sasin-tran-dai-nghia',
+    name: 'Mì Cay Hàn Quốc 7 Cấp Độ - Trần Đại Nghĩa',
+    category: 'RESTAURANT',
+    address: '128 Trần Đại Nghĩa, Đồng Tâm, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 45000, max: 75000 },
+    openingHours: { open: '09:30', close: '22:30' },
+    coordinates: [105.8453, 20.9996],
+    menu: [
+      { name: 'Mì cay hải sản cấp độ 2', price: 55000 },
+      { name: 'Mì cay bò Mỹ xúc xích', price: 52000 },
+      { name: 'Tokbokki phô mai', price: 45000 },
+    ],
+  },
+  {
+    slug: 'hust-place-19-tiem-banh-donut-dai-la',
+    name: 'Sweet Box Donut & Cookies - Đại La',
+    category: 'BAKERY',
+    address: '92 Đại La, Đồng Tâm, Hai Bà Trưng, Hà Nội',
+    coverImage: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 18000, max: 75000 },
+    openingHours: { open: '08:00', close: '22:00' },
+    coordinates: [105.8441, 20.9969],
+    menu: [
+      { name: 'Donut socola hạnh nhân', price: 22000 },
+      { name: 'Hộp 4 bánh donut mix vị', price: 75000 },
+    ],
+  },
+  {
+    slug: 'hust-place-20-tra-chanh-ho-bai-mau',
+    name: 'Trà Chanh & Hướng Dương Hồ Bảy Mẫu',
+    category: 'CAFE',
+    address: '15 Lê Duẩn, Cổng Công viên Thống Nhất, Hai Bà Trưng',
+    coverImage: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=800&auto=format&fit=crop&q=80',
+    priceRange: { min: 15000, max: 35000 },
+    openingHours: { open: '14:00', close: '23:30' },
+    coordinates: [105.8419, 21.0108],
+    menu: [
+      { name: 'Trà chanh nha đam', price: 18000 },
+      { name: 'Trà quất mật ong hạt chia', price: 22000 },
+      { name: 'Khoai tây chiên lắc phô mai', price: 30000 },
+    ],
+  },
+];
+
+const ensureUser = async (payload: {
+  username: string;
+  email: string;
+  passwordHash: string;
+  fullName: string;
+  avatarUrl: string;
+  bio: string;
+  role: 'USER' | 'ADMIN';
+  status: 'ACTIVE' | 'BANNED';
+}) => {
+  let user = await User.findOne({ username: payload.username });
+  if (!user) {
+    user = await User.create(payload);
+  }
+  return user;
+};
 
 const seedData = async () => {
   try {
     await connectDB();
 
-    // Tạo tài khoản mẫu, không dùng để đăng nhập
-    const users = mongoose.connection.collection("users");
+    // Đảm bảo các chỉ mục (2dsphere cho Place, text index cho Post/Place) đã sẵn sàng trên Atlas
+    await Promise.all([
+      User.syncIndexes(),
+      Place.syncIndexes(),
+      Post.syncIndexes(),
+      Review.syncIndexes(),
+    ]);
 
-    let seedUser = await users.findOne({
-      username: "hustfood_seed_owner",
-    });
+    // Dọn các địa điểm seed cũ ở khu Hoàn Kiếm nếu tồn tại từ phiên bản trước
+    await Place.deleteMany({ slug: /^seed-demo-/ });
 
-    if (!seedUser) {
-      const result = await users.insertOne({
-        username: "hustfood_seed_owner",
-        email: "seed-owner@hustfood.invalid",
-        fullName: "HUST-Food Demo",
-        passwordHash: "disabled-" + randomBytes(32).toString("hex"),
-        role: "USER",
-        status: "BANNED",
-        followersCount: 0,
-        followingCount: 0,
-        postsCount: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
+    const defaultPassHash = await hashPassword('123456');
+    const adminPassHash = await hashPassword('Admin@123');
 
-      seedUser = { _id: result.insertedId };
-    }
+    // 1. Tạo tài khoản Admin & Reviewer mẫu
+    const [adminUser, tuanUser, trangUser, namUser, spamUser] = await Promise.all([
+      ensureUser({
+        username: 'admin_hust',
+        email: 'admin@hustfood.vn',
+        passwordHash: adminPassHash,
+        fullName: 'Quản trị viên HUST-Food',
+        avatarUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&crop=faces',
+        bio: 'Ban điều hành cộng đồng ẩm thực HUST-Food',
+        role: 'ADMIN',
+        status: 'ACTIVE',
+      }),
+      ensureUser({
+        username: 'tuan_le',
+        email: 'tuan.le@hustfood.vn',
+        passwordHash: defaultPassHash,
+        fullName: 'Lê Anh Tuấn',
+        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=faces',
+        bio: 'Thổ địa ngõ Tự Do • Mê bún cá cay & cà phê học bài quanh Bách Khoa',
+        role: 'USER',
+        status: 'ACTIVE',
+      }),
+      ensureUser({
+        username: 'tranglee',
+        email: 'trang.le@hustfood.vn',
+        passwordHash: defaultPassHash,
+        fullName: 'Lê Minh Trang',
+        avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=faces',
+        bio: 'Chuyên gia review món ngon giá sinh viên khu Tạ Quang Bửu',
+        role: 'USER',
+        status: 'ACTIVE',
+      }),
+      ensureUser({
+        username: 'namhoang_cook',
+        email: 'nam.hoang@hustfood.vn',
+        passwordHash: defaultPassHash,
+        fullName: 'Hoàng Nam',
+        avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=faces',
+        bio: 'Đầu bếp KTX B7-B9 • Chia sẻ công thức nấu ăn tiết kiệm',
+        role: 'USER',
+        status: 'ACTIVE',
+      }),
+      ensureUser({
+        username: 'quangcao_spam',
+        email: 'spam@example.com',
+        passwordHash: defaultPassHash,
+        fullName: 'Tài khoản Spam Demo',
+        avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=faces',
+        bio: 'Tài khoản mẫu để kiểm tra tính năng khóa / mở khóa trên Admin Dashboard',
+        role: 'USER',
+        status: 'ACTIVE',
+      }),
+    ]);
 
-    // Tạo 20 địa điểm giả lập quanh trung tâm Hà Nội
-    for (let i = 0; i < samplePlaces.length; i++) {
-      const [name, category, dish] = samplePlaces[i];
+    // 2. Tạo/cập nhật 20 quán ăn quanh Bách Khoa
+    const creators = [tuanUser._id, trangUser._id, namUser._id, adminUser._id];
+    const seededPlaces = [];
 
-      const lng = 105.8542 + ((i % 5) - 2) * 0.006;
-      const lat = 21.0285 + (Math.floor(i / 5) - 2) * 0.006;
-
-      await Place.updateOne(
-        { slug: `seed-demo-${i + 1}` },
+    for (let i = 0; i < HUST_PLACES.length; i++) {
+      const item = HUST_PLACES[i];
+      const place = await Place.findOneAndUpdate(
+        { slug: item.slug },
         {
           $setOnInsert: {
-            name,
-            slug: `seed-demo-${i + 1}`,
-            category,
-            address: `Địa điểm giả lập ${i + 1}, Hà Nội`,
-            coverImage: "https://placehold.co/600x400/png?text=HUST-Food",
-            images: [],
-            priceRange: {
-              min: 20000,
-              max: 100000,
-            },
-            openingHours: {
-              open: "08:00",
-              close: "22:00",
-            },
-            menu: [
-              {
-                name: dish,
-                price: 45000,
-              },
-            ],
+            slug: item.slug,
+            createdBy: creators[i % creators.length],
+            status: 'ACTIVE',
+          },
+          $set: {
+            name: item.name,
+            category: item.category,
+            address: item.address,
+            coverImage: item.coverImage,
+            images: [item.coverImage],
+            priceRange: item.priceRange,
+            openingHours: item.openingHours,
+            menu: item.menu,
             location: {
-              type: "Point",
-              coordinates: [lng, lat],
+              type: 'Point',
+              coordinates: item.coordinates,
             },
-            createdBy: seedUser._id,
-            status: "ACTIVE",
           },
         },
-        { upsert: true },
+        { upsert: true, new: true }
       );
+      seededPlaces.push(place);
     }
 
-    const count = await Place.countDocuments({
-      slug: /^seed-demo-/,
-    });
+    // 3. Tạo Review 4 tiêu chí cho 12 quán đầu tiên
+    const reviewSpecs = [
+      { author: trangUser._id, ratings: { taste: 5, price: 5, hygiene: 4, service: 5 }, content: 'Nước dùng chua cay đậm vị Hải Phòng, cá rô rán giòn rụm, giá sinh viên cực kỳ xứng đáng.' },
+      { author: tuanUser._id, ratings: { taste: 5, price: 4, hygiene: 5, service: 4 }, content: 'Quán ruột buổi trưa của nhóm mình, đồ lên nhanh kể cả giờ cao điểm.' },
+      { author: namUser._id, ratings: { taste: 4, price: 5, hygiene: 4, service: 4 }, content: 'Phần ăn đầy đặn, hợp túi tiền sinh viên, đi bộ từ cổng Bách Khoa qua rất gần.' },
+    ];
 
-    console.log(`Seed thành công: ${count} quán ăn mẫu`);
+    let createdFirstReview = null;
+    for (let i = 0; i < Math.min(12, seededPlaces.length); i++) {
+      const place = seededPlaces[i];
+      const spec = reviewSpecs[i % reviewSpecs.length];
+      let review = await Review.findOne({ placeId: place._id, authorId: spec.author });
+      if (!review) {
+        review = await Review.create({
+          placeId: place._id,
+          authorId: spec.author,
+          ratings: spec.ratings,
+          content: spec.content,
+          images: [place.coverImage],
+          status: 'PUBLISHED',
+        });
+      }
+      if (i === 0) createdFirstReview = review;
+
+      // Thêm review thứ 2 cho 5 quán đầu để điểm đa dạng hơn
+      if (i < 5) {
+        const altSpec = reviewSpecs[(i + 1) % reviewSpecs.length];
+        const existsAlt = await Review.exists({ placeId: place._id, authorId: altSpec.author });
+        if (!existsAlt) {
+          await Review.create({
+            placeId: place._id,
+            authorId: altSpec.author,
+            ratings: altSpec.ratings,
+            content: `${altSpec.content} Rất đáng ghé thử tại ${place.name}.`,
+            images: [],
+            status: 'PUBLISHED',
+          });
+        }
+      }
+
+      await recalculatePlaceRatings(place._id);
+    }
+
+    // 4. Tạo bài viết mẫu (EXPERIENCE & RECIPE) nếu DB chưa có
+    const existingPostsCount = await Post.countDocuments();
+    let samplePostForReport = await Post.findOne({ status: 'PUBLISHED' });
+    if (existingPostsCount === 0) {
+      const posts = await Post.insertMany([
+        {
+          authorId: trangUser._id,
+          postType: 'EXPERIENCE',
+          title: 'Bún cá cay ngõ Tự Do - Cứu cánh cuối tháng của sinh viên Bách Khoa!',
+          content:
+            'Trời se lạnh ghé ngay ngõ Tự Do làm bát bún cá cay đầy đặn. Nước dùng chua ngọt cay nồng chuẩn vị Hải Phòng, cá rán giòn rụm không bị tanh.',
+          images: [seededPlaces[0].coverImage],
+          tags: ['bun-ca-cay', 'ngo-tu-do', 'mon-ngon-bk', 'gia-sinh-vien'],
+          placeId: seededPlaces[0]._id,
+          metrics: { yummyCount: 24, commentsCount: 3, savesCount: 8 },
+          status: 'PUBLISHED',
+        },
+        {
+          authorId: namUser._id,
+          postType: 'RECIPE',
+          title: 'Công thức Cơm chiên kim chi bò bằng nồi cơm điện trong KTX B7',
+          content:
+            'Không cần bếp gas vẫn nấu được bữa tối thơm lừng chỉ trong 15 phút với nồi cơm điện đơn giản.',
+          images: ['https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=800&auto=format&fit=crop&q=80'],
+          tags: ['cong-thuc', 'ktx-bach-khoa', 'nau-an-tiet-kiem'],
+          recipeInfo: {
+            cookingTimeMinutes: 15,
+            estimatedCost: 35000,
+            servings: 2,
+            difficulty: 'EASY',
+            ingredients: [
+              { name: 'Thịt bò xay', amount: '100g' },
+              { name: 'Kim chi cải thảo', amount: '1 bát nhỏ' },
+              { name: 'Cơm nguội', amount: '2 bát' },
+              { name: 'Tương ớt Gochujang', amount: '1 thìa canh' },
+            ],
+            steps: [
+              { stepNumber: 1, instruction: 'Phi thơm tỏi với chút dầu trong lòng nồi cơm điện' },
+              { stepNumber: 2, instruction: 'Xào sơ thịt bò và kim chi cho dậy mùi' },
+              { stepNumber: 3, instruction: 'Đổ cơm nguội trộn đều, bật Cook thêm 5 phút là xong' },
+            ],
+          },
+          metrics: { yummyCount: 18, commentsCount: 2, savesCount: 11 },
+          status: 'PUBLISHED',
+        },
+        {
+          authorId: tuanUser._id,
+          postType: 'EXPERIENCE',
+          title: 'Quán cà phê học bài view thẳng thư viện Tạ Quang Bửu có ổ cắm từng bàn',
+          content:
+            'Không gian yên tĩnh, wifi mạnh và trà đào cam sả thanh mát giá sinh viên. Đúng chân ái mùa chạy đồ án.',
+          images: [seededPlaces[3].coverImage],
+          tags: ['cafe-hoc-bai', 'ta-quang-buu', 'on-thi-bk'],
+          placeId: seededPlaces[3]._id,
+          metrics: { yummyCount: 31, commentsCount: 5, savesCount: 14 },
+          status: 'PUBLISHED',
+        },
+        {
+          authorId: spamUser._id,
+          postType: 'EXPERIENCE',
+          title: '[Quảng cáo] Nhận làm hộ đồ án giá rẻ siêu tốc liên hệ ngay',
+          content: 'Nội dung quảng cáo spam mẫu để Admin kiểm duyệt ẩn bài hoặc khóa tài khoản.',
+          images: [],
+          tags: ['spam-demo'],
+          metrics: { yummyCount: 0, commentsCount: 0, savesCount: 0 },
+          status: 'PUBLISHED',
+        },
+      ]);
+      samplePostForReport = posts[3];
+
+      // Đồng bộ postsCount cho các tài khoản seed
+      for (const u of [tuanUser, trangUser, namUser, spamUser, adminUser]) {
+        const total = await Post.countDocuments({ authorId: u._id, status: 'PUBLISHED' });
+        await User.updateOne({ _id: u._id }, { $set: { postsCount: total } });
+      }
+    }
+
+    // 5. Tạo Follow & Notification mẫu cho tài khoản tuan_le nếu chưa có
+    const followExists = await Follow.exists({
+      followerId: trangUser._id,
+      followingId: tuanUser._id,
+    });
+    if (!followExists) {
+      await Follow.create({ followerId: trangUser._id, followingId: tuanUser._id });
+      await Follow.create({ followerId: namUser._id, followingId: tuanUser._id });
+      await User.updateOne({ _id: tuanUser._id }, { $set: { followersCount: 2 } });
+      await User.updateOne({ _id: trangUser._id }, { $set: { followingCount: 1 } });
+      await User.updateOne({ _id: namUser._id }, { $set: { followingCount: 1 } });
+
+      await Notification.create({
+        recipientId: tuanUser._id,
+        senderId: trangUser._id,
+        type: 'FOLLOW',
+        postId: null,
+        isRead: false,
+      });
+    }
+
+    // 6. Tạo Report PENDING mẫu nếu chưa có báo cáo nào
+    const reportCount = await Report.countDocuments();
+    if (reportCount === 0) {
+      if (samplePostForReport) {
+        await Report.create({
+          reporterId: trangUser._id,
+          targetType: 'POST',
+          targetPostId: samplePostForReport._id,
+          reason: 'SPAM',
+          description: 'Bài viết đăng nội dung quảng cáo không liên quan tới ẩm thực.',
+          status: 'PENDING',
+        });
+      }
+      if (createdFirstReview) {
+        await Report.create({
+          reporterId: namUser._id,
+          targetType: 'REVIEW',
+          targetReviewId: createdFirstReview._id,
+          reason: 'WRONG_INFO',
+          description: 'Giá món hiện tại ở quán đã điều chỉnh nhẹ so với lúc viết đánh giá.',
+          status: 'PENDING',
+        });
+      }
+    }
+
+    const placeCount = await Place.countDocuments({ status: 'ACTIVE' });
+    console.log(`Seed thành công ${placeCount} quán ăn quanh khu Bách Khoa.`);
+    console.log('--- Tài khoản test ---');
+    console.log('Admin: admin@hustfood.vn (hoặc admin_hust) / Admin@123');
+    console.log('User : tuan.le@hustfood.vn (hoặc tuan_le) / 123456');
+    console.log('User : trang.le@hustfood.vn (hoặc tranglee) / 123456');
   } catch (error) {
-    console.error("Seed thất bại:", error);
+    console.error('Seed thất bại:', error);
     process.exitCode = 1;
   } finally {
     await mongoose.disconnect();

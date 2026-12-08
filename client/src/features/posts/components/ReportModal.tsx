@@ -4,6 +4,7 @@ import { Modal } from '@/components/common/Modal';
 import { Button } from '@/components/common/Button';
 import { ReportReason, ReportTargetType } from '@/types/report.types';
 import { reportService } from '@/services/reportService';
+import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 
@@ -45,7 +46,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   targetId,
   targetTitle,
 }) => {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, isDemoMode } = useAuthStore();
   const [reason, setReason] = useState<ReportReason>('SPAM');
   const [description, setDescription] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -68,6 +69,17 @@ export const ReportModal: React.FC<ReportModalProps> = ({
       description: description.trim() || undefined,
     };
 
+    if (isDemoMode) {
+      toast.success(
+        'Đã tiếp nhận báo cáo vi phạm thành công (Chế độ Demo)!',
+        'Báo cáo vi phạm'
+      );
+      setDescription('');
+      setIsLoading(false);
+      onClose();
+      return;
+    }
+
     try {
       await reportService.createReport(payload);
       toast.success(
@@ -76,14 +88,17 @@ export const ReportModal: React.FC<ReportModalProps> = ({
       );
       setDescription('');
       onClose();
-    } catch {
-      // Mock Fallback offline report submission
-      toast.success(
-        'Đã tiếp nhận báo cáo vi phạm thành công tới hệ thống quản trị!',
-        'Báo cáo vi phạm'
-      );
-      setDescription('');
-      onClose();
+    } catch (err) {
+      if (isNetworkError(err)) {
+        toast.success(
+          'Đã tiếp nhận báo cáo vi phạm (Chế độ offline)!',
+          'Báo cáo vi phạm'
+        );
+        setDescription('');
+        onClose();
+      } else {
+        toast.error(getApiErrorMessage(err, 'Không thể gửi báo cáo vi phạm'));
+      }
     } finally {
       setIsLoading(false);
     }

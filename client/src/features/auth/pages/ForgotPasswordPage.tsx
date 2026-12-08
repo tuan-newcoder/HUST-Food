@@ -3,20 +3,23 @@ import { Mail, KeyRound, Lock, Check, ArrowRight, ArrowLeft } from 'lucide-react
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { authService } from '@/services/authService';
+import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { toast } from '@/components/feedback/Toast';
 
 interface ForgotPasswordPageProps {
+  initialToken?: string;
   onSuccess?: () => void;
   onNavigateToLogin?: () => void;
 }
 
 export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
+  initialToken = '',
   onSuccess,
   onNavigateToLogin,
 }) => {
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2>(initialToken ? 2 : 1);
   const [email, setEmail] = useState('');
-  const [token, setToken] = useState('');
+  const [token, setToken] = useState(initialToken);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -38,17 +41,14 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
       toast.success(res.message || 'Mã xác thực OTP đã được gửi đến hộp thư của bạn!', 'Đã gửi mã');
       setStep(2);
     } catch (err: unknown) {
-      const axiosError = err as { response?: { data?: { message?: string } }; message?: string };
-      const message = axiosError.response?.data?.message || axiosError.message;
-
-      // Fallback demo nếu server chưa kết nối
-      if (message?.includes('Network Error') || !axiosError.response) {
+      if (isNetworkError(err)) {
         toast.info('Mã OTP mô phỏng: 123456 (Chế độ offline)', 'Demo OTP');
         setToken('123456');
         setStep(2);
       } else {
-        setErrorMsg(message || 'Không tìm thấy tài khoản với email này');
-        toast.error(message || 'Gửi mã thất bại');
+        const message = getApiErrorMessage(err, 'Không thể gửi mã khôi phục mật khẩu');
+        setErrorMsg(message);
+        toast.error(message);
       }
     } finally {
       setIsLoading(false);
@@ -87,16 +87,13 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
         throw new Error(res.message || 'Đặt lại mật khẩu không thành công');
       }
     } catch (err: unknown) {
-      const axiosError = err as { response?: { data?: { message?: string } }; message?: string };
-      const message = axiosError.response?.data?.message || axiosError.message;
-
-      // Fallback demo nếu server chưa kết nối
-      if (message?.includes('Network Error') || !axiosError.response) {
+      if (isNetworkError(err)) {
         toast.success('Đổi mật khẩu thành công (Mô phỏng offline)!');
         onSuccess ? onSuccess() : onNavigateToLogin?.();
       } else {
-        setErrorMsg(message || 'Mã OTP không chính xác hoặc đã hết hạn (15 phút)');
-        toast.error(message || 'Đặt lại mật khẩu thất bại');
+        const message = getApiErrorMessage(err, 'Mã OTP không chính xác hoặc đã hết hạn (15 phút)');
+        setErrorMsg(message);
+        toast.error(message);
       }
     } finally {
       setIsLoading(false);

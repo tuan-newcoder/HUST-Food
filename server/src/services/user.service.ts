@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import User from '../models/User';
 import Follow from '../models/Follow';
 import Post from '../models/Post';
+import Place from '../models/Place';
+import Bookmark from '../models/Bookmark';
 import Notification from '../models/Notification';
 import AppError from '../utils/appError';
 import { sendNotificationToUser } from '../config/socket';
@@ -269,4 +271,87 @@ export const getFollowing = async (
     data: users,
     meta: { nextCursor, hasMore },
   };
+};
+
+export const getUserPlaces = async (
+  username: string,
+  query: { cursor?: string; limit?: string },
+  currentUserId?: string | null
+) => {
+  const user = await User.findOne({ username: username.toLowerCase().trim() }).select('_id');
+  if (!user) {
+    throw new AppError(
+      HTTP_STATUS.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND,
+      'Không tìm thấy người dùng này'
+    );
+  }
+
+  const limitNum = Math.min(Math.max(parseInt(query.limit || '12', 10) || 12, 1), 50);
+  const filter: Record<string, unknown> = {
+    createdBy: user._id,
+    status: 'ACTIVE',
+  };
+
+  if (query.cursor && mongoose.Types.ObjectId.isValid(query.cursor)) {
+    filter._id = { $lt: new mongoose.Types.ObjectId(query.cursor) };
+  }
+
+  const places = await Place.find(filter)
+    .sort({ _id: -1 })
+    .limit(limitNum + 1)
+    .select('name category address coverImage priceRange openingHours averageRatings totalReviews createdAt')
+    .lean();
+
+  const hasMore = places.length > limitNum;
+  const sliced = hasMore ? places.slice(0, limitNum) : places;
+  const nextCursor = hasMore ? String(sliced[sliced.length - 1]._id) : null;
+
+  let bookmarkedIds = new Set<string>();
+  if (currentUserId && sliced.length > 0) {
+    const ids = await Bookmark.find({
+      userId: currentUserId,
+      targetType: 'PLACE',
+      placeId: { $in: sliced.map((p) => p._id) },
+    }).distinct('placeId');
+    bookmarkedIds = new Set(ids.map(String));
+  }
+
+  return {
+    data: sliced.map((p) => ({
+      ...p,
+      isBookmarked: bookmarkedIds.has(String(p._id)),
+    })),
+    meta: { nextCursor, hasMore },
+  };
+};
+
+export const getTopReviewers = async (
+  limitStr?: string,
+  currentUserId?: string | null
+) => {
+  const limitNum = Math.min(Math.max(parseInt(limitStr || '5', 10) || 5, 1), 20);
+
+  const users = await User.find({
+    status: 'ACTIVE',
+    username: { $ne: 'hustfood_seed_owner' },
+  })
+    .sort({ postsCount: -1, followersCount: -1, _id: 1 })
+    .limit(limitNum)
+    .select('_id username fullName avatarUrl bio postsCount followersCount')
+    .lean();
+
+  let followingIds = new Set<string>();
+  if (currentUserId && users.length > 0) {
+    const ids = await Follow.find({
+      followerId: currentUserId,
+      followingId: { $in: users.map((u) => u._id) },
+    }).distinct('followingId');
+    followingIds = new Set(ids.map(String));
+  }
+
+  return users.map((u) => ({
+    ...u,
+    isFollowing: followingIds.has(String(u._id)),
+  }));
 };

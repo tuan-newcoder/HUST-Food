@@ -1,0 +1,571 @@
+{
+  "info": {
+    "name": "HUST-Food API Collection",
+    "_postman_id": "hust-food-api-v1-collection",
+    "description": "Bộ sưu tập API đầy đủ (44+ endpoints) của hệ thống mạng xã hội ẩm thực & đánh giá quán ăn HUST-Food.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "username", "value": "tuan_le" },
+    { "key": "postId", "value": "" },
+    { "key": "commentId", "value": "" },
+    { "key": "placeId", "value": "" },
+    { "key": "reviewId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "reportId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Health Check",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:5000/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Auth (F01 - F03)",
+      "item": [
+        {
+          "name": "POST /auth/register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"student_bk\",\n  \"email\": \"student@hustfood.vn\",\n  \"password\": \"123456\",\n  \"fullName\": \"Sinh viên Bách Khoa\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailOrUsername\": \"tuan_le\",\n  \"password\": \"123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "POST /auth/forgot-password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tuan.le@hustfood.vn\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/reset-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"123456\",\n  \"newPassword\": \"newpass123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/change-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"123456\",\n  \"newPassword\": \"12345678\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users & Follow (F03 - F04)",
+      "item": [
+        {
+          "name": "GET /users/me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "PUT /users/me",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/users/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Lê Anh Tuấn\",\n  \"bio\": \"Reviewer ẩm thực quanh khu Bách Khoa\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /users/top-reviewers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/users/top-reviewers?limit=5"
+          }
+        },
+        {
+          "name": "GET /users/:username",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/users/{{username}}"
+          }
+        },
+        {
+          "name": "GET /users/:username/posts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/users/{{username}}/posts?postType=ALL&limit=12"
+          }
+        },
+        {
+          "name": "GET /users/:username/places",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/users/{{username}}/places?limit=12"
+          }
+        },
+        {
+          "name": "POST /users/:id/follow",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/users/{{userId}}/follow"
+          }
+        },
+        {
+          "name": "GET /users/:id/followers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{userId}}/followers?limit=20"
+          }
+        },
+        {
+          "name": "GET /users/:id/following",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{userId}}/following?limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Bookmarks (F05)",
+      "item": [
+        {
+          "name": "POST /bookmarks/toggle",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/bookmarks/toggle",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"PLACE\",\n  \"targetId\": \"{{placeId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /bookmarks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/bookmarks?type=PLACE&limit=12"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Upload, Posts & Comments (F14 - F19)",
+      "item": [
+        {
+          "name": "POST /upload/images",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/upload/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "images", "type": "file", "src": "" }]
+            }
+          }
+        },
+        {
+          "name": "GET /posts/feed",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/posts/feed?postType=ALL&limit=10"
+          }
+        },
+        {
+          "name": "GET /posts/search",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/posts/search?q=bun+ca&postType=ALL&limit=10"
+          }
+        },
+        {
+          "name": "GET /posts/tags/trending",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/posts/tags/trending?limit=8"
+          }
+        },
+        {
+          "name": "POST /posts",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postType\": \"EXPERIENCE\",\n  \"title\": \"Review Bún cá cay ngõ Tự Do\",\n  \"content\": \"Nước dùng đậm đà, giá sinh viên 35k cực kỳ đáng thử.\",\n  \"images\": [],\n  \"tags\": [\"bun-ca-cay\", \"ngo-tu-do\"],\n  \"placeId\": \"{{placeId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /posts/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/posts/{{postId}}"
+          }
+        },
+        {
+          "name": "PUT /posts/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/posts/{{postId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Review Bún cá cay ngõ Tự Do (Cập nhật)\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /posts/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/posts/{{postId}}"
+          }
+        },
+        {
+          "name": "POST /posts/:id/yummy",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/posts/{{postId}}/yummy"
+          }
+        },
+        {
+          "name": "GET /posts/:id/comments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/posts/{{postId}}/comments?limit=15"
+          }
+        },
+        {
+          "name": "POST /posts/:id/comments",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Quán này trưa hay đông nhưng ăn rất ngon!\",\n  \"parentId\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /comments/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/comments/{{commentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Places & GeoNear Maps (F06 - F08, F11 - F13)",
+      "item": [
+        {
+          "name": "GET /places",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/places?category=ALL&sortBy=rating&limit=12"
+          }
+        },
+        {
+          "name": "GET /places/nearby ($geoNear)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/places/nearby?lat=21.0055&lng=105.8431&radius=1500&limit=50"
+          }
+        },
+        {
+          "name": "GET /places/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/places/{{placeId}}"
+          }
+        },
+        {
+          "name": "POST /places",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/places",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bún Cá Cay Bách Khoa\",\n  \"category\": \"STREET_FOOD\",\n  \"address\": \"18 Ngõ Tự Do, Hai Bà Trưng, Hà Nội\",\n  \"coverImage\": \"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600\",\n  \"priceRange\": { \"min\": 30000, \"max\": 50000 },\n  \"openingHours\": { \"open\": \"07:00\", \"close\": \"21:30\" },\n  \"menu\": [{ \"name\": \"Bún cá đặc biệt\", \"price\": 45000 }],\n  \"location\": { \"type\": \"Point\", \"coordinates\": [105.8464, 21.0007] }\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT /places/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/places/{{placeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bún Cá Cay Bách Khoa (Mới)\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /places/:id (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/places/{{placeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Reviews 4 Tiêu Chí (F09 - F10)",
+      "item": [
+        {
+          "name": "GET /places/:id/reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/places/{{placeId}}/reviews?star=ALL&limit=10"
+          }
+        },
+        {
+          "name": "POST /places/:id/reviews",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/places/{{placeId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ratings\": { \"taste\": 5, \"price\": 4, \"hygiene\": 4, \"service\": 5 },\n  \"content\": \"Nước dùng đậm đà, giá hợp lý và phục vụ rất nhanh nhẹn.\",\n  \"images\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT /reviews/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/reviews/{{reviewId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ratings\": { \"taste\": 5, \"price\": 5, \"hygiene\": 4, \"service\": 5 }\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /reviews/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/reviews/{{reviewId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Notifications, Reports & Admin (F20 - F25)",
+      "item": [
+        {
+          "name": "GET /notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/notifications?limit=15"
+          }
+        },
+        {
+          "name": "PATCH /notifications/:id/read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/notifications/{{notificationId}}/read"
+          }
+        },
+        {
+          "name": "PATCH /notifications/read-all",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        },
+        {
+          "name": "POST /reports",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"POST\",\n  \"targetPostId\": \"{{postId}}\",\n  \"reason\": \"SPAM\",\n  \"description\": \"Bài viết có dấu hiệu spam quảng cáo.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /admin/stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "GET /admin/reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/reports?status=PENDING&limit=20"
+          }
+        },
+        {
+          "name": "PATCH /admin/reports/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/reports/{{reportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"HIDE_TARGET\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /admin/users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users?status=ALL&limit=20"
+          }
+        },
+        {
+          "name": "PATCH /admin/users/:id/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/users/{{userId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BANNED\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

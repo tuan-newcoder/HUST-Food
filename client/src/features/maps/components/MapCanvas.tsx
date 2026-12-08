@@ -120,8 +120,8 @@ const createCustomPinIcon = (place: MapPlace, isSelected: boolean) => {
   }
 
   const activeStyles = isSelected
-    ? 'scale-125 z-50 ring-4 ring-white shadow-2xl animate-bounce'
-    : 'hover:scale-110 shadow-md';
+    ? 'scale-125 z-50 ring-4 ring-white shadow-2xl transition-transform duration-200 ease-out'
+    : 'hover:scale-110 shadow-md transition-transform duration-200 ease-out';
 
   const html = `
     <div style="position: relative; width: 36px; height: 44px; display: flex; align-items: center; justify-content: center;">

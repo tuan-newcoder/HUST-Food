@@ -10,6 +10,7 @@ import {
   LogOut,
   LogIn,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { Avatar } from '@/components/common/Avatar';
@@ -37,10 +38,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user, isAuthenticated, logout } = useAuthStore();
 
-  const handleLogout = (e: React.MouseEvent) => {
+  const handleLogout = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    logout();
+    await logout();
     toast.info('Bạn đã đăng xuất tài khoản');
+    onCloseMobile?.();
   };
 
   const navItems = [
@@ -69,6 +71,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Trang cá nhân',
       icon: <User className="w-5 h-5 shrink-0" />,
     },
+    ...(user?.role === 'ADMIN'
+      ? [
+          {
+            id: 'admin',
+            label: 'Quản trị hệ thống',
+            icon: <ShieldCheck className="w-5 h-5 shrink-0" />,
+          },
+        ]
+      : []),
   ];
 
   const sidebarContent = (

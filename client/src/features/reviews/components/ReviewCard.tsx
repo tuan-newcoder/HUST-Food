@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Flag, Pencil, Trash2 } from 'lucide-react';
 import { Avatar } from '@/components/common/Avatar';
 import { Review } from '@/types/review.types';
 import { formatTimeAgo } from '@/utils/formatDate';
@@ -10,9 +10,16 @@ interface ReviewCardProps {
   isMine?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
+  onReport?: () => void;
 }
 
-export const ReviewCard: React.FC<ReviewCardProps> = ({ review, isMine, onEdit, onDelete }) => (
+export const ReviewCard: React.FC<ReviewCardProps> = ({
+  review,
+  isMine,
+  onEdit,
+  onDelete,
+  onReport,
+}) => (
   <article className="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
     <div className="flex items-center gap-3">
       <Avatar src={review.author.avatarUrl} name={review.author.fullName} size="md" />
@@ -64,23 +71,35 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review, isMine, onEdit, 
       </div>
     )}
 
-    {isMine && (
+    {isMine ? (
       <div className="flex gap-2">
         <button
           type="button"
           onClick={onEdit}
-          className="min-h-[36px] px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5"
+          className="min-h-[40px] px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition"
         >
           <Pencil className="w-3.5 h-3.5" /> Chỉnh sửa
         </button>
         <button
           type="button"
           onClick={onDelete}
-          className="min-h-[36px] px-3 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-1.5"
+          className="min-h-[40px] px-3 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-1.5 transition"
         >
           <Trash2 className="w-3.5 h-3.5" /> Xóa
         </button>
       </div>
+    ) : (
+      onReport && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onReport}
+            className="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-1.5 transition"
+          >
+            <Flag className="w-3.5 h-3.5" /> Báo cáo đánh giá
+          </button>
+        </div>
+      )
     )}
   </article>
 );

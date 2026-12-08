@@ -10,7 +10,9 @@ export const uploadImages = async (
 ): Promise<void> => {
   try {
     const files = (req.files as Express.Multer.File[]) || [];
-    const result = await uploadService.uploadImages(files);
+    const host = req.get('host');
+    const baseUrl = host ? `${req.protocol}://${host}` : undefined;
+    const result = await uploadService.uploadImages(files, baseUrl);
     successResponse(res, HTTP_STATUS.OK, 'Tải ảnh lên thành công', result);
   } catch (error) {
     next(error);

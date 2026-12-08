@@ -3,6 +3,7 @@ import { Mail, Lock, Sparkles, ArrowRight, UtensilsCrossed } from 'lucide-react'
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { authService } from '@/services/authService';
+import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { useAuthStore, DEMO_USER } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 
@@ -17,8 +18,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onNavigateToRegister,
   onNavigateToForgotPassword,
 }) => {
-  const [emailOrUsername, setEmailOrUsername] = useState('tuan_le');
-  const [password, setPassword] = useState('password123');
+  const [emailOrUsername, setEmailOrUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -48,18 +49,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         throw new Error(response.message || 'Đăng nhập thất bại');
       }
     } catch (err: unknown) {
-      const axiosError = err as { response?: { data?: { message?: string } }; message?: string };
-      const message = axiosError.response?.data?.message || axiosError.message;
-
-      // Nếu lỗi kết nối server (chưa chạy backend), cho phép dùng tài khoản demo
-      if (message?.includes('Network Error') || message?.includes('ERR_CONNECTION_REFUSED') || !axiosError.response) {
+      if (isNetworkError(err)) {
         toast.info('Đang chạy chế độ mô phỏng (Server local chưa kết nối)', 'Chế độ Demo');
         loginDemoUser();
         toast.success(`Đã đăng nhập với tài khoản ${DEMO_USER.fullName}`);
         onSuccess?.();
       } else {
-        setErrorMsg(message || 'Tài khoản hoặc mật khẩu không chính xác');
-        toast.error(message || 'Đăng nhập thất bại', 'Lỗi xác thực');
+        const message = getApiErrorMessage(err, 'Tài khoản hoặc mật khẩu không chính xác');
+        setErrorMsg(message);
+        toast.error(message, 'Lỗi xác thực');
       }
     } finally {
       setIsLoading(false);

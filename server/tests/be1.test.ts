@@ -79,6 +79,9 @@ describe('BE1 Test Suite - Full F01-F05 & F14-F19 Implementation', () => {
       });
       assert.equal(res.status, 200);
       assert.ok(res.body.data.accessToken);
+      assert.ok(res.body.data.refreshToken);
+      user1Token = res.body.data.accessToken;
+      user1RefreshToken = res.body.data.refreshToken;
 
       const passwordHash = await hashPassword('password123');
       await User.create({
@@ -145,6 +148,28 @@ describe('BE1 Test Suite - Full F01-F05 & F14-F19 Implementation', () => {
       });
       assert.equal(loginRes.status, 200);
       user1Token = loginRes.body.data.accessToken;
+    });
+
+    test('POST /api/v1/auth/change-password - Đổi mật khẩu khi đã đăng nhập', async () => {
+      const wrongRes = await request(app)
+        .post('/api/v1/auth/change-password')
+        .set('Authorization', `Bearer ${user1Token}`)
+        .send({ currentPassword: 'wrongpassword', newPassword: 'password456' });
+      assert.equal(wrongRes.status, 400);
+
+      const okRes = await request(app)
+        .post('/api/v1/auth/change-password')
+        .set('Authorization', `Bearer ${user1Token}`)
+        .send({ currentPassword: 'newpassword123', newPassword: 'password456' });
+      assert.equal(okRes.status, 200);
+      assert.equal(okRes.body.data.changed, true);
+
+      const loginNew = await request(app).post('/api/v1/auth/login').send({
+        emailOrUsername: 'vuong_lead',
+        password: 'password456',
+      });
+      assert.equal(loginNew.status, 200);
+      user1Token = loginNew.body.data.accessToken;
     });
   });
 
@@ -223,6 +248,14 @@ describe('BE1 Test Suite - Full F01-F05 & F14-F19 Implementation', () => {
       assert.equal(listRes.status, 200);
       assert.equal(listRes.body.data.length, 1);
       assert.equal(listRes.body.data[0].place.name, 'Bún Chả Tạ Quang Bửu');
+
+      const userPlacesRes = await request(app)
+        .get('/api/v1/users/vuong_lead/places')
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(userPlacesRes.status, 200);
+      assert.equal(userPlacesRes.body.data.length, 1);
+      assert.equal(userPlacesRes.body.data[0].name, 'Bún Chả Tạ Quang Bửu');
+      assert.equal(userPlacesRes.body.data[0].isBookmarked, true);
     });
   });
 

@@ -8,3 +8,5 @@ export * from './reportService';
 export * from './placeService';
 export * from './reviewService';
 export * from './notificationService';
+export * from './adminService';
+export * from './socketClient';

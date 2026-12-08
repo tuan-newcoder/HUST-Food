@@ -133,3 +133,44 @@ export const getFollowing = async (
     next(error);
   }
 };
+
+export const getUserPlaces = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const currentUserId = req.user ? String(req.user._id) : null;
+    const result = await userService.getUserPlaces(
+      String(req.params.username),
+      req.query as { cursor?: string; limit?: string },
+      currentUserId
+    );
+    successResponse(
+      res,
+      HTTP_STATUS.OK,
+      'Lấy danh sách quán ăn đã đóng góp thành công',
+      result.data,
+      result.meta
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getTopReviewers = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const currentUserId = req.user ? String(req.user._id) : null;
+    const users = await userService.getTopReviewers(
+      req.query.limit ? String(req.query.limit) : undefined,
+      currentUserId
+    );
+    successResponse(res, HTTP_STATUS.OK, 'Lấy danh sách reviewer nổi bật thành công', users);
+  } catch (error) {
+    next(error);
+  }
+};

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { toast } from '@/components/feedback/Toast';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { connectSocket, disconnectSocket } from '@/services/socketClient';
 import { AppNotification } from '@/types/notification.types';
 import { cn } from '@/utils/cn';
 import { selectUnreadCount, useNotificationStore } from '../useNotificationStore';
@@ -13,10 +15,15 @@ interface NotificationBellProps {
 
 const DROPDOWN_LIMIT = 5;
 
-export const NotificationBell: React.FC<NotificationBellProps> = ({ onOpenNotification, onViewAll }) => {
+export const NotificationBell: React.FC<NotificationBellProps> = ({
+  onOpenNotification,
+  onViewAll,
+}) => {
+  const { isAuthenticated, isDemoMode, accessToken } = useAuthStore();
   const items = useNotificationStore((s) => s.items);
   const unread = useNotificationStore(selectUnreadCount);
-  const { markRead, markAllRead, push } = useNotificationStore();
+  const { load, markRead, markAllRead, push, reset } = useNotificationStore();
+
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -35,24 +42,35 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onOpenNotifi
     };
   }, [isOpen]);
 
-  // Giả lập 1 sự kiện Socket.IO (F21) trong môi trường dev để thấy badge + toast realtime.
-  // Khi có server: socket.on('notification:new', (n) => { push(n); toast.info(...) })
+  // Nạp hộp thư thông báo & lắng nghe Socket.IO 'new_notification' (F21)
   useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    const t = setTimeout(() => {
-      const n: AppNotification = {
-        _id: `n_live_${Date.now()}`,
-        type: 'COMMENT',
-        sender: { _id: 'u9', fullName: 'Trần Thuỳ Linh', username: 'linhtran.it', avatarUrl: '' },
-        post: { _id: 'post-2', title: 'Công thức làm Cơm chiên kim chi bò bằng nồi cơm điện trong KTX' },
-        isRead: false,
-        createdAt: new Date().toISOString(),
-      };
-      push(n);
-      toast.info(describeNotification(n), 'Thông báo mới');
-    }, 20000);
-    return () => clearTimeout(t);
-  }, [push]);
+    if (!isAuthenticated) {
+      disconnectSocket();
+      reset();
+      return;
+    }
+
+    load(isDemoMode);
+
+    if (isDemoMode || !accessToken || accessToken === 'demo_access_token') {
+      disconnectSocket();
+      return;
+    }
+
+    const socket = connectSocket(accessToken);
+
+    const handleNewNotification = (payload: AppNotification) => {
+      if (!payload || !payload._id) return;
+      push(payload);
+      toast.info(describeNotification(payload), 'Thông báo mới');
+    };
+
+    socket.on('new_notification', handleNewNotification);
+
+    return () => {
+      socket.off('new_notification', handleNewNotification);
+    };
+  }, [isAuthenticated, isDemoMode, accessToken, load, push, reset]);
 
   const handleClick = (n: AppNotification) => {
     markRead(n._id);
@@ -77,7 +95,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onOpenNotifi
       >
         <Bell className="w-5 h-5" />
         {unread > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-brand-600 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900">
+          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-brand-600 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900 tabular-nums">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -94,7 +112,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onOpenNotifi
             {unread > 0 && (
               <button
                 type="button"
-                onClick={markAllRead}
+                onClick={() => markAllRead()}
                 className="min-h-[36px] px-2 text-xs font-semibold text-brand-600 dark:text-rose-400 hover:underline"
               >
                 Đánh dấu đã đọc
@@ -103,7 +121,9 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onOpenNotifi
           </div>
           <div className="max-h-[420px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
             {items.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-slate-500">Chưa có thông báo nào</p>
+              <p className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                Chưa có thông báo nào
+              </p>
             ) : (
               items.slice(0, DROPDOWN_LIMIT).map((n) => (
                 <NotificationItem key={n._id} notification={n} onClick={handleClick} compact />

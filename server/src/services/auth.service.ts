@@ -234,3 +234,32 @@ export const resetPassword = async (token: string, newPassword: string) => {
 
   return { resetSuccess: true };
 };
+
+export const changePassword = async (
+  userId: string,
+  currentPassword: string,
+  newPassword: string
+) => {
+  const user = await User.findById(userId).select('+passwordHash');
+  if (!user) {
+    throw new AppError(
+      HTTP_STATUS.NOT_FOUND,
+      ERROR_CODES.NOT_FOUND,
+      'Không tìm thấy người dùng'
+    );
+  }
+
+  const isMatch = await comparePassword(currentPassword, user.passwordHash);
+  if (!isMatch) {
+    throw new AppError(
+      HTTP_STATUS.BAD_REQUEST,
+      ERROR_CODES.INVALID_CREDENTIALS,
+      'Mật khẩu hiện tại không chính xác'
+    );
+  }
+
+  user.passwordHash = await hashPassword(newPassword);
+  await user.save();
+
+  return { changed: true };
+};

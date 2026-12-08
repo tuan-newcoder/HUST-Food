@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Settings,
   LogOut,
@@ -15,30 +16,48 @@ import {
   ChefHat,
   Layers,
   ArrowRight,
+  Star,
 } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { Avatar } from '@/components/common/Avatar';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { ErrorState } from '@/components/feedback/ErrorState';
+import { ProfileSkeleton } from '@/components/feedback/Skeleton';
 import { User } from '@/types/user.types';
 import { Post } from '@/types/post.types';
+import { Place } from '@/types/place.types';
 import { useAuthStore, DEMO_USER } from '@/stores/useAuthStore';
 import { userService } from '@/services/userService';
+import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { EditProfileModal } from '../components/EditProfileModal';
 import { FollowersModal } from '../components/FollowersModal';
 import { BookmarksList } from '../components/BookmarksList';
 import { toast } from '@/components/feedback/Toast';
 import { formatDate } from '@/utils/formatDate';
+import { formatCurrency } from '@/utils/formatCurrency';
 import { cn } from '@/utils/cn';
+import { isObjectId } from '@/utils/isObjectId';
 
 interface ProfilePageProps {
+  username?: string;
   user?: User | null;
   onSelectPost?: (postId: string) => void;
+  onSelectPlace?: (placeId: string) => void;
+  onSelectUser?: (username: string) => void;
   onExploreMore?: () => void;
 }
 
-// Sample posts authored by this user
+// Cover ảnh mặc định
 const PROFILE_COVER =
   'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&h=500&fit=crop';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  STREET_FOOD: 'Ăn vặt vỉa hè',
+  RESTAURANT: 'Nhà hàng / Cơm',
+  CAFE: 'Cà phê & Trà',
+  BAKERY: 'Tiệm bánh',
+  BEVERAGE: 'Đồ uống',
+};
 
 const SAMPLE_USER_POSTS: Post[] = [
   {
@@ -104,65 +123,371 @@ const SAMPLE_USER_POSTS: Post[] = [
   },
 ];
 
+const SAMPLE_USER_PLACES: Place[] = [
+  {
+    _id: 'p1',
+    name: 'Bún Cá Cay Hải Phòng - Ngõ Tự Do',
+    category: 'STREET_FOOD',
+    address: 'Số 18 Ngõ Tự Do, Trần Đại Nghĩa, Hai Bà Trưng',
+    coverImage: 'https://images.unsplash.com/photo-1594998893017-36147cbcae05?w=500&auto=format&fit=crop&q=80',
+    priceRange: { min: 35000, max: 50000 },
+    averageRatings: {
+      taste: 4.8,
+      price: 4.5,
+      hygiene: 4.2,
+      service: 4.4,
+      overall: 4.8,
+    },
+    totalReviews: 86,
+    createdAt: '2026-10-10',
+  },
+  {
+    _id: 'p2',
+    name: 'Cơm Niêu Singapore Kombo - Lê Thanh Nghị',
+    category: 'RESTAURANT',
+    address: '110 Lê Thanh Nghị, Bách Khoa, Hai Bà Trưng',
+    coverImage: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80',
+    priceRange: { min: 65000, max: 110000 },
+    averageRatings: {
+      taste: 4.6,
+      price: 3.9,
+      hygiene: 4.8,
+      service: 4.5,
+      overall: 4.5,
+    },
+    totalReviews: 124,
+    createdAt: '2026-09-20',
+  },
+];
+
 export const ProfilePage: React.FC<ProfilePageProps> = ({
+  username,
   user: propUser,
   onSelectPost,
+  onSelectPlace,
+  onSelectUser,
   onExploreMore,
 }) => {
-  const { user: currentAuthUser, accessToken, updateUser, logout } = useAuthStore();
-  const profileUser: User = propUser || currentAuthUser || DEMO_USER;
-  const isOwnProfile = currentAuthUser?._id === profileUser._id;
-  const isDemoMode = !accessToken || accessToken === 'demo_access_token';
+  const navigate = useNavigate();
+  const {
+    user: currentAuthUser,
+    isDemoMode,
+    isAuthenticated,
+    updateUser,
+    logout,
+  } = useAuthStore();
+
+  const targetUsername =
+    username ||
+    propUser?.username ||
+    currentAuthUser?.username ||
+    (isDemoMode ? DEMO_USER.username : undefined);
+
+  const isOwnProfile = Boolean(
+    (currentAuthUser && targetUsername && currentAuthUser.username === targetUsername) ||
+      (!username && !propUser && (isAuthenticated || isDemoMode))
+  );
+
+  const [fetchedProfile, setFetchedProfile] = useState<User | null>(null);
+  const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(
+    Boolean(!isDemoMode && targetUsername && !propUser && !isOwnProfile)
+  );
+  const [profileNotFound, setProfileNotFound] = useState(false);
+  const [profileError, setProfileError] = useState('');
+  const [usingMockData, setUsingMockData] = useState(isDemoMode);
 
   const [activeTab, setActiveTab] = useState<'posts' | 'places' | 'bookmarks'>('posts');
   const [postFilter, setPostFilter] = useState<'ALL' | 'EXPERIENCE' | 'RECIPE'>('ALL');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [followersModalTitle, setFollowersModalTitle] = useState<'Người theo dõi' | 'Đang theo dõi' | null>(null);
-  const [isFollowing, setIsFollowing] = useState(profileUser.isFollowing || false);
-  const [followersCount, setFollowersCount] = useState(profileUser.followersCount);
-  const [userPosts, setUserPosts] = useState<Post[]>(isDemoMode ? SAMPLE_USER_POSTS : []);
+  const [followersModalTitle, setFollowersModalTitle] = useState<
+    'Người theo dõi' | 'Đang theo dõi' | null
+  >(null);
+
+  const profileUser: User | null =
+    propUser ||
+    (isOwnProfile
+      ? fetchedProfile || currentAuthUser || (isDemoMode ? DEMO_USER : null)
+      : fetchedProfile ||
+        (usingMockData && targetUsername
+          ? {
+              ...DEMO_USER,
+              _id: `demo_${targetUsername}`,
+              username: targetUsername,
+              fullName: `@${targetUsername}`,
+              bio: 'Thành viên cộng đồng ẩm thực Bách Khoa (Chế độ Demo)',
+              followersCount: 42,
+              followingCount: 18,
+              postsCount: SAMPLE_USER_POSTS.length,
+              isFollowing: false,
+            }
+          : null));
+
+  const [isFollowing, setIsFollowing] = useState(Boolean(profileUser?.isFollowing));
+  const [followersCount, setFollowersCount] = useState(profileUser?.followersCount ?? 0);
+
+  const [userPosts, setUserPosts] = useState<Post[]>(
+    isDemoMode ? SAMPLE_USER_POSTS : []
+  );
+  const [postsCursor, setPostsCursor] = useState<string | null>(null);
+  const [hasMorePosts, setHasMorePosts] = useState(false);
   const [isLoadingPosts, setIsLoadingPosts] = useState(false);
+  const [isLoadingMorePosts, setIsLoadingMorePosts] = useState(false);
+
+  const [userPlaces, setUserPlaces] = useState<Place[]>(
+    isDemoMode ? SAMPLE_USER_PLACES : []
+  );
+  const [placesCursor, setPlacesCursor] = useState<string | null>(null);
+  const [hasMorePlaces, setHasMorePlaces] = useState(false);
+  const [isLoadingPlaces, setIsLoadingPlaces] = useState(false);
+  const [isLoadingMorePlaces, setIsLoadingMorePlaces] = useState(false);
+
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    if (isDemoMode || !profileUser.username) return;
-    let cancelled = false;
+    setActiveTab('posts');
+    setPostFilter('ALL');
+  }, [targetUsername]);
 
-    const fetchProfileAndPosts = async () => {
-      setIsLoadingPosts(true);
+  useEffect(() => {
+    if (!profileUser) return;
+    setIsFollowing(Boolean(profileUser.isFollowing));
+    setFollowersCount(profileUser.followersCount ?? 0);
+  }, [profileUser?._id, profileUser?.isFollowing, profileUser?.followersCount]);
+
+  useEffect(() => {
+    if (!targetUsername) {
+      setIsLoadingProfile(false);
+      setIsLoadingPosts(false);
+      setIsLoadingPlaces(false);
+      return;
+    }
+
+    if (isDemoMode) {
+      setUsingMockData(true);
+      setFetchedProfile(null);
+      setProfileNotFound(false);
+      setProfileError('');
+      setUserPosts(SAMPLE_USER_POSTS);
+      setUserPlaces(SAMPLE_USER_PLACES);
+      setHasMorePosts(false);
+      setHasMorePlaces(false);
+      setIsLoadingProfile(false);
+      setIsLoadingPosts(false);
+      setIsLoadingPlaces(false);
+      return;
+    }
+
+    let cancelled = false;
+    setProfileNotFound(false);
+    setProfileError('');
+    setIsLoadingProfile(!propUser && !isOwnProfile);
+    setIsLoadingPosts(true);
+    setIsLoadingPlaces(true);
+
+    const fetchAll = async () => {
       try {
-        const [profileRes, postsRes] = await Promise.all([
-          isOwnProfile
+        const [profileRes, postsRes, placesRes] = await Promise.all([
+          propUser
+            ? Promise.resolve({ success: true, message: '', data: { user: propUser } })
+            : isOwnProfile
             ? userService.getMe()
-            : userService.getUserProfile(profileUser.username),
-          userService.getUserPosts(profileUser.username, { postType: 'ALL', limit: 20 }),
+            : userService.getUserProfile(targetUsername),
+          userService.getUserPosts(targetUsername, { postType: 'ALL', limit: 12 }),
+          userService.getUserPlaces(targetUsername, { limit: 12 }),
         ]);
 
         if (cancelled) return;
-        if (isOwnProfile && profileRes.data?.user) {
-          updateUser(profileRes.data.user);
-        } else if (!isOwnProfile && profileRes.data?.user) {
-          setIsFollowing(Boolean(profileRes.data.user.isFollowing));
-          setFollowersCount(profileRes.data.user.followersCount);
+        setUsingMockData(false);
+
+        const resolvedUser = profileRes.data?.user;
+        if (resolvedUser) {
+          setFetchedProfile(resolvedUser);
+          if (isOwnProfile) {
+            updateUser(resolvedUser);
+          }
+          setIsFollowing(Boolean(resolvedUser.isFollowing));
+          setFollowersCount(resolvedUser.followersCount ?? 0);
         }
+
         setUserPosts(postsRes.data || []);
-      } catch {
-        if (!cancelled) setUserPosts([]);
+        setPostsCursor(postsRes.meta?.nextCursor || null);
+        setHasMorePosts(Boolean(postsRes.meta?.hasMore));
+
+        setUserPlaces(placesRes.data || []);
+        setPlacesCursor(placesRes.meta?.nextCursor || null);
+        setHasMorePlaces(Boolean(placesRes.meta?.hasMore));
+      } catch (error) {
+        if (cancelled) return;
+        const status = (error as { response?: { status?: number } })?.response?.status;
+        if (status === 404) {
+          setProfileNotFound(true);
+          setFetchedProfile(null);
+        } else if (isNetworkError(error)) {
+          setUsingMockData(true);
+          setUserPosts(SAMPLE_USER_POSTS);
+          setUserPlaces(SAMPLE_USER_PLACES);
+          setHasMorePosts(false);
+          setHasMorePlaces(false);
+        } else {
+          setProfileError(
+            getApiErrorMessage(error, 'Không thể tải thông tin hồ sơ người dùng')
+          );
+        }
       } finally {
-        if (!cancelled) setIsLoadingPosts(false);
+        if (!cancelled) {
+          setIsLoadingProfile(false);
+          setIsLoadingPosts(false);
+          setIsLoadingPlaces(false);
+        }
       }
     };
 
-    fetchProfileAndPosts();
+    fetchAll();
     return () => {
       cancelled = true;
     };
-  }, [isDemoMode, isOwnProfile, profileUser.username]);
+  }, [targetUsername, isDemoMode, isOwnProfile, propUser, reloadTick]);
 
-  const handleToggleFollow = () => {
-    setIsFollowing(!isFollowing);
-    setFollowersCount((prev) => (isFollowing ? prev - 1 : prev + 1));
-    toast.success(isFollowing ? 'Đã hủy theo dõi' : `Đang theo dõi ${profileUser.fullName}`);
+  const handleLoadMorePosts = async () => {
+    if (!targetUsername || !postsCursor || isLoadingMorePosts || usingMockData) return;
+    setIsLoadingMorePosts(true);
+    try {
+      const res = await userService.getUserPosts(targetUsername, {
+        postType: 'ALL',
+        cursor: postsCursor,
+        limit: 12,
+      });
+      const incoming = res.data || [];
+      setUserPosts((prev) => {
+        const ids = new Set(prev.map((p) => p._id));
+        return [...prev, ...incoming.filter((p) => !ids.has(p._id))];
+      });
+      setPostsCursor(res.meta?.nextCursor || null);
+      setHasMorePosts(Boolean(res.meta?.hasMore));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Không thể tải thêm bài viết'));
+    } finally {
+      setIsLoadingMorePosts(false);
+    }
   };
+
+  const handleLoadMorePlaces = async () => {
+    if (!targetUsername || !placesCursor || isLoadingMorePlaces || usingMockData) return;
+    setIsLoadingMorePlaces(true);
+    try {
+      const res = await userService.getUserPlaces(targetUsername, {
+        cursor: placesCursor,
+        limit: 12,
+      });
+      const incoming = res.data || [];
+      setUserPlaces((prev) => {
+        const ids = new Set(prev.map((p) => p._id));
+        return [...prev, ...incoming.filter((p) => !ids.has(p._id))];
+      });
+      setPlacesCursor(res.meta?.nextCursor || null);
+      setHasMorePlaces(Boolean(res.meta?.hasMore));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Không thể tải thêm quán đóng góp'));
+    } finally {
+      setIsLoadingMorePlaces(false);
+    }
+  };
+
+  const handleToggleFollow = async () => {
+    if (!profileUser) return;
+
+    if (usingMockData || !isObjectId(profileUser._id)) {
+      const nextState = !isFollowing;
+      setIsFollowing(nextState);
+      setFollowersCount((prev) => (nextState ? prev + 1 : Math.max(0, prev - 1)));
+      toast.success(
+        nextState ? `Đang theo dõi ${profileUser.fullName}` : 'Đã hủy theo dõi'
+      );
+      return;
+    }
+
+    if (!isAuthenticated) {
+      toast.info('Vui lòng đăng nhập để theo dõi người dùng');
+      navigate('/login');
+      return;
+    }
+
+    const prevFollowed = isFollowing;
+    const prevCount = followersCount;
+    setIsFollowing(!prevFollowed);
+    setFollowersCount(prevFollowed ? Math.max(0, prevCount - 1) : prevCount + 1);
+
+    try {
+      const res = await userService.toggleFollow(profileUser._id);
+      if (res.data) {
+        setIsFollowing(res.data.isFollowing);
+        setFollowersCount(res.data.followersCount);
+        toast.success(
+          res.data.isFollowing
+            ? `Đang theo dõi ${profileUser.fullName}`
+            : 'Đã hủy theo dõi'
+        );
+      }
+    } catch (error) {
+      setIsFollowing(prevFollowed);
+      setFollowersCount(prevCount);
+      toast.error(getApiErrorMessage(error, 'Không thể cập nhật trạng thái theo dõi'));
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    toast.info('Bạn đã đăng xuất tài khoản');
+    navigate('/login');
+  };
+
+  if (!targetUsername && !isDemoMode) {
+    return (
+      <div className="max-w-3xl mx-auto py-8">
+        <EmptyState
+          icon="user"
+          title="Bạn chưa đăng nhập"
+          description="Đăng nhập để xem trang cá nhân, quản lý bài viết và danh sách quán ăn đã lưu của bạn."
+          actionLabel="Đăng nhập ngay"
+          onAction={() => navigate('/login')}
+        />
+      </div>
+    );
+  }
+
+  if (isLoadingProfile && !profileUser) {
+    return <ProfileSkeleton />;
+  }
+
+  if (profileNotFound) {
+    return (
+      <div className="max-w-3xl mx-auto py-8">
+        <EmptyState
+          icon="search"
+          title="Không tìm thấy người dùng"
+          description={`Tài khoản @${targetUsername} không tồn tại hoặc đã bị vô hiệu hóa.`}
+          actionLabel="Về bảng tin"
+          onAction={() => navigate('/')}
+        />
+      </div>
+    );
+  }
+
+  if (profileError && !profileUser) {
+    return (
+      <div className="max-w-3xl mx-auto py-8">
+        <ErrorState
+          title="Không thể tải trang cá nhân"
+          message={profileError}
+          onRetry={() => setReloadTick((prev) => prev + 1)}
+        />
+      </div>
+    );
+  }
+
+  if (!profileUser) {
+    return <ProfileSkeleton />;
+  }
 
   const filteredPosts = userPosts.filter((p) => {
     if (postFilter === 'ALL') return true;
@@ -218,10 +543,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   <button
                     type="button"
                     title="Đăng xuất"
-                    onClick={() => {
-                      logout();
-                      toast.info('Bạn đã đăng xuất tài khoản');
-                    }}
+                    onClick={handleLogout}
                     className="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:border-red-200 dark:hover:border-red-900/60 flex items-center justify-center transition"
                   >
                     <LogOut className="w-4 h-4" />
@@ -254,7 +576,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 {profileUser.fullName}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-brand-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60">
-                K66 • HUST
+                {profileUser.role === 'ADMIN' ? 'Quản trị viên • HUST' : 'Thành viên • HUST'}
               </span>
             </div>
             <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">
@@ -265,14 +587,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           {/* Bio text */}
           <div className="max-w-2xl text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
             {profileUser.bio ||
-              'Chưa có tiểu sử giới thiệu. Nhấn "Chỉnh sửa hồ sơ" để cập nhật sở thích ăn uống của bạn.'}
+              'Chưa có tiểu sử giới thiệu.'}
           </div>
 
           {/* Meta details & Stats Strip */}
           <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-100 dark:border-slate-800 text-xs">
             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-medium">
               <Calendar className="w-4 h-4 text-slate-400 dark:text-slate-500" />
-              <span>Gia nhập từ {formatDate(profileUser.createdAt)}</span>
+              <span>
+                Gia nhập từ{' '}
+                {profileUser.createdAt ? formatDate(profileUser.createdAt) : 'gần đây'}
+              </span>
             </div>
 
             {/* 3 Clickable Stats Counters */}
@@ -294,7 +619,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 className="min-h-[44px] flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 hover:text-brand-600 dark:hover:text-rose-400 transition group select-none"
               >
                 <span className="font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-rose-400 text-sm">
-                  {profileUser.followingCount}
+                  {profileUser.followingCount ?? 0}
                 </span>
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Đang theo dõi</span>
               </button>
@@ -337,7 +662,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           )}
         >
           <Utensils className="w-4 h-4" />
-          <span>Quán đã đóng góp</span>
+          <span>Quán đã đóng góp ({isLoadingPlaces ? '...' : userPlaces.length})</span>
         </button>
 
         {isOwnProfile && (
@@ -402,121 +727,239 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           </div>
 
           {/* Posts Grid */}
-          {filteredPosts.length === 0 ? (
+          {isLoadingPosts ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {[1, 2].map((skeleton) => (
+                <div
+                  key={skeleton}
+                  className="h-64 rounded-2xl bg-white dark:bg-[#151D2C] border border-slate-100 dark:border-slate-800 animate-pulse p-5 space-y-3"
+                >
+                  <div className="h-4 w-1/3 rounded bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-700" />
+                </div>
+              ))}
+            </div>
+          ) : filteredPosts.length === 0 ? (
             <EmptyState
               icon="food"
               title="Chưa có bài viết trong danh mục này"
               description="Hãy chia sẻ những quán ăn ngon quanh trường hoặc bí quyết nấu nướng tại phòng trọ nhé!"
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {filteredPosts.map((post) => (
-                <div
-                  key={post._id}
-                  onClick={() => onSelectPost?.(post._id)}
-                  className="bg-white dark:bg-[#151D2C] rounded-2xl p-5 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span
-                        className={cn(
-                          'px-2.5 py-0.5 rounded-md text-[11px] font-bold flex items-center gap-1',
-                          post.postType === 'RECIPE'
-                            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60'
-                            : 'bg-rose-50 dark:bg-rose-950/40 text-brand-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60'
-                        )}
-                      >
-                        {post.postType === 'RECIPE' ? (
-                          <>
-                            <ChefHat className="w-3 h-3" />
-                            <span>Công thức</span>
-                          </>
-                        ) : (
-                          <>
-                            <UtensilsCrossed className="w-3 h-3" />
-                            <span>Trải nghiệm</span>
-                          </>
-                        )}
-                      </span>
-                      <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                        {formatDate(post.createdAt)}
-                      </span>
-                    </div>
-
-                    <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-2 mb-2 hover:text-brand-600 dark:hover:text-rose-400 transition">
-                      {post.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 mb-3 leading-relaxed">
-                      {post.content}
-                    </p>
-
-                    {/* Image preview */}
-                    {post.images && post.images.length > 0 && (
-                      <div className="h-44 rounded-xl overflow-hidden mb-3 bg-slate-100 dark:bg-slate-800">
-                        <img
-                          src={post.images[0]}
-                          alt={post.title}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
-                        />
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {filteredPosts.map((post) => (
+                  <div
+                    key={post._id}
+                    onClick={() => onSelectPost?.(post._id)}
+                    className="bg-white dark:bg-[#151D2C] rounded-2xl p-5 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span
+                          className={cn(
+                            'px-2.5 py-0.5 rounded-md text-[11px] font-bold flex items-center gap-1',
+                            post.postType === 'RECIPE'
+                              ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60'
+                              : 'bg-rose-50 dark:bg-rose-950/40 text-brand-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60'
+                          )}
+                        >
+                          {post.postType === 'RECIPE' ? (
+                            <>
+                              <ChefHat className="w-3 h-3" />
+                              <span>Công thức</span>
+                            </>
+                          ) : (
+                            <>
+                              <UtensilsCrossed className="w-3 h-3" />
+                              <span>Trải nghiệm</span>
+                            </>
+                          )}
+                        </span>
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                          {formatDate(post.createdAt)}
+                        </span>
                       </div>
-                    )}
-                  </div>
 
-                  {/* Metrics footer */}
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1 text-brand-600 dark:text-rose-400 font-bold">
-                        <Heart className="w-3.5 h-3.5 fill-brand-600 dark:fill-rose-400 text-brand-600 dark:text-rose-400" />
-                        <span>{post.metrics.yummyCount}</span>
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MessageCircle className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-                        <span>{post.metrics.commentsCount}</span>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-2 mb-2 hover:text-brand-600 dark:hover:text-rose-400 transition">
+                        {post.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 mb-3 leading-relaxed">
+                        {post.content}
+                      </p>
+
+                      {/* Image preview */}
+                      {post.images && post.images.length > 0 && (
+                        <div className="h-44 rounded-xl overflow-hidden mb-3 bg-slate-100 dark:bg-slate-800">
+                          <img
+                            src={post.images[0]}
+                            alt={post.title}
+                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Metrics footer */}
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center gap-3">
+                        <span className="flex items-center gap-1 text-brand-600 dark:text-rose-400 font-bold">
+                          <Heart className="w-3.5 h-3.5 fill-brand-600 dark:fill-rose-400 text-brand-600 dark:text-rose-400" />
+                          <span>{post.metrics?.yummyCount ?? 0}</span>
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MessageCircle className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+                          <span>{post.metrics?.commentsCount ?? 0}</span>
+                        </span>
+                      </div>
+                      <span className="text-brand-600 dark:text-rose-400 font-semibold text-xs flex items-center gap-1">
+                        <span>Xem bài viết</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
-                    <span className="text-brand-600 dark:text-rose-400 font-semibold text-xs flex items-center gap-1">
-                      <span>Xem bài viết</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
                   </div>
+                ))}
+              </div>
+
+              {hasMorePosts && (
+                <div className="text-center pt-2">
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={handleLoadMorePosts}
+                    isLoading={isLoadingMorePosts}
+                    className="rounded-2xl"
+                  >
+                    Tải thêm bài viết
+                  </Button>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </div>
       )}
 
       {/* TAB 2: PLACES CONTRIBUTED */}
       {activeTab === 'places' && (
-        <div className="bg-white dark:bg-[#151D2C] rounded-3xl p-10 text-center border border-slate-100 dark:border-slate-800 shadow-sm">
-          <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/60">
-            <Utensils className="w-7 h-7" />
-          </div>
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-1">
-            Quán ăn đã đóng góp lên bản đồ
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-4">
-            Người dùng này đã đóng góp 2 địa điểm ẩm thực quanh Đại học Bách Khoa Hà Nội.
-          </p>
-          <div className="text-xs font-semibold text-brand-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 border border-rose-100 dark:border-rose-900/60">
-            <MapPin className="w-3.5 h-3.5" />
-            <span>Bún cá cay Hải Phòng & Cơm niêu Kombo</span>
-          </div>
+        <div>
+          {isLoadingPlaces ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[1, 2, 3].map((skeleton) => (
+                <div
+                  key={skeleton}
+                  className="h-64 rounded-3xl bg-white dark:bg-[#151D2C] border border-slate-100 dark:border-slate-800 animate-pulse p-4 space-y-3"
+                >
+                  <div className="h-36 rounded-2xl bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-700" />
+                </div>
+              ))}
+            </div>
+          ) : userPlaces.length === 0 ? (
+            <EmptyState
+              icon="food"
+              title="Chưa có quán ăn đóng góp"
+              description={
+                isOwnProfile
+                  ? 'Bạn chưa đóng góp địa điểm ẩm thực nào lên bản đồ HUST-Food.'
+                  : `${profileUser.fullName} chưa đóng góp địa điểm nào lên bản đồ.`
+              }
+              actionLabel={isOwnProfile ? 'Khám phá quán ăn ngay' : undefined}
+              onAction={isOwnProfile ? onExploreMore : undefined}
+            />
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {userPlaces.map((place) => (
+                  <div
+                    key={place._id}
+                    onClick={() => onSelectPlace?.(place._id)}
+                    className="group bg-white dark:bg-[#151D2C] rounded-3xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                  >
+                    <div className="relative h-44 overflow-hidden bg-slate-100 dark:bg-slate-800">
+                      <img
+                        src={
+                          place.coverImage ||
+                          'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&auto=format&fit=crop&q=80'
+                        }
+                        alt={place.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                      />
+                      <div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-800 dark:text-slate-200 shadow-sm">
+                        {CATEGORY_LABELS[place.category] || 'Quán ăn'}
+                      </div>
+                    </div>
+
+                    <div className="p-5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-rose-400 transition line-clamp-1 mb-1.5">
+                          {place.name}
+                        </h4>
+                        <div className="flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mb-2">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                          <span>{place.address}</span>
+                        </div>
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-200 dark:border-amber-900/60">
+                          <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                          <span>{place.averageRatings?.overall?.toFixed(1) || '4.5'}</span>
+                          <span className="text-[10px] text-amber-800 dark:text-amber-300 font-normal">
+                            ({place.totalReviews || 0})
+                          </span>
+                        </div>
+
+                        <div className="font-semibold text-slate-600 dark:text-slate-300">
+                          {place.priceRange
+                            ? `${formatCurrency(place.priceRange.min)} - ${formatCurrency(place.priceRange.max)}`
+                            : 'Đang cập nhật'}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {hasMorePlaces && (
+                <div className="text-center mt-6">
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={handleLoadMorePlaces}
+                    isLoading={isLoadingMorePlaces}
+                    className="rounded-2xl"
+                  >
+                    Tải thêm quán đóng góp
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       )}
 
       {/* TAB 3: BOOKMARKS (SCR-07 / F05) */}
       {activeTab === 'bookmarks' && (
-        <BookmarksList onExploreMore={onExploreMore} />
+        <BookmarksList
+          onSelectPlace={onSelectPlace}
+          onSelectPost={onSelectPost}
+          onExploreMore={onExploreMore}
+        />
       )}
 
       {/* Edit Profile Modal */}
-      <EditProfileModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        user={profileUser}
-      />
+      {isOwnProfile && (
+        <EditProfileModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          user={profileUser}
+          onProfileUpdated={(updated) => setFetchedProfile(updated)}
+        />
+      )}
 
       {/* Followers / Following Modal */}
       {followersModalTitle && (
@@ -524,6 +967,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           isOpen={!!followersModalTitle}
           onClose={() => setFollowersModalTitle(null)}
           title={followersModalTitle}
+          userId={profileUser._id}
+          type={followersModalTitle === 'Người theo dõi' ? 'followers' : 'following'}
+          onSelectUser={onSelectUser}
+          onFollowChanged={() => setReloadTick((prev) => prev + 1)}
         />
       )}
     </div>

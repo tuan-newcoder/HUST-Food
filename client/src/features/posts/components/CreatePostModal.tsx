@@ -1,10 +1,13 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, ImagePlus, MapPin, Utensils, X } from 'lucide-react';
 import { Modal } from '@/components/common/Modal';
 import { Button } from '@/components/common/Button';
 import { Avatar } from '@/components/common/Avatar';
 import { Post, PostType, RecipeInfo } from '@/types/post.types';
+import { Place } from '@/types/place.types';
 import { postService } from '@/services/postService';
+import { placeService } from '@/services/placeService';
+import { getApiErrorMessage } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 import { usePlaceStore } from '@/features/places/usePlaceStore';
@@ -45,9 +48,9 @@ export function parseComposerText(raw: string) {
 }
 
 export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClose, onPostCreated }) => {
-  const { user, accessToken, updateUser } = useAuthStore();
-  const isDemoMode = !accessToken || accessToken === 'demo_access_token';
-  const places = usePlaceStore((s) => s.places);
+  const { user, isDemoMode, updateUser } = useAuthStore();
+  const mockPlaces = usePlaceStore((s) => s.places);
+  const [apiPlaces, setApiPlaces] = useState<Place[]>([]);
 
   const [postType, setPostType] = useState<PostType>('EXPERIENCE');
   const [text, setText] = useState('');
@@ -59,6 +62,24 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
   const [cookingTime, setCookingTime] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen || isDemoMode) return;
+    let cancelled = false;
+    placeService
+      .getPlaces({ limit: 50 })
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.data)) {
+          setApiPlaces(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, isDemoMode]);
+
+  const places = !isDemoMode && apiPlaces.length > 0 ? apiPlaces : mockPlaces;
 
   const parsed = useMemo(() => parseComposerText(text), [text]);
   const canSubmit = parsed.title.length > 0;
@@ -194,10 +215,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
       reset();
       onClose();
     } catch (err: unknown) {
-      const message =
-        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data
-          ?.error?.message || 'Đăng bài viết thất bại, vui lòng thử lại';
-      toast.error(message);
+      toast.error(getApiErrorMessage(err, 'Đăng bài viết thất bại, vui lòng thử lại'));
     } finally {
       setIsLoading(false);
     }
@@ -276,7 +294,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
               <button
                 type="button"
                 aria-label={`Xóa ảnh ${i + 1}`}
-                onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+                onClick={() => {
+                  setImages((prev) => prev.filter((_, idx) => idx !== i));
+                  setImageFiles((prev) => prev.filter((_, idx) => idx !== i));
+                }}
                 className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-slate-900 text-white border-2 border-white flex items-center justify-center"
               >
                 <X className="w-3.5 h-3.5" />

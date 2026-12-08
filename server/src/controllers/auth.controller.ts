@@ -84,3 +84,20 @@ export const resetPassword = async (
     next(error);
   }
 };
+
+export const changePassword = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const result = await authService.changePassword(
+      String(req.user!._id),
+      req.body.currentPassword,
+      req.body.newPassword
+    );
+    successResponse(res, HTTP_STATUS.OK, 'Đổi mật khẩu thành công', result);
+  } catch (error) {
+    next(error);
+  }
+};

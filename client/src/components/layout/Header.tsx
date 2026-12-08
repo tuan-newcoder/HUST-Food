@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Search,
   MessageSquare,
@@ -9,6 +9,7 @@ import {
   ChevronDown,
   X,
   Menu,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { Avatar } from '@/components/common/Avatar';
@@ -20,9 +21,11 @@ import { NotificationBell } from '@/features/notifications/components/Notificati
 import { AppNotification } from '@/types/notification.types';
 
 interface HeaderProps {
+  searchQuery?: string;
   onSearch?: (query: string) => void;
   onOpenProfile?: () => void;
   onOpenBookmarks?: () => void;
+  onOpenAdmin?: () => void;
   onOpenAuth?: () => void;
   onToggleMobileMenu?: () => void;
   onOpenNotification?: (n: AppNotification) => void;
@@ -30,16 +33,22 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  searchQuery = '',
   onSearch = () => {},
   onOpenProfile,
   onOpenBookmarks,
+  onOpenAdmin,
   onOpenAuth,
   onToggleMobileMenu,
   onOpenNotification,
   onViewAllNotifications,
 }) => {
-  const [searchValue, setSearchValue] = useState('');
+  const [searchValue, setSearchValue] = useState(searchQuery);
   const { user, isAuthenticated, logout } = useAuthStore();
+
+  useEffect(() => {
+    setSearchValue(searchQuery);
+  }, [searchQuery]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -52,8 +61,8 @@ export const Header: React.FC<HeaderProps> = ({
     onSearch('');
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     toast.info('Bạn đã đăng xuất thành công');
   };
 
@@ -159,6 +168,15 @@ export const Header: React.FC<HeaderProps> = ({
                   icon: <Bookmark className="w-4 h-4 text-amber-500" />,
                   onClick: onOpenBookmarks,
                 },
+                ...(user.role === 'ADMIN'
+                  ? [
+                      {
+                        label: 'Quản trị hệ thống',
+                        icon: <ShieldCheck className="w-4 h-4 text-brand-600" />,
+                        onClick: onOpenAdmin,
+                      },
+                    ]
+                  : []),
                 {
                   divider: true,
                   label: 'Đăng xuất',

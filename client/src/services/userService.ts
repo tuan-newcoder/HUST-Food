@@ -2,6 +2,7 @@ import axiosClient from './axiosClient';
 import { ApiResponse } from '@/types/api.types';
 import { User } from '@/types/user.types';
 import { Post } from '@/types/post.types';
+import { Place } from '@/types/place.types';
 
 export interface FollowResult {
   targetUserId: string;
@@ -58,6 +59,20 @@ export const userService = {
   },
 
   /**
+   * Lấy danh sách quán ăn người dùng đã đóng góp (F03, F08)
+   */
+  async getUserPlaces(
+    username: string,
+    params?: { cursor?: string; limit?: number }
+  ): Promise<ApiResponse<Place[]>> {
+    const response = await axiosClient.get<ApiResponse<Place[]>>(
+      `/users/${username}/places`,
+      { params }
+    );
+    return response.data;
+  },
+
+  /**
    * Bật/tắt theo dõi một người dùng (F04)
    */
   async toggleFollow(targetUserId: string): Promise<ApiResponse<FollowResult>> {
@@ -92,6 +107,16 @@ export const userService = {
       `/users/${userId}/following`,
       { params }
     );
+    return response.data;
+  },
+
+  /**
+   * Lấy danh sách Reviewer nổi bật (F16)
+   */
+  async getTopReviewers(limit = 5): Promise<ApiResponse<User[]>> {
+    const response = await axiosClient.get<ApiResponse<User[]>>('/users/top-reviewers', {
+      params: { limit },
+    });
     return response.data;
   },
 };

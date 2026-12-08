@@ -6,13 +6,21 @@ import { StarRating } from '@/components/common/StarRating';
 import { toast } from '@/components/feedback/Toast';
 import { Review, ReviewPayload, ReviewRatingsInput } from '@/types/review.types';
 import { CRITERIA, computeOverall } from '@/features/places/placeUtils';
+import { postService } from '@/services/postService';
+import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
+import { useAuthStore } from '@/stores/useAuthStore';
 
 interface ReviewFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   placeName: string;
   initialReview?: Review | null;
-  onSubmit: (payload: ReviewPayload) => void;
+  onSubmit: (payload: ReviewPayload) => Promise<void> | void;
+}
+
+interface DraftImage {
+  previewUrl: string;
+  file?: File;
 }
 
 const WORDS = ['', 'Tệ', 'Tạm', 'Ổn', 'Ngon', 'Tuyệt vời'];
@@ -28,9 +36,11 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
   initialReview,
   onSubmit,
 }) => {
+  const { isDemoMode } = useAuthStore();
   const [ratings, setRatings] = useState<ReviewRatingsInput>(DEFAULT_RATINGS);
   const [content, setContent] = useState('');
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<DraftImage[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Nạp lại dữ liệu mỗi lần mở (tạo mới hoặc chỉnh sửa)
@@ -40,7 +50,7 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
       const { taste, price, hygiene, service } = initialReview.ratings;
       setRatings({ taste, price, hygiene, service });
       setContent(initialReview.content);
-      setImages(initialReview.images);
+      setImages((initialReview.images || []).map((url) => ({ previewUrl: url })));
     } else {
       setRatings(DEFAULT_RATINGS);
       setContent('');
@@ -50,18 +60,26 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
 
   const allRated = CRITERIA.every(({ key }) => ratings[key] > 0);
   const contentLen = content.trim().length;
-  const canSubmit = allRated && contentLen >= MIN_LEN && contentLen <= MAX_LEN;
+  const canSubmit = allRated && contentLen >= MIN_LEN && contentLen <= MAX_LEN && !isSubmitting;
 
   const handleFiles = (files: FileList | null) => {
     if (!files) return;
     const room = MAX_IMAGES - images.length;
+    if (room <= 0) {
+      toast.warning(`Chỉ được đính kèm tối đa ${MAX_IMAGES} ảnh`);
+      return;
+    }
     if (files.length > room) toast.warning(`Chỉ được đính kèm tối đa ${MAX_IMAGES} ảnh`);
-    // Xem trước cục bộ; khi có API dùng postService.uploadImages để lấy URL Cloudinary
-    const urls = Array.from(files).slice(0, room).map((f) => URL.createObjectURL(f));
-    setImages((prev) => [...prev, ...urls]);
+    const nextDrafts = Array.from(files)
+      .slice(0, room)
+      .map((file) => ({
+        previewUrl: URL.createObjectURL(file),
+        file,
+      }));
+    setImages((prev) => [...prev, ...nextDrafts]);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!allRated) {
       toast.warning('Vui lòng chấm đủ 4 tiêu chí');
@@ -71,7 +89,40 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
       toast.warning(`Nhận xét cần tối thiểu ${MIN_LEN} ký tự`);
       return;
     }
-    onSubmit({ ratings, content: content.trim(), images });
+
+    setIsSubmitting(true);
+    try {
+      const existingUrls = images
+        .filter((img) => !img.file)
+        .map((img) => img.previewUrl);
+      const pendingFiles = images
+        .map((img) => img.file)
+        .filter((file): file is File => Boolean(file));
+
+      let finalUrls = existingUrls;
+      if (pendingFiles.length > 0) {
+        if (isDemoMode) {
+          finalUrls = [...existingUrls, ...images.filter((i) => i.file).map((i) => i.previewUrl)];
+        } else {
+          try {
+            const uploadRes = await postService.uploadImages(pendingFiles);
+            finalUrls = [...existingUrls, ...(uploadRes.data?.urls || [])];
+          } catch (uploadError) {
+            if (isNetworkError(uploadError)) {
+              finalUrls = [...existingUrls, ...images.filter((i) => i.file).map((i) => i.previewUrl)];
+            } else {
+              toast.error(getApiErrorMessage(uploadError, 'Không thể tải ảnh đánh giá lên'));
+              setIsSubmitting(false);
+              return;
+            }
+          }
+        }
+      }
+
+      await onSubmit({ ratings, content: content.trim(), images: finalUrls });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -83,10 +134,10 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
       maxWidth="xl"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
             Hủy
           </Button>
-          <Button type="submit" form="review-form" disabled={!canSubmit}>
+          <Button type="submit" form="review-form" disabled={!canSubmit} isLoading={isSubmitting}>
             {initialReview ? 'Lưu thay đổi' : 'Gửi đánh giá'}
           </Button>
         </>
@@ -97,7 +148,7 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
           <span className="text-sm font-semibold text-amber-900 dark:text-amber-200">
             Điểm tổng (trung bình 4 tiêu chí)
           </span>
-          <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+          <span className="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
             {allRated ? computeOverall(ratings).toFixed(1) : '–'}
             <span className="text-sm text-amber-800 dark:text-amber-300"> / 5</span>
           </span>
@@ -146,9 +197,9 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
             Ảnh thực tế <span className="font-normal text-xs text-slate-500">(tối đa {MAX_IMAGES} ảnh)</span>
           </span>
           <div className="flex flex-wrap gap-2.5">
-            {images.map((src, i) => (
-              <div key={src} className="relative w-20 h-20">
-                <img src={src} alt={`Ảnh ${i + 1}`} className="w-full h-full rounded-xl object-cover" />
+            {images.map((item, i) => (
+              <div key={item.previewUrl + i} className="relative w-20 h-20">
+                <img src={item.previewUrl} alt={`Ảnh ${i + 1}`} className="w-full h-full rounded-xl object-cover" />
                 <button
                   type="button"
                   aria-label={`Xóa ảnh ${i + 1}`}

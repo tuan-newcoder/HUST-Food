@@ -75,5 +75,19 @@ export const authService = {
     );
     return response.data;
   },
+
+  /**
+   * Đổi mật khẩu khi đang đăng nhập (F03)
+   */
+  async changePassword(payload: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<ApiResponse<{ changed: boolean }>> {
+    const response = await axiosClient.post<ApiResponse<{ changed: boolean }>>(
+      '/auth/change-password',
+      payload
+    );
+    return response.data;
+  },
 };
 

@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import path from "node:path";
 import cors from "cors";
 import corsOptions from "./config/corsOptions";
 import apiRoutes from "./routes";
@@ -16,6 +17,9 @@ app.set("trust proxy", 1);
 app.use(cors(corsOptions));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+
+// Serve ảnh upload cục bộ khi chưa cấu hình Cloudinary
+app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
 
 // Health check endpoint
 app.get("/health", (_req: Request, res: Response) => {

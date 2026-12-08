@@ -1,5 +1,8 @@
 import { create } from 'zustand';
+import axios from 'axios';
 import { User } from '@/types/user.types';
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
 
 export const DEMO_USER: User = {
   _id: 'usr_hust_01',
@@ -17,17 +20,25 @@ export const DEMO_USER: User = {
   createdAt: '2026-10-15T08:00:00Z',
 };
 
+export const DEMO_ACCESS_TOKEN = 'demo_access_token';
+export const DEMO_REFRESH_TOKEN = 'demo_refresh_token';
+
+interface LogoutOptions {
+  skipApi?: boolean;
+}
+
 interface AuthState {
   user: User | null;
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
+  isDemoMode: boolean;
   isLoading: boolean;
   setAuth: (user: User, accessToken: string, refreshToken: string) => void;
   setAccessToken: (accessToken: string) => void;
   updateUser: (data: Partial<User>) => void;
   loginDemoUser: () => void;
-  logout: () => void;
+  logout: (options?: LogoutOptions) => void;
   setLoading: (loading: boolean) => void;
 }
 
@@ -37,36 +48,49 @@ const STORAGE_KEYS = {
   REFRESH_TOKEN: 'hust_food_refresh_token',
 };
 
-// Khôi phục dữ liệu ban đầu từ localStorage (nếu có)
 const getInitialState = () => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.USER);
-    const user = raw ? JSON.parse(raw) : DEMO_USER; // Mặc định cung cấp demo user để thuận tiện phát triển
-    const accessToken = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) || 'demo_access_token';
-    const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN) || 'demo_refresh_token';
+    const rawUser = localStorage.getItem(STORAGE_KEYS.USER);
+    const accessToken = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+    const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+
+    if (!rawUser || !accessToken) {
+      return {
+        user: null,
+        accessToken: null,
+        refreshToken: null,
+        isAuthenticated: false,
+        isDemoMode: false,
+      };
+    }
+
+    const user = JSON.parse(rawUser) as User;
     return {
       user,
       accessToken,
       refreshToken,
-      isAuthenticated: !!user,
+      isAuthenticated: Boolean(user && accessToken),
+      isDemoMode: accessToken === DEMO_ACCESS_TOKEN,
     };
   } catch {
     return {
-      user: DEMO_USER,
-      accessToken: 'demo_access_token',
-      refreshToken: 'demo_refresh_token',
-      isAuthenticated: true,
+      user: null,
+      accessToken: null,
+      refreshToken: null,
+      isAuthenticated: false,
+      isDemoMode: false,
     };
   }
 };
 
 const initial = getInitialState();
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: initial.user,
   accessToken: initial.accessToken,
   refreshToken: initial.refreshToken,
   isAuthenticated: initial.isAuthenticated,
+  isDemoMode: initial.isDemoMode,
   isLoading: false,
 
   setAuth: (user, accessToken, refreshToken) => {
@@ -79,13 +103,17 @@ export const useAuthStore = create<AuthState>((set) => ({
       accessToken,
       refreshToken,
       isAuthenticated: true,
+      isDemoMode: accessToken === DEMO_ACCESS_TOKEN,
       isLoading: false,
     });
   },
 
   setAccessToken: (accessToken) => {
     localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
-    set({ accessToken });
+    set({
+      accessToken,
+      isDemoMode: accessToken === DEMO_ACCESS_TOKEN,
+    });
   },
 
   updateUser: (data) => {
@@ -99,18 +127,30 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   loginDemoUser: () => {
     localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(DEMO_USER));
-    localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, 'demo_access_token');
-    localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, 'demo_refresh_token');
+    localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, DEMO_ACCESS_TOKEN);
+    localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, DEMO_REFRESH_TOKEN);
     set({
       user: DEMO_USER,
-      accessToken: 'demo_access_token',
-      refreshToken: 'demo_refresh_token',
+      accessToken: DEMO_ACCESS_TOKEN,
+      refreshToken: DEMO_REFRESH_TOKEN,
       isAuthenticated: true,
+      isDemoMode: true,
       isLoading: false,
     });
   },
 
-  logout: () => {
+  logout: (options) => {
+    const currentToken = get().accessToken;
+    if (!options?.skipApi && currentToken && currentToken !== DEMO_ACCESS_TOKEN) {
+      axios
+        .post(
+          `${BASE_URL}/auth/logout`,
+          {},
+          { headers: { Authorization: `Bearer ${currentToken}` } }
+        )
+        .catch(() => {});
+    }
+
     localStorage.removeItem(STORAGE_KEYS.USER);
     localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
@@ -120,6 +160,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       accessToken: null,
       refreshToken: null,
       isAuthenticated: false,
+      isDemoMode: false,
       isLoading: false,
     });
   },
