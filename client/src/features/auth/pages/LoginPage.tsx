@@ -95,9 +95,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
-          label="Tài khoản hoặc Email"
+          label="Tên đăng nhập"
           type="text"
-          placeholder="tuan_le hoặc email@sis.hust.edu.vn"
+          placeholder="Tài khoản hoặc email"
           value={emailOrUsername}
           onChange={(e) => setEmailOrUsername(e.target.value)}
           leftIcon={<Mail className="w-4 h-4" />}
