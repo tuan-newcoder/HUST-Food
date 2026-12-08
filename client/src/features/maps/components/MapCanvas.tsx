@@ -221,8 +221,8 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         };
       case 'warm':
         return {
-          url: 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-          attribution: '© CARTO, © OpenStreetMap contributors',
+          url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+          attribution: '© OpenStreetMap contributors, HOT',
         };
       default:
         return {
@@ -235,7 +235,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   const tileConfig = getTileConfig(tileLayer);
 
   return (
-    <div className="w-full h-full min-h-[500px] relative select-none">
+    <div className="w-full h-full min-h-[500px] relative isolate z-0 select-none">
       <MapContainer
         center={center}
         zoom={zoomLevel}

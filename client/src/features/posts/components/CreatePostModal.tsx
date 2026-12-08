@@ -21,10 +21,6 @@ interface CreatePostModalProps {
 
 const MAX_IMAGES = 5;
 const MAX_TITLE = 150;
-const DEFAULT_IMAGE: Record<PostType, string> = {
-  EXPERIENCE: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&h=400&fit=crop',
-  RECIPE: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&h=400&fit=crop',
-};
 
 /**
  * Tách nội dung soạn tự do thành các trường API cần:
@@ -150,14 +146,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
       }
     }
 
-    const finalImages =
-      uploadedImages.length > 0
-        ? uploadedImages
-        : !isDemoMode
-          ? [DEFAULT_IMAGE[postType]]
-          : images.length > 0
-            ? images
-            : [DEFAULT_IMAGE[postType]];
+    const finalImages = !isDemoMode ? uploadedImages : images;
 
     const payload = {
       postType,

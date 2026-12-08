@@ -373,7 +373,7 @@ export const AddPlacePage: React.FC<AddPlacePageProps> = ({
           </Button>
         }
       >
-        <div className="relative rounded-2xl overflow-hidden">
+        <div className="relative isolate z-0 rounded-2xl overflow-hidden">
           <PlaceMiniMap position={position} onChange={setPosition} zoom={16} className="h-72 w-full z-0" />
           <span className="absolute left-3 bottom-3 z-[400] px-2.5 py-1.5 rounded-lg bg-white/95 dark:bg-slate-900/90 text-xs text-slate-700 dark:text-slate-200 shadow">
             Bấm vào bản đồ hoặc kéo ghim để chọn vị trí chính xác

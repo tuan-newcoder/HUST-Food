@@ -306,7 +306,7 @@ export function App() {
         />
 
         {isMapView ? (
-          <main className="flex-1 w-full h-[calc(100vh-82px)] overflow-hidden relative">
+          <main className="flex-1 w-full h-[calc(100vh-82px)] overflow-hidden relative isolate z-0">
             <Routes>
               <Route
                 path="/map"

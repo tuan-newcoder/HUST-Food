@@ -240,7 +240,7 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
   };
 
   return (
-    <div className="relative w-full h-[calc(100vh-82px)] overflow-hidden bg-slate-100 dark:bg-slate-900 select-none">
+    <div className="relative isolate z-0 w-full h-[calc(100vh-82px)] overflow-hidden bg-slate-100 dark:bg-slate-900 select-none">
       {/* 1. Real Leaflet OpenStreetMap Canvas */}
       <MapCanvas
         center={userLocation}

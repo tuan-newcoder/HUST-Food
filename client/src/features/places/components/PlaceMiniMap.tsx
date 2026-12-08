@@ -9,8 +9,8 @@ const pinIcon = L.divIcon({
   iconAnchor: [17, 34],
 });
 
-const TILE_URL = 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
-const TILE_ATTRIBUTION = '© CARTO, © OpenStreetMap contributors';
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_ATTRIBUTION = '© OpenStreetMap contributors';
 
 /** Đồng bộ tâm bản đồ khi vị trí thay đổi & sửa lỗi kích thước 0x0 khi mount */
 const Recenter: React.FC<{ position: [number, number] }> = ({ position }) => {

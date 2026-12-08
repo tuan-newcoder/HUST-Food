@@ -707,7 +707,7 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
-          <section className="bg-white dark:bg-[#151D2C] border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden">
+          <section className="relative isolate z-0 bg-white dark:bg-[#151D2C] border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden">
             <PlaceMiniMap position={[lat, lng]} className="h-56 w-full z-0" />
             <div className="p-4 flex flex-col gap-2.5">
               <h2 className="font-bold text-slate-900 dark:text-white">Vị trí</h2>
