@@ -1,27 +1,48 @@
 /// <reference types="node" />
 /**
  * Kiểm thử thủ công Socket.io (F21) – KHÔNG nằm trong bộ test tự động.
- * Cách chạy (server phải đang chạy ở cổng 5000):
+ *
+ * Cách chạy (trong thư mục server):
  *   npm i socket.io-client --no-save
- *   npx tsx tests/socket.manual.ts
+ *
+ *   - Test server trên máy:   npx tsx tests/socket.manual.ts
+ *   - Test server trên cloud: set "API_BASE=https://hust-food.onrender.com"
+ *                             npx tsx tests/socket.manual.ts
+ *
+ * Mong đợi:
+ *   ✅ TEST 1 ĐẠT: kết nối không có token bị từ chối
+ *   ✅ TEST 2 ĐẠT: be2_user nhận được new_notification khi be2_admin bấm Follow
  */
 import { io } from "socket.io-client";
 
-const BASE = "http://localhost:5000";
+// Địa chỉ server: lấy từ biến môi trường API_BASE, mặc định là máy local
+const BASE = (process.env.API_BASE || "http://localhost:5000").replace(
+  /\/+$/,
+  "",
+);
 const API = `${BASE}/api/v1`;
+
+// Server Render miễn phí có thể đang ngủ (~50 giây mới thức) -> chờ lâu hơn
+const TIMEOUT_MS = BASE.includes("localhost") ? 10_000 : 90_000;
+
+// Tài khoản dùng để test (đổi qua biến môi trường nếu cần)
+const USER_LOGIN = process.env.TEST_USER || "be2_user";
+const ADMIN_LOGIN = process.env.TEST_ADMIN || "be2_admin";
+const PASSWORD = process.env.TEST_PASSWORD || "password123";
 
 // Đăng nhập, trả về { token, userId }
 const login = async (emailOrUsername: string) => {
   const res = await fetch(`${API}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ emailOrUsername, password: "password123" }),
+    body: JSON.stringify({ emailOrUsername, password: PASSWORD }),
   });
   const body = await res.json();
-  if (!body.success)
+  if (!body.success) {
     throw new Error(
       `Đăng nhập ${emailOrUsername} thất bại: ${JSON.stringify(body)}`,
     );
+  }
   return {
     token: body.data.accessToken as string,
     userId: String(body.data.user._id),
@@ -41,8 +62,13 @@ const adminFollowUser = async (adminToken: string, userId: string) => {
 };
 
 const main = async () => {
-  const user = await login("be2_user");
-  const admin = await login("be2_admin");
+  console.log(`Đang test socket tại: ${BASE}`);
+  if (!BASE.includes("localhost")) {
+    console.log("(Server cloud có thể đang ngủ, lần đầu chờ tới ~50 giây...)");
+  }
+
+  const user = await login(USER_LOGIN);
+  const admin = await login(ADMIN_LOGIN);
 
   // TEST 1: kết nối KHÔNG có token -> phải bị từ chối
   await new Promise<void>((resolve) => {
@@ -66,10 +92,12 @@ const main = async () => {
   });
 
   const timer = setTimeout(() => {
-    console.log("❌ TEST 2 SAI: sau 10 giây không nhận được new_notification");
+    console.log(
+      `❌ TEST 2 SAI: sau ${TIMEOUT_MS / 1000} giây không nhận được new_notification`,
+    );
     s.close();
     process.exit(1);
-  }, 10000);
+  }, TIMEOUT_MS);
 
   s.on("connect_error", (err) => {
     console.log(
@@ -80,7 +108,7 @@ const main = async () => {
 
   s.on("connect", async () => {
     console.log(
-      "✅ Đã kết nối socket bằng token của be2_user, đang chờ thông báo...",
+      `✅ Đã kết nối socket bằng token của ${USER_LOGIN}, đang chờ thông báo...`,
     );
     await adminFollowUser(admin.token, user.userId);
   });
