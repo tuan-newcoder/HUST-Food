@@ -244,6 +244,25 @@ describe('BE2 & Integration Test Suite - Places, Reviews, $geoNear, Notification
       server.close();
     });
 
+    test('Chống spam: Follow → bỏ → Follow lại chỉ tạo 1 thông báo chưa đọc', async () => {
+      // Lúc này user2 đang theo dõi user1 và mọi thông báo của user1 đã đọc (test trước)
+      const toggle = () =>
+        request(app)
+          .post(`/api/v1/users/${user1Id}/follow`)
+          .set('Authorization', `Bearer ${user2Token}`);
+
+      await toggle(); // bỏ theo dõi
+      await toggle(); // theo dõi lại -> tạo 1 thông báo mới (vì cái cũ đã đọc)
+      await toggle(); // bỏ theo dõi
+      const last = await toggle(); // theo dõi lại -> KHÔNG tạo thêm
+      assert.equal(last.body.data.isFollowing, true);
+
+      const notifRes = await request(app)
+        .get('/api/v1/notifications')
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(notifRes.body.meta.unreadCount, 1);
+    });
+
     test('POST /api/v1/reports & Admin Stats/Reports/Hide Review', async () => {
       const repRes = await request(app)
         .post('/api/v1/reports')
