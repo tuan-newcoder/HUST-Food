@@ -8,6 +8,7 @@ import Bookmark from '../models/Bookmark';
 import Notification from '../models/Notification';
 import AppError from '../utils/appError';
 import { sendNotificationToUser } from '../config/socket';
+import { hasUnreadNotification } from './notification.service';
 import { formatPostsWithUserContext, LeanPostDoc } from '../utils/postHelper';
 import { HTTP_STATUS } from '../constants/httpStatus';
 import { ERROR_CODES } from '../constants/errorCodes';
@@ -382,7 +383,14 @@ export const toggleYummy = async (postId: string, userId: string) => {
     { new: true }
   );
 
-  if (String(post.authorId) !== String(userId)) {
+  // Không tự thông báo cho chính mình; Yummy → bỏ → Yummy lại chỉ tạo 1 thông báo chưa đọc
+  const isDuplicateYummy = await hasUnreadNotification({
+    recipientId: post.authorId,
+    senderId: userId,
+    type: 'YUMMY',
+    postId: post._id,
+  });
+  if (String(post.authorId) !== String(userId) && !isDuplicateYummy) {
     const sender = await User.findById(userId).select(
       '_id username fullName avatarUrl'
     );

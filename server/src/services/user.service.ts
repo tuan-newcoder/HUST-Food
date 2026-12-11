@@ -7,6 +7,7 @@ import Bookmark from '../models/Bookmark';
 import Notification from '../models/Notification';
 import AppError from '../utils/appError';
 import { sendNotificationToUser } from '../config/socket';
+import { hasUnreadNotification } from './notification.service';
 import { formatPostsWithUserContext, LeanPostDoc } from '../utils/postHelper';
 import { HTTP_STATUS } from '../constants/httpStatus';
 import { ERROR_CODES } from '../constants/errorCodes';
@@ -184,6 +185,20 @@ export const toggleFollow = async (followerId: string, targetUserId: string) => 
   ).select('_id username fullName avatarUrl');
 
   isFollowing = true;
+
+  // Chống spam: Follow → bỏ → Follow lại chỉ tạo 1 thông báo chưa đọc
+  const isDuplicate = await hasUnreadNotification({
+    recipientId: targetUserId,
+    senderId: followerId,
+    type: 'FOLLOW',
+  });
+  if (isDuplicate) {
+    return {
+      targetUserId,
+      isFollowing,
+      followersCount: updatedTarget?.followersCount || 1,
+    };
+  }
 
   const notification = await Notification.create({
     recipientId: targetUserId,

@@ -93,3 +93,21 @@ export const markAllAsRead = async (userId: string) => {
   );
   return { unreadCount: 0, message: "Đã đánh dấu đọc tất cả" };
 };
+
+// ========== Chống spam thông báo khi bấm Follow / Yummy nhiều lần ==========
+// Trả về true nếu người nhận còn một thông báo CHƯA ĐỌC cùng loại, cùng người gửi (và cùng bài viết)
+export const hasUnreadNotification = async (q: {
+  recipientId: unknown;
+  senderId: unknown;
+  type: 'FOLLOW' | 'YUMMY';
+  postId?: unknown;
+}): Promise<boolean> => {
+  const existed = await Notification.exists({
+    recipientId: q.recipientId,
+    senderId: q.senderId,
+    type: q.type,
+    postId: q.postId ?? null,
+    isRead: false,
+  });
+  return Boolean(existed);
+};
