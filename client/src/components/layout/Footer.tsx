@@ -1,6 +1,7 @@
 import React from 'react';
-import { UtensilsCrossed, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { BrandLogoMark } from '@/components/common/BrandLogoMark';
 
 export const Footer: React.FC = () => {
   return (
@@ -9,7 +10,7 @@ export const Footer: React.FC = () => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <UtensilsCrossed className="w-4 h-4" />
+              <BrandLogoMark className="w-5 h-5" />
             </div>
             <span className="font-bold text-slate-800 dark:text-white">HUST-Food</span>
             <span className="text-xs text-slate-400">© 2026 Nhóm dự án HUST</span>

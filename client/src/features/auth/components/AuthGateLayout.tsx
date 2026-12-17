@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, MessageSquareHeart, Star, UtensilsCrossed } from 'lucide-react';
+import { Compass, MessageSquareHeart, Star } from 'lucide-react';
+import { BrandLogoMark } from '@/components/common/BrandLogoMark';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 
 interface AuthGateLayoutProps {
@@ -14,7 +15,7 @@ export const AuthGateLayout: React.FC<AuthGateLayoutProps> = ({ children }) => {
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 lg:hidden">
           <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm shadow-rose-500/20">
-            <UtensilsCrossed className="w-5 h-5 text-white" />
+            <BrandLogoMark className="w-6 h-6 text-white" />
           </div>
           <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
             HUST<span className="text-brand-600">-FOOD</span>
@@ -31,7 +32,7 @@ export const AuthGateLayout: React.FC<AuthGateLayoutProps> = ({ children }) => {
         <section className="w-full max-w-md lg:max-w-lg text-center lg:text-left space-y-5">
           <div className="inline-flex items-center gap-3.5 justify-center lg:justify-start">
             <div className="w-14 h-14 rounded-2xl bg-brand-600 flex items-center justify-center shadow-lg shadow-rose-500/25">
-              <UtensilsCrossed className="w-7 h-7 text-white" />
+              <BrandLogoMark className="w-9 h-9 text-white" />
             </div>
             <div className="text-left">
               <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">

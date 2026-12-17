@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Mail, Lock, ArrowRight, UtensilsCrossed, Eye } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Eye } from 'lucide-react';
+import { BrandLogoMark } from '@/components/common/BrandLogoMark';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { authService } from '@/services/authService';
@@ -71,7 +72,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       {/* Brand Header */}
       <div className="text-center mb-8">
         <div className="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-brand-600 flex items-center justify-center shadow-lg shadow-rose-500/25">
-          <UtensilsCrossed className="w-7 h-7 text-white" />
+          <BrandLogoMark className="w-9 h-9 text-white" />
         </div>
         <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
           Chào mừng trở lại!

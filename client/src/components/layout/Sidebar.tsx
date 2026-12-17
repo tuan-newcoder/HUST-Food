@@ -9,12 +9,12 @@ import {
   Users,
   MessageSquare,
   PlusCircle,
-  UtensilsCrossed,
   LogOut,
   LogIn,
   X,
   ShieldCheck,
 } from 'lucide-react';
+import { BrandLogoMark } from '@/components/common/BrandLogoMark';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useFriendStore } from '@/features/friends/useFriendStore';
 import { useMessageStore } from '@/features/messages/useMessageStore';
@@ -123,7 +123,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
           >
             <div className="w-11 h-11 rounded-2xl bg-brand-600 flex items-center justify-center shadow-md shadow-rose-500/20 group-hover:scale-105 transition-all">
-              <UtensilsCrossed className="w-6 h-6 text-white" />
+              <BrandLogoMark className="w-7 h-7 text-white" />
             </div>
             <div>
               <div className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">

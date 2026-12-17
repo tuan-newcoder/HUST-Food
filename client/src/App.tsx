@@ -9,7 +9,8 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { LogIn, UtensilsCrossed } from 'lucide-react';
+import { LogIn } from 'lucide-react';
+import { BrandLogoMark } from './components/common/BrandLogoMark';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
@@ -198,7 +199,7 @@ const PublicInfoLayout: React.FC<{ section: InfoSection }> = ({ section }) => {
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm shadow-rose-500/20">
-              <UtensilsCrossed className="w-5 h-5 text-white" />
+              <BrandLogoMark className="w-6 h-6 text-white" />
             </div>
             <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
               HUST<span className="text-brand-600">-FOOD</span>

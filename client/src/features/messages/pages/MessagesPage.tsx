@@ -17,7 +17,6 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { toast } from '@/components/feedback/Toast';
 import { useAuthStore } from '@/stores/useAuthStore';
-import { useFriendStore } from '@/features/friends/useFriendStore';
 import { formatTimeAgo } from '@/utils/formatDate';
 import { cn } from '@/utils/cn';
 import { useMessageStore } from '../useMessageStore';
@@ -35,7 +34,6 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({
   const targetUserId = searchParams.get('userId');
 
   const { user } = useAuthStore();
-  const { friends, suggestions, loadAll: loadFriends } = useFriendStore();
   const {
     conversations,
     activePeerId,
@@ -60,8 +58,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({
 
   useEffect(() => {
     loadConversations();
-    loadFriends();
-  }, [loadConversations, loadFriends]);
+  }, [loadConversations]);
 
   useEffect(() => {
     if (targetUserId) {
@@ -97,22 +94,6 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({
         c.peer.username.toLowerCase().includes(q)
     );
   }, [conversations, searchText]);
-
-  // Bạn bè & thành viên chưa có đoạn chat để bắt đầu nhanh cuộc trò chuyện mới
-  const startableContacts = useMemo(() => {
-    const existingIds = new Set(conversations.map((c) => c.peer._id));
-    const merged = [...friends, ...suggestions];
-    const seen = new Set<string>();
-    const q = searchText.trim().toLowerCase();
-    return merged.filter((u) => {
-      if (existingIds.has(u._id) || seen.has(u._id) || u._id === user?._id) return false;
-      seen.add(u._id);
-      if (!q) return true;
-      return (
-        u.fullName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)
-      );
-    });
-  }, [conversations, friends, suggestions, searchText, user?._id]);
 
   const handleSend = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -158,7 +139,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Tìm cuộc trò chuyện hoặc bạn bè..."
+              placeholder="Tìm cuộc trò chuyện..."
               className="w-full h-10 pl-9 pr-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-brand-600"
             />
             {searchText && (
@@ -240,42 +221,31 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({
                 );
               })}
 
-              {/* Bạn bè / Gợi ý bắt đầu chat mới */}
-              {startableContacts.length > 0 && (
-                <div className="pt-2">
-                  <div className="px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500 bg-slate-50/80 dark:bg-slate-900/40">
-                    Bắt đầu trò chuyện mới
+              {filteredConversations.length === 0 && (
+                <div className="px-6 py-12 text-center space-y-2.5">
+                  <div className="w-10 h-10 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center">
+                    <MessageSquare className="w-5 h-5" />
                   </div>
-                  {startableContacts.slice(0, 8).map((u) => (
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    {searchText.trim()
+                      ? 'Không tìm thấy cuộc trò chuyện'
+                      : 'Chưa có cuộc trò chuyện nào'}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {searchText.trim()
+                      ? `Không có hội thoại nào khớp với "${searchText.trim()}".`
+                      : 'Các đoạn hội thoại của bạn sẽ xuất hiện ở đây khi bạn nhắn tin với bạn bè.'}
+                  </p>
+                  {!searchText.trim() && (
                     <button
-                      key={u._id}
                       type="button"
-                      onClick={() => openConversation(u._id)}
-                      className={cn(
-                        'w-full text-left px-4 py-2.5 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition',
-                        activePeerId === u._id && 'bg-rose-50/80 dark:bg-rose-950/30'
-                      )}
+                      onClick={onOpenFriends}
+                      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl text-xs font-semibold text-brand-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
                     >
-                      <Avatar src={u.avatarUrl} name={u.fullName} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                          {u.fullName}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          @{u.username}
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-semibold text-brand-600 dark:text-rose-400">
-                        Nhắn tin
-                      </span>
+                      <UserPlus className="w-3.5 h-3.5" />
+                      <span>Tìm bạn bè để nhắn tin</span>
                     </button>
-                  ))}
-                </div>
-              )}
-
-              {filteredConversations.length === 0 && startableContacts.length === 0 && (
-                <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Chưa có cuộc trò chuyện nào.
+                  )}
                 </div>
               )}
             </>
