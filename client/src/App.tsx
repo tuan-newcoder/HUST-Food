@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Link,
   Navigate,
   Route,
   Routes,
@@ -8,9 +9,13 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
+import { LogIn, UtensilsCrossed } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
+import { Footer } from './components/layout/Footer';
 import { BottomNavigation } from './components/layout/BottomNavigation';
+import { Button } from './components/common/Button';
+import { ThemeToggle } from './components/common/ThemeToggle';
 import { HomePage } from './features/posts/pages/HomePage';
 import { PostDetailPage } from './features/posts/pages/PostDetailPage';
 import { FoodMapView } from './features/maps/pages/FoodMapView';
@@ -20,12 +25,14 @@ import { LoginPage } from './features/auth/pages/LoginPage';
 import { RegisterPage } from './features/auth/pages/RegisterPage';
 import { ForgotPasswordPage } from './features/auth/pages/ForgotPasswordPage';
 import { AuthModal } from './features/auth/components/AuthModal';
+import { AuthGateLayout } from './features/auth/components/AuthGateLayout';
 import { CreatePostModal } from './features/posts/components/CreatePostModal';
 import { PlacesPage } from './features/places/pages/PlacesPage';
 import { PlaceDetailPage } from './features/places/pages/PlaceDetailPage';
 import { AddPlacePage } from './features/places/pages/AddPlacePage';
 import { NotificationsPage } from './features/notifications/pages/NotificationsPage';
 import { AdminPage } from './features/admin/pages/AdminPage';
+import { InfoPage, InfoSection } from './features/info/pages/InfoPage';
 import { ToastContainer, toast } from './components/feedback/Toast';
 import { useAuthStore } from './stores/useAuthStore';
 import { useThemeStore } from './stores/useThemeStore';
@@ -48,7 +55,7 @@ const TAB_ROUTES: Record<string, string> = {
 
 const PlaceDetailRoute: React.FC<{
   onBack: () => void;
-  onOpenMap: () => void;
+  onOpenMap: (placeId: string, withDirections?: boolean) => void;
   onEditPlace: (placeId: string) => void;
   onRequireAuth: () => void;
 }> = ({ onBack, onOpenMap, onEditPlace, onRequireAuth }) => {
@@ -58,7 +65,7 @@ const PlaceDetailRoute: React.FC<{
     <PlaceDetailPage
       placeId={id}
       onBack={onBack}
-      onOpenMap={onOpenMap}
+      onOpenMap={(withDirections) => onOpenMap(id, withDirections)}
       onEditPlace={onEditPlace}
       onRequireAuth={onRequireAuth}
     />
@@ -130,6 +137,41 @@ const ResetPasswordRoute: React.FC<{
   );
 };
 
+const PublicInfoLayout: React.FC<{ section: InfoSection }> = ({ section }) => {
+  const navigate = useNavigate();
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0B0F19] text-slate-900 dark:text-white transition-colors duration-150">
+      <header className="sticky top-0 z-20 bg-slate-50/90 dark:bg-[#0B0F19]/90 backdrop-blur-md py-3.5 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm shadow-rose-500/20">
+              <UtensilsCrossed className="w-5 h-5 text-white" />
+            </div>
+            <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+              HUST<span className="text-brand-600">-FOOD</span>
+            </span>
+          </Link>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => navigate('/login')}
+              leftIcon={<LogIn className="w-4 h-4" />}
+            >
+              Đăng nhập
+            </Button>
+          </div>
+        </div>
+      </header>
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 w-full">
+        <InfoPage section={section} onBack={() => navigate('/')} />
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
 export function App() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -170,6 +212,100 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
+  const intendedDestination =
+    (location.state as { from?: string } | null)?.from || '/';
+
+  // Chưa đăng nhập: Trang chính `/` và mọi trang nội bộ đều đưa về giao diện Đăng nhập (kiểu Facebook)
+  if (!isAuthenticated) {
+    const handleAuthSuccess = () => {
+      const target =
+        intendedDestination &&
+        !['/login', '/register', '/forgot-password', '/reset-password'].includes(intendedDestination)
+          ? intendedDestination
+          : '/';
+      navigate(target, { replace: true });
+    };
+
+    return (
+      <>
+        <ToastContainer />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <AuthGateLayout>
+                <LoginPage
+                  onSuccess={handleAuthSuccess}
+                  onNavigateToRegister={() => navigate('/register')}
+                  onNavigateToForgotPassword={() => navigate('/forgot-password')}
+                />
+              </AuthGateLayout>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <AuthGateLayout>
+                <LoginPage
+                  onSuccess={handleAuthSuccess}
+                  onNavigateToRegister={() => navigate('/register')}
+                  onNavigateToForgotPassword={() => navigate('/forgot-password')}
+                />
+              </AuthGateLayout>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <AuthGateLayout>
+                <RegisterPage
+                  onSuccess={handleAuthSuccess}
+                  onNavigateToLogin={() => navigate('/login')}
+                />
+              </AuthGateLayout>
+            }
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <AuthGateLayout>
+                <ForgotPasswordPage
+                  onSuccess={() => navigate('/login')}
+                  onNavigateToLogin={() => navigate('/login')}
+                />
+              </AuthGateLayout>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <AuthGateLayout>
+                <ResetPasswordRoute
+                  onSuccess={() => navigate('/login')}
+                  onNavigateToLogin={() => navigate('/login')}
+                />
+              </AuthGateLayout>
+            }
+          />
+          <Route path="/about" element={<PublicInfoLayout section="about" />} />
+          <Route path="/terms" element={<PublicInfoLayout section="terms" />} />
+          <Route path="/guidelines" element={<PublicInfoLayout section="guidelines" />} />
+          <Route path="/contact" element={<PublicInfoLayout section="contact" />} />
+          <Route
+            path="*"
+            element={
+              <Navigate
+                to="/"
+                state={{ from: `${location.pathname}${location.search}` }}
+                replace
+              />
+            }
+          />
+        </Routes>
+      </>
+    );
+  }
+
   const getActiveTab = (): string => {
     const path = location.pathname;
     if (path === '/' || path.startsWith('/posts')) return 'home';
@@ -179,9 +315,6 @@ export function App() {
     if (path.startsWith('/profile')) return 'profile';
     if (path.startsWith('/notifications')) return 'notifications';
     if (path.startsWith('/admin')) return 'admin';
-    if (path.startsWith('/login')) return 'login';
-    if (path.startsWith('/register')) return 'register';
-    if (path.startsWith('/forgot-password') || path.startsWith('/reset-password')) return 'forgot';
     return 'home';
   };
 
@@ -195,18 +328,10 @@ export function App() {
 
   const handleTabChange = (tab: string) => {
     setIsMobileMenuOpen(false);
-    const requiresAuthTabs = ['add-place', 'notifications', 'bookmarks', 'profile', 'admin'];
-    if (requiresAuthTabs.includes(tab) && !isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để truy cập tính năng này', 'Yêu cầu đăng nhập');
-      handleOpenAuth('login');
-      return;
-    }
-
     if (tab === 'profile' && user?.username) {
       navigate(`/profile/${user.username}`);
       return;
     }
-
     navigate(TAB_ROUTES[tab] || '/');
   };
 
@@ -241,19 +366,7 @@ export function App() {
   };
 
   const handleOpenCreatePost = () => {
-    if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để tạo bài viết mới', 'Yêu cầu đăng nhập');
-      handleOpenAuth('login');
-      return;
-    }
     setIsCreateModalOpen(true);
-  };
-
-  const requireAuthElement = (element: React.ReactNode) => {
-    if (!isAuthenticated) {
-      return <AuthRedirect onRequireAuth={() => handleOpenAuth('login')} />;
-    }
-    return <>{element}</>;
   };
 
   return (
@@ -269,6 +382,7 @@ export function App() {
       <CreatePostModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
+        initialMode="EXPERIENCE"
         onPostCreated={(newPost) => {
           setLatestCreatedPost(newPost);
           if (location.pathname !== '/') {
@@ -360,22 +474,22 @@ export function App() {
 
               <Route
                 path="/places/new"
-                element={requireAuthElement(
+                element={
                   <AddPlacePage
                     onCancel={() => navigate('/places')}
                     onCreated={(id) => navigate(`/places/${id}`)}
                   />
-                )}
+                }
               />
 
               <Route
                 path="/places/:id/edit"
-                element={requireAuthElement(
+                element={
                   <EditPlaceRoute
                     onCancel={(id) => navigate(`/places/${id}`)}
                     onSaved={(id) => navigate(`/places/${id}`)}
                   />
-                )}
+                }
               />
 
               <Route
@@ -383,7 +497,13 @@ export function App() {
                 element={
                   <PlaceDetailRoute
                     onBack={() => navigate('/places')}
-                    onOpenMap={() => navigate('/map')}
+                    onOpenMap={(placeId, withDirections) =>
+                      navigate(
+                        withDirections
+                          ? `/map?placeId=${encodeURIComponent(placeId)}&directions=1`
+                          : `/map?placeId=${encodeURIComponent(placeId)}`
+                      )
+                    }
                     onEditPlace={(id) => navigate(`/places/${id}/edit`)}
                     onRequireAuth={() => handleOpenAuth('login')}
                   />
@@ -392,37 +512,37 @@ export function App() {
 
               <Route
                 path="/admin"
-                element={requireAuthElement(
+                element={
                   <AdminPage
                     onNavigatePost={(id) => navigate(`/posts/${id}`)}
                     onNavigatePlace={(id) => navigate(`/places/${id}`)}
                     onNavigateProfile={(username) => navigate(`/profile/${username}`)}
                     onBackHome={() => navigate('/')}
                   />
-                )}
+                }
               />
 
               <Route
                 path="/notifications"
-                element={requireAuthElement(
+                element={
                   <NotificationsPage onOpenNotification={handleOpenNotification} />
-                )}
+                }
               />
 
               <Route
                 path="/bookmarks"
-                element={requireAuthElement(
+                element={
                   <BookmarksPage
                     onExploreMore={() => navigate('/places')}
                     onSelectPlace={(id) => navigate(`/places/${id}`)}
                     onSelectPost={(id) => navigate(`/posts/${id}`)}
                   />
-                )}
+                }
               />
 
               <Route
                 path="/profile"
-                element={requireAuthElement(
+                element={
                   user?.username ? (
                     <Navigate to={`/profile/${user.username}`} replace />
                   ) : (
@@ -433,7 +553,7 @@ export function App() {
                       onSelectUser={(u) => navigate(`/profile/${u}`)}
                     />
                   )
-                )}
+                }
               />
 
               <Route
@@ -448,54 +568,16 @@ export function App() {
                 }
               />
 
-              <Route
-                path="/login"
-                element={
-                  <div className="py-6 sm:py-8">
-                    <LoginPage
-                      onSuccess={() => navigate('/')}
-                      onNavigateToRegister={() => navigate('/register')}
-                      onNavigateToForgotPassword={() => navigate('/forgot-password')}
-                    />
-                  </div>
-                }
-              />
+              <Route path="/about" element={<InfoPage section="about" />} />
+              <Route path="/terms" element={<InfoPage section="terms" />} />
+              <Route path="/guidelines" element={<InfoPage section="guidelines" />} />
+              <Route path="/contact" element={<InfoPage section="contact" />} />
 
-              <Route
-                path="/register"
-                element={
-                  <div className="py-6 sm:py-8">
-                    <RegisterPage
-                      onSuccess={() => navigate('/')}
-                      onNavigateToLogin={() => navigate('/login')}
-                    />
-                  </div>
-                }
-              />
-
-              <Route
-                path="/forgot-password"
-                element={
-                  <div className="py-6 sm:py-8">
-                    <ForgotPasswordPage
-                      onSuccess={() => navigate('/login')}
-                      onNavigateToLogin={() => navigate('/login')}
-                    />
-                  </div>
-                }
-              />
-
-              <Route
-                path="/reset-password"
-                element={
-                  <div className="py-6 sm:py-8">
-                    <ResetPasswordRoute
-                      onSuccess={() => navigate('/login')}
-                      onNavigateToLogin={() => navigate('/login')}
-                    />
-                  </div>
-                }
-              />
+              {/* Đã đăng nhập rồi mà vào /login, /register, /forgot-password -> tự chuyển hướng về trang chính */}
+              <Route path="/login" element={<Navigate to="/" replace />} />
+              <Route path="/register" element={<Navigate to="/" replace />} />
+              <Route path="/forgot-password" element={<Navigate to="/" replace />} />
+              <Route path="/reset-password" element={<Navigate to="/" replace />} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
@@ -511,13 +593,5 @@ export function App() {
     </div>
   );
 }
-
-const AuthRedirect: React.FC<{ onRequireAuth: () => void }> = ({ onRequireAuth }) => {
-  useEffect(() => {
-    toast.warning('Vui lòng đăng nhập để truy cập trang này', 'Yêu cầu đăng nhập');
-    onRequireAuth();
-  }, [onRequireAuth]);
-  return <Navigate to="/" replace />;
-};
 
 export default App;

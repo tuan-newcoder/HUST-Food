@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
+import { cn } from '@/utils/cn';
 
 const pinIcon = L.divIcon({
   className: '',
@@ -12,16 +13,33 @@ const pinIcon = L.divIcon({
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION = '© OpenStreetMap contributors';
 
-/** Đồng bộ tâm bản đồ khi vị trí thay đổi & sửa lỗi kích thước 0x0 khi mount */
+/** Đồng bộ tâm bản đồ khi vị trí thay đổi & sửa lỗi kích thước 0x0 khi mount / resize */
 const Recenter: React.FC<{ position: [number, number] }> = ({ position }) => {
   const map = useMap();
+
   useEffect(() => {
-    const t = setTimeout(() => map.invalidateSize(), 150);
-    return () => clearTimeout(t);
+    map.invalidateSize();
+    const t1 = setTimeout(() => map.invalidateSize(), 150);
+    const t2 = setTimeout(() => map.invalidateSize(), 450);
+
+    const container = map.getContainer();
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => map.invalidateSize())
+        : null;
+    observer?.observe(container);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      observer?.disconnect();
+    };
   }, [map]);
+
   useEffect(() => {
     map.setView(position, map.getZoom());
   }, [position, map]);
+
   return null;
 };
 
@@ -39,33 +57,41 @@ interface PlaceMiniMapProps {
   onChange?: (pos: [number, number]) => void;
 }
 
-export const PlaceMiniMap: React.FC<PlaceMiniMapProps> = ({ position, className, zoom = 17, onChange }) => (
-  <MapContainer
-    center={position}
-    zoom={zoom}
-    scrollWheelZoom={!!onChange}
-    dragging
-    zoomControl={!!onChange}
-    attributionControl={false}
-    className={className}
-  >
-    <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
-    <Recenter position={position} />
-    {onChange && <ClickToPick onPick={onChange} />}
-    <Marker
-      position={position}
-      icon={pinIcon}
-      draggable={!!onChange}
-      eventHandlers={
-        onChange
-          ? {
-              dragend: (e) => {
-                const ll = (e.target as L.Marker).getLatLng();
-                onChange([ll.lat, ll.lng]);
-              },
-            }
-          : undefined
-      }
-    />
-  </MapContainer>
+export const PlaceMiniMap: React.FC<PlaceMiniMapProps> = ({
+  position,
+  className,
+  zoom = 17,
+  onChange,
+}) => (
+  <div className={cn('relative w-full h-72 min-h-[220px]', className)}>
+    <MapContainer
+      center={position}
+      zoom={zoom}
+      scrollWheelZoom={!!onChange}
+      dragging
+      zoomControl={!!onChange}
+      attributionControl={false}
+      style={{ width: '100%', height: '100%', minHeight: 220 }}
+      className={onChange ? 'cursor-crosshair' : undefined}
+    >
+      <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
+      <Recenter position={position} />
+      {onChange && <ClickToPick onPick={onChange} />}
+      <Marker
+        position={position}
+        icon={pinIcon}
+        draggable={!!onChange}
+        eventHandlers={
+          onChange
+            ? {
+                dragend: (e) => {
+                  const ll = (e.target as L.Marker).getLatLng();
+                  onChange([ll.lat, ll.lng]);
+                },
+              }
+            : undefined
+        }
+      />
+    </MapContainer>
+  </div>
 );

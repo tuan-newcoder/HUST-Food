@@ -36,7 +36,7 @@ import { CATEGORY_LABELS, formatPriceRange, isOpenNow } from '../placeUtils';
 interface PlaceDetailPageProps {
   placeId: string;
   onBack: () => void;
-  onOpenMap: () => void;
+  onOpenMap: (withDirections?: boolean) => void;
   onEditPlace?: (placeId: string) => void;
   onRequireAuth?: () => void;
 }
@@ -533,14 +533,13 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
           >
             {place.isBookmarked ? 'Đã lưu' : 'Lưu vào Bookmarks'}
           </Button>
-          <a
-            href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+          <Button
+            variant="outline"
+            onClick={() => onOpenMap(true)}
+            leftIcon={<Navigation className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
           >
-            <Navigation className="w-4 h-4" /> Chỉ đường
-          </a>
+            Chỉ đường
+          </Button>
           <Button variant="outline" onClick={handleShare} leftIcon={<Share2 className="w-4 h-4" />}>
             Chia sẻ
           </Button>
@@ -715,9 +714,23 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
                 {place.address}
                 {place.distanceMeters != null && ` · cách bạn ${place.distanceMeters}m`}
               </p>
-              <Button variant="outline" onClick={onOpenMap}>
-                Phóng to trên Bản đồ
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => onOpenMap(false)}
+                >
+                  Phóng to bản đồ
+                </Button>
+                <Button
+                  variant="primary"
+                  className="flex-1"
+                  onClick={() => onOpenMap(true)}
+                  leftIcon={<Navigation className="w-4 h-4" />}
+                >
+                  Chỉ đường
+                </Button>
+              </div>
             </div>
           </section>
           <section className="bg-white dark:bg-[#151D2C] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 flex flex-col gap-2.5 text-sm">

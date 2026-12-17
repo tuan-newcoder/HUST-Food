@@ -14,6 +14,10 @@ export interface MapPlace {
     open: string;
     close: string;
   };
+  menu?: {
+    name: string;
+    price: number;
+  }[];
   averageRatings: {
     taste: number;
     price: number;
@@ -22,6 +26,7 @@ export interface MapPlace {
     overall: number;
   };
   totalReviews: number;
+  bookmarksCount?: number;
   location: {
     type: 'Point';
     coordinates: [number, number]; // [longitude, latitude]

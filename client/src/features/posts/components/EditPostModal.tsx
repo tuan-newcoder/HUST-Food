@@ -3,7 +3,7 @@ import { Edit3, Check, X, ImagePlus } from 'lucide-react';
 import { Modal } from '@/components/common/Modal';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
-import { Post, RecipeDifficulty, Ingredient, RecipeStep } from '@/types/post.types';
+import { Post, Ingredient, RecipeStep } from '@/types/post.types';
 import { postService } from '@/services/postService';
 import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -33,11 +33,7 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [cookingTime, setCookingTime] = useState<number>(post.recipeInfo?.cookingTimeMinutes || 20);
-  const [estimatedCost, setEstimatedCost] = useState<number>(post.recipeInfo?.estimatedCost || 40000);
-  const [servings, setServings] = useState<number>(post.recipeInfo?.servings || 2);
-  const [difficulty, setDifficulty] = useState<RecipeDifficulty>(post.recipeInfo?.difficulty || 'EASY');
-  const [ingredients, setIngredients] = useState<Ingredient[]>(post.recipeInfo?.ingredients || []);
+  const [ingredientsText, setIngredientsText] = useState('');
   const [steps, setSteps] = useState<RecipeStep[]>(post.recipeInfo?.steps || []);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -48,11 +44,11 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
     setContent(post.content || '');
     setTags(post.tags || []);
     setImages(post.images || []);
-    setCookingTime(post.recipeInfo?.cookingTimeMinutes || 20);
-    setEstimatedCost(post.recipeInfo?.estimatedCost || 40000);
-    setServings(post.recipeInfo?.servings || 2);
-    setDifficulty(post.recipeInfo?.difficulty || 'EASY');
-    setIngredients(post.recipeInfo?.ingredients || []);
+    setIngredientsText(
+      (post.recipeInfo?.ingredients || [])
+        .map((ing) => (ing.amount ? `${ing.name} - ${ing.amount}` : ing.name))
+        .join('\n')
+    );
     setSteps(post.recipeInfo?.steps || []);
   }, [isOpen, post]);
 
@@ -128,6 +124,15 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
 
     setIsLoading(true);
 
+    const parsedIngredients: Ingredient[] = ingredientsText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [name, ...amount] = line.split(/\s+-\s+|:\s*/);
+        return { name: name.trim(), amount: amount.join(' ').trim() };
+      });
+
     const payload = {
       title: title.trim(),
       content: content.trim(),
@@ -136,11 +141,11 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
       recipeInfo:
         post.postType === 'RECIPE'
           ? {
-              cookingTimeMinutes: Number(cookingTime),
-              estimatedCost: Number(estimatedCost),
-              servings: Number(servings),
-              difficulty,
-              ingredients,
+              cookingTimeMinutes: post.recipeInfo?.cookingTimeMinutes || 0,
+              estimatedCost: post.recipeInfo?.estimatedCost || 0,
+              servings: post.recipeInfo?.servings || 1,
+              difficulty: post.recipeInfo?.difficulty || 'EASY',
+              ingredients: parsedIngredients,
               steps,
             }
           : undefined,
@@ -223,51 +228,17 @@ export const EditPostModal: React.FC<EditPostModalProps> = ({
         </div>
 
         {post.postType === 'RECIPE' && (
-          <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Thời gian (phút)</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={cookingTime}
-                  onChange={(e) => setCookingTime(Number(e.target.value))}
-                  className="w-full h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Chi phí (VNĐ)</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={estimatedCost}
-                  onChange={(e) => setEstimatedCost(Number(e.target.value))}
-                  className="w-full h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Khẩu phần</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={servings}
-                  onChange={(e) => setServings(Number(e.target.value))}
-                  className="w-full h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">Độ khó</label>
-                <select
-                  value={difficulty}
-                  onChange={(e) => setDifficulty(e.target.value as RecipeDifficulty)}
-                  className="w-full h-8 px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
-                >
-                  <option value="EASY">Dễ làm</option>
-                  <option value="MEDIUM">Trung bình</option>
-                  <option value="HARD">Thử thách</option>
-                </select>
-              </div>
-            </div>
+          <div>
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5 block">
+              Nguyên liệu
+            </label>
+            <textarea
+              rows={3}
+              value={ingredientsText}
+              onChange={(e) => setIngredientsText(e.target.value)}
+              placeholder={'Mỗi dòng một nguyên liệu, VD:\nThịt bò - 200g\nCơm nguội - 2 bát'}
+              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-amber-50/40 dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-amber-500"
+            />
           </div>
         )}
 

@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Circle, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Circle, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { MapPlace, MapTileLayerType } from '../types';
+import { MapRouteResult } from '../services/routingService';
 
 interface MapCanvasProps {
   center: [number, number]; // [lat, lng]
@@ -16,6 +17,7 @@ interface MapCanvasProps {
   triggerRecenter: number;
   triggerZoomIn: number;
   triggerZoomOut: number;
+  route?: MapRouteResult | null;
 }
 
 // Controller component to fix Leaflet 0x0 container size on mount/resize
@@ -50,7 +52,8 @@ const MapViewportController: React.FC<{
   triggerRecenter: number;
   triggerZoomIn: number;
   triggerZoomOut: number;
-}> = ({ center, selectedPlace, triggerRecenter, triggerZoomIn, triggerZoomOut }) => {
+  route?: MapRouteResult | null;
+}> = ({ center, selectedPlace, triggerRecenter, triggerZoomIn, triggerZoomOut, route }) => {
   const map = useMap();
 
   // Recenter to user / HUST center
@@ -74,13 +77,23 @@ const MapViewportController: React.FC<{
     }
   }, [triggerZoomOut, map]);
 
-  // Pan to place when selected
+  // Fit bounds when drawing a direction route, otherwise pan to selected place
   useEffect(() => {
+    if (route && route.coordinates.length >= 2) {
+      const bounds = L.latLngBounds(route.coordinates);
+      map.fitBounds(bounds, {
+        paddingTopLeft: [48, 120],
+        paddingBottomRight: [48, 180],
+        maxZoom: 17,
+      });
+      return;
+    }
+
     if (selectedPlace) {
       const [lng, lat] = selectedPlace.location.coordinates;
       map.flyTo([lat, lng], 17, { duration: 0.8 });
     }
-  }, [selectedPlace, map]);
+  }, [selectedPlace, route, map]);
 
   return null;
 };
@@ -185,6 +198,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   triggerRecenter,
   triggerZoomIn,
   triggerZoomOut,
+  route,
 }) => {
   // Read Mapbox API Token from Vite environment
   const mapboxToken = import.meta.env.VITE_MAPBOX_API_KEY?.trim();
@@ -261,7 +275,31 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
           triggerRecenter={triggerRecenter}
           triggerZoomIn={triggerZoomIn}
           triggerZoomOut={triggerZoomOut}
+          route={route}
         />
+
+        {/* In-web Route Polyline when Directions active */}
+        {route && route.coordinates.length >= 2 && (
+          <>
+            <Polyline
+              positions={route.coordinates}
+              pathOptions={{
+                color: '#FFFFFF',
+                weight: 8,
+                opacity: 0.9,
+              }}
+            />
+            <Polyline
+              positions={route.coordinates}
+              pathOptions={{
+                color: '#2563EB',
+                weight: 4.5,
+                opacity: 0.95,
+                dashArray: route.isFallback ? '8, 8' : undefined,
+              }}
+            />
+          </>
+        )}
 
         {/* User Location Pulsing Beacon Marker */}
         <Marker position={userLocation} icon={userBeaconIcon} />

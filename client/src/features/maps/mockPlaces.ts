@@ -12,6 +12,10 @@ export const MOCK_MAP_PLACES: MapPlace[] = [
     coverImage: 'https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?w=600&h=400&fit=crop',
     priceRange: { min: 35000, max: 55000 },
     openingHours: { open: '07:00', close: '22:30' },
+    menu: [
+      { name: 'Bún cá cay thường', price: 35000 },
+      { name: 'Bún cá cay đặc biệt', price: 45000 },
+    ],
     averageRatings: {
       taste: 4.9,
       price: 4.6,

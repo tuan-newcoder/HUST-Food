@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Settings,
-  LogOut,
   Calendar,
   MapPin,
   Utensils,
@@ -174,7 +173,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     isDemoMode,
     isAuthenticated,
     updateUser,
-    logout,
   } = useAuthStore();
 
   const targetUsername =
@@ -435,12 +433,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    toast.info('Bạn đã đăng xuất tài khoản');
-    navigate('/login');
-  };
-
   if (!targetUsername && !isDemoMode) {
     return (
       <div className="max-w-3xl mx-auto py-8">
@@ -529,26 +521,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {/* Action buttons */}
             <div className="flex items-center gap-2.5 pt-3">
               {isOwnProfile ? (
-                <>
-                  <Button
-                    variant="outline"
-                    size="md"
-                    onClick={() => setIsEditModalOpen(true)}
-                    leftIcon={<Settings className="w-4 h-4" />}
-                    className="min-h-[44px]"
-                  >
-                    <span className="sm:hidden">Sửa hồ sơ</span>
-                    <span className="hidden sm:inline">Chỉnh sửa hồ sơ</span>
-                  </Button>
-                  <button
-                    type="button"
-                    title="Đăng xuất"
-                    onClick={handleLogout}
-                    className="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:border-red-200 dark:hover:border-red-900/60 flex items-center justify-center transition"
-                  >
-                    <LogOut className="w-4 h-4" />
-                  </button>
-                </>
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => setIsEditModalOpen(true)}
+                  leftIcon={<Settings className="w-4 h-4" />}
+                  className="min-h-[44px]"
+                >
+                  <span className="sm:hidden">Sửa hồ sơ</span>
+                  <span className="hidden sm:inline">Chỉnh sửa hồ sơ</span>
+                </Button>
               ) : (
                 <Button
                   variant={isFollowing ? 'outline' : 'primary'}

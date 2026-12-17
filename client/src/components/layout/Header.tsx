@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Search,
   MessageSquare,
@@ -43,6 +44,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenNotification,
   onViewAllNotifications,
 }) => {
+  const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState(searchQuery);
   const { user, isAuthenticated, logout } = useAuthStore();
 
@@ -64,6 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
   const handleLogout = async () => {
     await logout();
     toast.info('Bạn đã đăng xuất thành công');
+    navigate('/', { replace: true });
   };
 
   return (

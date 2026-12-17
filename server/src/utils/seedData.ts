@@ -346,8 +346,26 @@ const seedData = async () => {
       Review.syncIndexes(),
     ]);
 
-    // Dọn các địa điểm seed cũ ở khu Hoàn Kiếm nếu tồn tại từ phiên bản trước
-    await Place.deleteMany({ slug: /^seed-demo-/ });
+    // Dọn các địa điểm/review/tài khoản test giả lập cũ nếu tồn tại
+    const dummyPlaces = await Place.find({
+      $or: [
+        { slug: /^seed-demo-/ },
+        { address: /^Địa điểm (giả lập|kiểm thử)/i },
+        { name: /^(Quán phở BE2|.*mẫu \d+)/i },
+      ],
+    })
+      .select('_id')
+      .lean();
+    if (dummyPlaces.length > 0) {
+      const dummyPlaceIds = dummyPlaces.map((p) => p._id);
+      await Promise.all([
+        Place.deleteMany({ _id: { $in: dummyPlaceIds } }),
+        Review.deleteMany({ placeId: { $in: dummyPlaceIds } }),
+      ]);
+    }
+    await User.deleteMany({
+      $or: [{ username: /^be2_/i }, { fullName: /^(BE2 User|BE2 Test)$/i }],
+    });
 
     const defaultPassHash = await hashPassword('123456');
     const adminPassHash = await hashPassword('Admin@123');
@@ -483,81 +501,147 @@ const seedData = async () => {
       await recalculatePlaceRatings(place._id);
     }
 
-    // 4. Tạo bài viết mẫu (EXPERIENCE & RECIPE) nếu DB chưa có
-    const existingPostsCount = await Post.countDocuments();
-    let samplePostForReport = await Post.findOne({ status: 'PUBLISHED' });
-    if (existingPostsCount === 0) {
-      const posts = await Post.insertMany([
-        {
-          authorId: trangUser._id,
-          postType: 'EXPERIENCE',
-          title: 'Bún cá cay ngõ Tự Do - Cứu cánh cuối tháng của sinh viên Bách Khoa!',
-          content:
-            'Trời se lạnh ghé ngay ngõ Tự Do làm bát bún cá cay đầy đặn. Nước dùng chua ngọt cay nồng chuẩn vị Hải Phòng, cá rán giòn rụm không bị tanh.',
-          images: [seededPlaces[0].coverImage],
-          tags: ['bun-ca-cay', 'ngo-tu-do', 'mon-ngon-bk', 'gia-sinh-vien'],
-          placeId: seededPlaces[0]._id,
-          metrics: { yummyCount: 24, commentsCount: 3, savesCount: 8 },
-          status: 'PUBLISHED',
+    // 4. Tạo/bổ sung bài viết thật quanh khu Bách Khoa (EXPERIENCE & RECIPE) theo title để không ghi đè bài người dùng
+    const samplePosts = [
+      {
+        authorId: trangUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Bún cá cay ngõ Tự Do - Cứu cánh cuối tháng của sinh viên Bách Khoa!',
+        content:
+          'Trời se lạnh ghé ngay ngõ Tự Do làm bát bún cá cay đầy đặn. Nước dùng chua ngọt cay nồng chuẩn vị Hải Phòng, cá rán giòn rụm không bị tanh.',
+        images: [seededPlaces[0].coverImage],
+        tags: ['bun-ca-cay', 'ngo-tu-do', 'mon-ngon-bk', 'gia-sinh-vien'],
+        placeId: seededPlaces[0]._id,
+        metrics: { yummyCount: 24, commentsCount: 3, savesCount: 8 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: tuanUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Bánh mì chảo Cột Điện Quán ngõ 27 Tạ Quang Bửu nóng hổi vừa thổi vừa ăn',
+        content:
+          'Chảo đầy đủ có pate béo ngậy, trứng ốp la lòng đào, xúc xích và khoai tây chiên ăn kèm bánh mì giòn rụm. 42k no căng bụng sau giờ học buổi sáng.',
+        images: [seededPlaces[1].coverImage],
+        tags: ['banh-mi-chao', 'ta-quang-buu', 'mon-ngon-bk', 'gia-sinh-vien'],
+        placeId: seededPlaces[1]._id,
+        metrics: { yummyCount: 38, commentsCount: 6, savesCount: 15 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: namUser._id,
+        postType: 'RECIPE' as const,
+        title: 'Công thức Cơm chiên kim chi bò bằng nồi cơm điện trong KTX B7',
+        content:
+          'Bước 1: Phi thơm tỏi với chút dầu trong lòng nồi cơm điện khoảng 2 phút.\nBước 2: Cho thịt bò xay và kim chi vào đảo đều 4-5 phút cho dậy mùi.\nBước 3: Đổ cơm nguội trộn cùng tương ớt Gochujang, bật Cook thêm 5 phút là có ngay bữa tối nóng hổi.',
+        images: ['https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=800&auto=format&fit=crop&q=80'],
+        tags: ['cong-thuc', 'ktx-bach-khoa', 'nau-an-tiet-kiem'],
+        recipeInfo: {
+          cookingTimeMinutes: 15,
+          estimatedCost: 35000,
+          servings: 2,
+          difficulty: 'EASY' as const,
+          ingredients: [
+            { name: 'Thịt bò xay', amount: '100g' },
+            { name: 'Kim chi cải thảo', amount: '1 bát nhỏ' },
+            { name: 'Cơm nguội', amount: '2 bát' },
+            { name: 'Tương ớt Gochujang', amount: '1 thìa canh' },
+          ],
+          steps: [
+            { stepNumber: 1, instruction: 'Phi thơm tỏi với chút dầu trong lòng nồi cơm điện' },
+            { stepNumber: 2, instruction: 'Xào sơ thịt bò và kim chi cho dậy mùi' },
+            { stepNumber: 3, instruction: 'Đổ cơm nguội trộn đều, bật Cook thêm 5 phút là xong' },
+          ],
         },
-        {
-          authorId: namUser._id,
-          postType: 'RECIPE',
-          title: 'Công thức Cơm chiên kim chi bò bằng nồi cơm điện trong KTX B7',
-          content:
-            'Không cần bếp gas vẫn nấu được bữa tối thơm lừng chỉ trong 15 phút với nồi cơm điện đơn giản.',
-          images: ['https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=800&auto=format&fit=crop&q=80'],
-          tags: ['cong-thuc', 'ktx-bach-khoa', 'nau-an-tiet-kiem'],
-          recipeInfo: {
-            cookingTimeMinutes: 15,
-            estimatedCost: 35000,
-            servings: 2,
-            difficulty: 'EASY',
-            ingredients: [
-              { name: 'Thịt bò xay', amount: '100g' },
-              { name: 'Kim chi cải thảo', amount: '1 bát nhỏ' },
-              { name: 'Cơm nguội', amount: '2 bát' },
-              { name: 'Tương ớt Gochujang', amount: '1 thìa canh' },
-            ],
-            steps: [
-              { stepNumber: 1, instruction: 'Phi thơm tỏi với chút dầu trong lòng nồi cơm điện' },
-              { stepNumber: 2, instruction: 'Xào sơ thịt bò và kim chi cho dậy mùi' },
-              { stepNumber: 3, instruction: 'Đổ cơm nguội trộn đều, bật Cook thêm 5 phút là xong' },
-            ],
-          },
-          metrics: { yummyCount: 18, commentsCount: 2, savesCount: 11 },
-          status: 'PUBLISHED',
+        metrics: { yummyCount: 18, commentsCount: 2, savesCount: 11 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: tuanUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Quán cà phê học bài view thẳng thư viện Tạ Quang Bửu có ổ cắm từng bàn',
+        content:
+          'Không gian yên tĩnh, wifi mạnh và trà đào cam sả thanh mát giá sinh viên. Đúng chân ái mùa chạy đồ án.',
+        images: [seededPlaces[3].coverImage],
+        tags: ['cafe-hoc-bai', 'ta-quang-buu', 'on-thi-bk'],
+        placeId: seededPlaces[3]._id,
+        metrics: { yummyCount: 31, commentsCount: 5, savesCount: 14 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: trangUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Bún đậu mắm tôm mẹt đầy đủ ngõ 17 Tạ Quang Bửu - Chả cốm nóng giòn',
+        content:
+          'Mẹt 45k có đậu rán giòn ngoài mềm trong, thịt chân giò luộc mỏng vừa, chả cốm thơm và mắm tôm pha quất ớt vừa miệng. Tan ca chiều qua đây ăn cực hợp.',
+        images: [seededPlaces[5].coverImage],
+        tags: ['bun-dau-mam-tom', 'ta-quang-buu', 'mon-ngon-bk'],
+        placeId: seededPlaces[5]._id,
+        metrics: { yummyCount: 27, commentsCount: 4, savesCount: 10 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: namUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Chè sầu & Tào phớ đối diện KTX B7 giải nhiệt buổi chiều',
+        content:
+          'Chỉ 18k - 28k một cốc đầy ụ sầu riêng, thạch găng và nước cốt dừa thơm ngậy. Điểm hẹn quen thuộc của sinh viên KTX mỗi tối.',
+        images: [seededPlaces[10].coverImage],
+        tags: ['an-vat-bk', 'che-ngon', 'gia-sinh-vien'],
+        placeId: seededPlaces[10]._id,
+        metrics: { yummyCount: 22, commentsCount: 2, savesCount: 9 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: trangUser._id,
+        postType: 'RECIPE' as const,
+        title: 'Trà đào cam sả mát lạnh tự pha tại phòng chỉ tốn 15k/ly',
+        content:
+          'Đập dập sả đun sôi với nước trong 5 phút rồi hãm trà túi lọc khoảng 3 phút cho thơm. Để nguội bớt, thêm siro đào, nước cốt cam tươi và vài lát đào ngâm cùng đá lạnh là có ngay ly trà chuẩn quán học bài.',
+        images: [seededPlaces[19].coverImage],
+        tags: ['cong-thuc', 'cafe-hoc-bai', 'nau-an-tiet-kiem'],
+        recipeInfo: {
+          cookingTimeMinutes: 10,
+          estimatedCost: 15000,
+          servings: 2,
+          difficulty: 'EASY' as const,
+          ingredients: [
+            { name: 'Trà túi lọc đen hoặc ô long', amount: '2 gói' },
+            { name: 'Sả tươi', amount: '2 cây' },
+            { name: 'Cam vàng', amount: '1 quả' },
+            { name: 'Đào ngâm hộp', amount: '4 miếng' },
+          ],
+          steps: [],
         },
-        {
-          authorId: tuanUser._id,
-          postType: 'EXPERIENCE',
-          title: 'Quán cà phê học bài view thẳng thư viện Tạ Quang Bửu có ổ cắm từng bàn',
-          content:
-            'Không gian yên tĩnh, wifi mạnh và trà đào cam sả thanh mát giá sinh viên. Đúng chân ái mùa chạy đồ án.',
-          images: [seededPlaces[3].coverImage],
-          tags: ['cafe-hoc-bai', 'ta-quang-buu', 'on-thi-bk'],
-          placeId: seededPlaces[3]._id,
-          metrics: { yummyCount: 31, commentsCount: 5, savesCount: 14 },
-          status: 'PUBLISHED',
-        },
-        {
-          authorId: spamUser._id,
-          postType: 'EXPERIENCE',
-          title: '[Quảng cáo] Nhận làm hộ đồ án giá rẻ siêu tốc liên hệ ngay',
-          content: 'Nội dung quảng cáo spam mẫu để Admin kiểm duyệt ẩn bài hoặc khóa tài khoản.',
-          images: [],
-          tags: ['spam-demo'],
-          metrics: { yummyCount: 0, commentsCount: 0, savesCount: 0 },
-          status: 'PUBLISHED',
-        },
-      ]);
-      samplePostForReport = posts[3];
+        metrics: { yummyCount: 19, commentsCount: 3, savesCount: 12 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: spamUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: '[Quảng cáo] Nhận làm hộ đồ án giá rẻ siêu tốc liên hệ ngay',
+        content: 'Nội dung quảng cáo spam mẫu để Admin kiểm duyệt ẩn bài hoặc khóa tài khoản.',
+        images: [],
+        tags: ['spam-demo'],
+        metrics: { yummyCount: 0, commentsCount: 0, savesCount: 0 },
+        status: 'PUBLISHED' as const,
+      },
+    ];
 
-      // Đồng bộ postsCount cho các tài khoản seed
-      for (const u of [tuanUser, trangUser, namUser, spamUser, adminUser]) {
-        const total = await Post.countDocuments({ authorId: u._id, status: 'PUBLISHED' });
-        await User.updateOne({ _id: u._id }, { $set: { postsCount: total } });
+    let samplePostForReport = await Post.findOne({ status: 'PUBLISHED', title: samplePosts[samplePosts.length - 1].title });
+    for (const item of samplePosts) {
+      let post = await Post.findOne({ title: item.title });
+      if (!post) {
+        post = await Post.create(item);
       }
+      if (item.authorId.equals(spamUser._id)) {
+        samplePostForReport = post;
+      }
+    }
+
+    // Đồng bộ postsCount cho các tài khoản seed
+    for (const u of [tuanUser, trangUser, namUser, spamUser, adminUser]) {
+      const total = await Post.countDocuments({ authorId: u._id, status: 'PUBLISHED' });
+      await User.updateOne({ _id: u._id }, { $set: { postsCount: total } });
     }
 
     // 5. Tạo Follow & Notification mẫu cho tài khoản tuan_le nếu chưa có

@@ -469,46 +469,58 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({
         )}
 
         {/* Recipe Info Block */}
-        {post.postType === 'RECIPE' && post.recipeInfo && (
+        {post.postType === 'RECIPE' &&
+          post.recipeInfo &&
+          ((post.recipeInfo.cookingTimeMinutes || 0) > 0 ||
+            (post.recipeInfo.estimatedCost || 0) > 0 ||
+            (post.recipeInfo.ingredients?.length || 0) > 0 ||
+            (post.recipeInfo.steps?.length || 0) > 0) && (
           <div className="mb-8 p-6 rounded-3xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40 space-y-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-              <div className="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-sm">
-                <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mb-1">
-                  <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Thời gian
+            {((post.recipeInfo.cookingTimeMinutes || 0) > 0 ||
+              (post.recipeInfo.estimatedCost || 0) > 0) && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                {(post.recipeInfo.cookingTimeMinutes || 0) > 0 && (
+                  <div className="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-sm">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mb-1">
+                      <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Thời gian
+                    </div>
+                    <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
+                      {post.recipeInfo.cookingTimeMinutes} phút
+                    </div>
+                  </div>
+                )}
+                {(post.recipeInfo.estimatedCost || 0) > 0 && (
+                  <div className="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-sm">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mb-1">
+                      <Coins className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Chi phí
+                    </div>
+                    <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
+                      {formatCurrency(post.recipeInfo.estimatedCost)}
+                    </div>
+                  </div>
+                )}
+                <div className="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-sm">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mb-1">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Độ khó
+                  </div>
+                  <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
+                    {post.recipeInfo.difficulty === 'EASY'
+                      ? 'Dễ làm'
+                      : post.recipeInfo.difficulty === 'MEDIUM'
+                      ? 'Trung bình'
+                      : 'Thử thách'}
+                  </div>
                 </div>
-                <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
-                  {post.recipeInfo.cookingTimeMinutes} phút
+                <div className="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-sm">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mb-1">
+                    <ChefHat className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Khẩu phần
+                  </div>
+                  <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
+                    {post.recipeInfo.servings || 2} người ăn
+                  </div>
                 </div>
               </div>
-              <div className="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-sm">
-                <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mb-1">
-                  <Coins className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Chi phí
-                </div>
-                <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
-                  {formatCurrency(post.recipeInfo.estimatedCost)}
-                </div>
-              </div>
-              <div className="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-sm">
-                <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mb-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Độ khó
-                </div>
-                <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
-                  {post.recipeInfo.difficulty === 'EASY'
-                    ? 'Dễ làm'
-                    : post.recipeInfo.difficulty === 'MEDIUM'
-                    ? 'Trung bình'
-                    : 'Thử thách'}
-                </div>
-              </div>
-              <div className="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-amber-200/50 dark:border-amber-900/30 shadow-sm">
-                <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mb-1">
-                  <ChefHat className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Khẩu phần
-                </div>
-                <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm">
-                  {post.recipeInfo.servings || 2} người ăn
-                </div>
-              </div>
-            </div>
+            )}
 
             {post.recipeInfo.ingredients && post.recipeInfo.ingredients.length > 0 && (
               <div>

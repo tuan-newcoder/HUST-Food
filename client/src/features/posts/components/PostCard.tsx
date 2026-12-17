@@ -344,27 +344,57 @@ export const PostCard: React.FC<PostCardProps> = ({
         </div>
       )}
 
-      {/* 5. Recipe Quick Strip */}
+      {/* 5. Recipe Quick Strip (Nguyên liệu & thông tin không 0đ) */}
       {post.postType === 'RECIPE' && post.recipeInfo && (
-        <div className="mb-4 p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-900/40 flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700 dark:text-slate-300">
-          <div className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>{post.recipeInfo.cookingTimeMinutes} phút</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Coins className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>{formatCurrency(post.recipeInfo.estimatedCost)}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>
-              {post.recipeInfo.difficulty === 'EASY'
-                ? 'Dễ làm'
-                : post.recipeInfo.difficulty === 'MEDIUM'
-                ? 'Trung bình'
-                : 'Thử thách'}
-            </span>
-          </div>
+        <div className="mb-4 p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/50 dark:border-amber-900/40 space-y-2 text-xs text-slate-700 dark:text-slate-300">
+          {post.recipeInfo.ingredients && post.recipeInfo.ingredients.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-bold text-amber-800 dark:text-amber-300 mr-1">
+                Nguyên liệu ({post.recipeInfo.ingredients.length}):
+              </span>
+              {post.recipeInfo.ingredients.slice(0, 4).map((ing, idx) => (
+                <span
+                  key={`${ing.name}-${idx}`}
+                  className="px-2 py-0.5 rounded-lg bg-white/90 dark:bg-slate-800 border border-amber-200/70 dark:border-amber-900/50 font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  {ing.name}
+                  {ing.amount ? ` (${ing.amount})` : ''}
+                </span>
+              ))}
+              {post.recipeInfo.ingredients.length > 4 && (
+                <span className="font-semibold text-amber-700 dark:text-amber-400">
+                  +{post.recipeInfo.ingredients.length - 4} món khác
+                </span>
+              )}
+            </div>
+          )}
+
+          {(post.recipeInfo.cookingTimeMinutes > 0 || post.recipeInfo.estimatedCost > 0) && (
+            <div className="flex flex-wrap items-center gap-4 font-semibold pt-0.5">
+              {post.recipeInfo.cookingTimeMinutes > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  <span>{post.recipeInfo.cookingTimeMinutes} phút</span>
+                </div>
+              )}
+              {post.recipeInfo.estimatedCost > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <Coins className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  <span>{formatCurrency(post.recipeInfo.estimatedCost)}</span>
+                </div>
+              )}
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>
+                  {post.recipeInfo.difficulty === 'EASY'
+                    ? 'Dễ làm'
+                    : post.recipeInfo.difficulty === 'MEDIUM'
+                    ? 'Trung bình'
+                    : 'Thử thách'}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

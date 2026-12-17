@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { QuickPostBar } from '../components/QuickPostBar';
 import { FeedTabs, FeedTabType } from '../components/FeedTabs';
 import { PostCard } from '../components/PostCard';
-import { CreatePostModal } from '../components/CreatePostModal';
+import { ComposerMode, CreatePostModal } from '../components/CreatePostModal';
 import { PostDetailPage } from './PostDetailPage';
 import { RightWidgets } from '../../../components/layout/RightWidgets';
 import { INITIAL_POSTS } from '../mockPosts';
@@ -52,6 +52,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [composerMode, setComposerMode] = useState<ComposerMode>('EXPERIENCE');
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(isDemoMode);
@@ -169,12 +170,13 @@ export const HomePage: React.FC<HomePageProps> = ({
     );
   }
 
-  const handleOpenCreateModal = () => {
+  const handleOpenCreateModal = (mode: ComposerMode = 'EXPERIENCE') => {
     if (!isAuthenticated && !isDemoMode) {
       toast.info('Vui lòng đăng nhập để đăng bài viết mới');
       navigate('/login');
       return;
     }
+    setComposerMode(mode);
     setIsCreateModalOpen(true);
   };
 
@@ -350,7 +352,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onClearSearch?.();
                     setActiveTag(null);
                   }
-                : handleOpenCreateModal
+                : () => handleOpenCreateModal('EXPERIENCE')
             }
           />
         ) : (
@@ -402,6 +404,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onPostCreated={handlePostCreated}
+        initialMode={composerMode}
       />
     </div>
   );

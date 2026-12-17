@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Flame, Crown, UserPlus, UserCheck } from 'lucide-react';
 import { Avatar } from '@/components/common/Avatar';
 import { toast } from '@/components/feedback/Toast';
@@ -356,11 +357,19 @@ export const RightWidgets: React.FC<RightWidgetsProps> = ({
 
       {/* Quick Footer Links */}
       <div className="px-3 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-        <div className="flex flex-wrap gap-x-3 gap-y-1 mb-2">
-          <a href="#" className="hover:underline">Về HUST-Food</a>
-          <a href="#" className="hover:underline">Điều khoản</a>
-          <a href="#" className="hover:underline">Quy tắc cộng đồng</a>
-          <a href="#" className="hover:underline">Liên hệ</a>
+        <div className="flex flex-wrap gap-x-3 gap-y-1.5 mb-2">
+          <Link to="/about" className="hover:text-brand-600 dark:hover:text-rose-400 hover:underline">
+            Về HUST-Food
+          </Link>
+          <Link to="/terms" className="hover:text-brand-600 dark:hover:text-rose-400 hover:underline">
+            Điều khoản
+          </Link>
+          <Link to="/guidelines" className="hover:text-brand-600 dark:hover:text-rose-400 hover:underline">
+            Quy tắc cộng đồng
+          </Link>
+          <Link to="/contact" className="hover:text-brand-600 dark:hover:text-rose-400 hover:underline">
+            Liên hệ
+          </Link>
         </div>
         <div>© 2026 HUST-Food Project • Cộng đồng Ẩm thực</div>
       </div>

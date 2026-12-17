@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Flame,
   MapPin,
@@ -36,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMobileOpen = false,
   onCloseMobile,
 }) => {
+  const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuthStore();
 
   const handleLogout = async (e: React.MouseEvent) => {
@@ -43,6 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     await logout();
     toast.info('Bạn đã đăng xuất tài khoản');
     onCloseMobile?.();
+    navigate('/', { replace: true });
   };
 
   const navItems = [

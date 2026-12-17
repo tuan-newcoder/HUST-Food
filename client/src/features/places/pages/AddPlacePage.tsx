@@ -362,25 +362,35 @@ export const AddPlacePage: React.FC<AddPlacePageProps> = ({
       <Section
         title="2. Ghim vị trí trên bản đồ"
         action={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleUseMyLocation}
-            leftIcon={<Crosshair className="w-4 h-4" />}
-          >
-            Dùng vị trí hiện tại
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setPosition(HUST_COORDINATES)}
+            >
+              Về cổng Bách Khoa
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleUseMyLocation}
+              leftIcon={<Crosshair className="w-4 h-4" />}
+            >
+              Dùng vị trí hiện tại
+            </Button>
+          </div>
         }
       >
-        <div className="relative isolate z-0 rounded-2xl overflow-hidden">
-          <PlaceMiniMap position={position} onChange={setPosition} zoom={16} className="h-72 w-full z-0" />
-          <span className="absolute left-3 bottom-3 z-[400] px-2.5 py-1.5 rounded-lg bg-white/95 dark:bg-slate-900/90 text-xs text-slate-700 dark:text-slate-200 shadow">
-            Bấm vào bản đồ hoặc kéo ghim để chọn vị trí chính xác
+        <div className="relative isolate z-0 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 h-72">
+          <PlaceMiniMap position={position} onChange={setPosition} zoom={16} className="h-full w-full" />
+          <span className="pointer-events-none absolute left-3 bottom-3 z-[400] px-2.5 py-1.5 rounded-lg bg-white/95 dark:bg-slate-900/90 text-xs font-medium text-slate-700 dark:text-slate-200 shadow">
+            Chạm vào bản đồ hoặc kéo ghim đỏ để chọn vị trí chính xác
           </span>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-          Tọa độ: {position[0].toFixed(5)}, {position[1].toFixed(5)}
+          Tọa độ đã ghim: {position[0].toFixed(5)}, {position[1].toFixed(5)}
         </p>
       </Section>
 

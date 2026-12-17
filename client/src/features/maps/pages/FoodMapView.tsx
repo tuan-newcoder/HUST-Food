@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Loader2, Search } from 'lucide-react';
 import { toast } from '@/components/feedback/Toast';
 import { placeService } from '@/services/placeService';
@@ -13,7 +14,14 @@ import { MapFloatingTopBar } from '../components/MapFloatingTopBar';
 import { MapLegend } from '../components/MapLegend';
 import { MapControls } from '../components/MapControls';
 import { MapPlaceCard } from '../components/MapPlaceCard';
+import { MapDirectionsPanel } from '../components/MapDirectionsPanel';
 import { HUST_COORDINATES, MOCK_MAP_PLACES } from '../mockPlaces';
+import {
+  computeHaversineMeters,
+  fetchMapDirections,
+  MapRouteResult,
+  TravelMode,
+} from '../services/routingService';
 import { MapPlace, MapTileLayerType, PlaceCategory } from '../types';
 
 interface FoodMapViewProps {
@@ -23,30 +31,42 @@ interface FoodMapViewProps {
 
 const DEFAULT_RATINGS = { taste: 0, price: 0, hygiene: 0, service: 0, overall: 0 };
 
-const toMapPlace = (p: Place): MapPlace => ({
-  _id: p._id,
-  name: p.name,
-  category: p.category,
-  address: p.address,
-  coverImage: p.coverImage,
-  priceRange: p.priceRange,
-  openingHours: p.openingHours || { open: '08:00', close: '22:00' },
-  averageRatings: p.averageRatings || DEFAULT_RATINGS,
-  totalReviews: p.totalReviews ?? 0,
-  location: p.location || {
-    type: 'Point',
-    coordinates: [HUST_COORDINATES[1], HUST_COORDINATES[0]],
-  },
-  distanceMeters: p.distanceMeters,
-  isBookmarked: p.isBookmarked,
-});
+const toMapPlace = (p: Place, origin?: [number, number]): MapPlace => {
+  const coordinates = p.location?.coordinates || [
+    HUST_COORDINATES[1],
+    HUST_COORDINATES[0],
+  ];
+  const distanceMeters =
+    p.distanceMeters ??
+    (origin ? computeHaversineMeters(origin, [coordinates[1], coordinates[0]]) : undefined);
+  return {
+    _id: p._id,
+    name: p.name,
+    category: p.category,
+    address: p.address,
+    coverImage: p.coverImage,
+    priceRange: p.priceRange,
+    openingHours: p.openingHours || { open: '08:00', close: '22:00' },
+    menu: p.menu,
+    averageRatings: p.averageRatings || DEFAULT_RATINGS,
+    totalReviews: p.totalReviews ?? 0,
+    bookmarksCount: p.bookmarksCount,
+    location: { type: 'Point', coordinates },
+    distanceMeters,
+    isBookmarked: p.isBookmarked,
+  };
+};
 
 export const FoodMapView: React.FC<FoodMapViewProps> = ({
   onNavigatePlaceDetail = () => {},
   onRequireAuth,
 }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const targetPlaceIdParam = searchParams.get('placeId');
+  const autoDirectionsParam = searchParams.get('directions') === '1';
+
   const { isDemoMode, isAuthenticated } = useAuthStore();
-  const { toggleBookmark: toggleMockBookmark } = usePlaceStore();
+  const { toggleBookmark: toggleMockBookmark, places: mockStorePlaces } = usePlaceStore();
 
   // Map settings state
   const [userLocation, setUserLocation] = useState<[number, number]>(HUST_COORDINATES);
@@ -74,13 +94,71 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
   const [usingMockData, setUsingMockData] = useState(isDemoMode);
   const [isLoading, setIsLoading] = useState(!isDemoMode);
 
+  // In-web Directions state
+  const [travelMode, setTravelMode] = useState<TravelMode>('walking');
+  const [activeRoute, setActiveRoute] = useState<MapRouteResult | null>(null);
+  const [routeTargetPlace, setRouteTargetPlace] = useState<MapPlace | null>(null);
+  const [isLoadingRoute, setIsLoadingRoute] = useState(false);
+  const handledParamRef = useRef<string | null>(null);
+
+  const runDirections = useCallback(
+    async (place: MapPlace, mode: TravelMode, origin: [number, number]) => {
+      const [lng, lat] = place.location.coordinates;
+      setIsLoadingRoute(true);
+      setRouteTargetPlace(place);
+      const result = await fetchMapDirections(origin, [lat, lng], mode, place.name);
+      setActiveRoute(result);
+      setIsLoadingRoute(false);
+    },
+    []
+  );
+
+  const handleGetDirections = useCallback(
+    (place: MapPlace) => {
+      runDirections(place, travelMode, userLocation);
+    },
+    [runDirections, travelMode, userLocation]
+  );
+
+  const handleChangeTravelMode = (mode: TravelMode) => {
+    setTravelMode(mode);
+    if (routeTargetPlace) {
+      runDirections(routeTargetPlace, mode, userLocation);
+    }
+  };
+
+  const handleClearDirections = () => {
+    setActiveRoute(null);
+    setRouteTargetPlace(null);
+  };
+
+  const handleRefreshGPS = () => {
+    if (!navigator.geolocation) {
+      toast.warning('Trình duyệt không hỗ trợ định vị GPS');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const nextCoords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        setUserLocation(nextCoords);
+        toast.success('Đã cập nhật vị trí GPS của bạn');
+        if (routeTargetPlace) {
+          runDirections(routeTargetPlace, travelMode, nextCoords);
+        }
+      },
+      () => {
+        toast.warning('Không thể lấy GPS, đang dùng vị trí cổng Parabol HUST');
+      },
+      { timeout: 6000 }
+    );
+  };
+
   // Xin vị trí GPS thực tế khi vào bản đồ (nếu người dùng không cấp quyền giữ mặc định Bách Khoa)
   useEffect(() => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
-        // Chỉ tự động cập nhật tâm nếu còn gần khu vực Hà Nội; tránh lệch khỏi bộ dữ liệu khi test VPN/IP lạ
         const distToHust = Math.hypot(
           coords[0] - HUST_COORDINATES[0],
           coords[1] - HUST_COORDINATES[1]
@@ -120,15 +198,17 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
       })
       .then((res) => {
         if (cancelled) return;
-        const mapped = (res.data || []).map(toMapPlace);
+        const mapped = (res.data || []).map((p) => toMapPlace(p, userLocation));
         setUsingMockData(false);
         setNearbyPlaces(mapped);
-        setSelectedPlace((prev) => {
-          if (prev && mapped.some((p) => p._id === prev._id)) {
-            return mapped.find((p) => p._id === prev._id) || null;
-          }
-          return mapped[0] || null;
-        });
+        if (!targetPlaceIdParam) {
+          setSelectedPlace((prev) => {
+            if (prev && mapped.some((p) => p._id === prev._id)) {
+              return mapped.find((p) => p._id === prev._id) || null;
+            }
+            return mapped[0] || null;
+          });
+        }
       })
       .catch((error) => {
         if (cancelled) return;
@@ -146,7 +226,83 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isDemoMode, userLocation, radiusMeters, selectedCategory, maxPrice, minRating]);
+  }, [
+    isDemoMode,
+    userLocation,
+    radiusMeters,
+    selectedCategory,
+    maxPrice,
+    minRating,
+    targetPlaceIdParam,
+  ]);
+
+  // Hỗ trợ deep-link /map?placeId=...&directions=1 từ Chi tiết quán ăn
+  useEffect(() => {
+    if (!targetPlaceIdParam) return;
+    const key = `${targetPlaceIdParam}:${autoDirectionsParam}`;
+    if (handledParamRef.current === key) return;
+
+    const existing = nearbyPlaces.find((p) => p._id === targetPlaceIdParam);
+    if (existing) {
+      handledParamRef.current = key;
+      setSelectedPlace(existing);
+      if (autoDirectionsParam) {
+        runDirections(existing, travelMode, userLocation);
+      }
+      setSearchParams({}, { replace: true });
+      return;
+    }
+
+    if (isDemoMode || !isObjectId(targetPlaceIdParam)) {
+      const mockMatch = [...MOCK_MAP_PLACES, ...mockStorePlaces.map((p) => toMapPlace(p, userLocation))].find(
+        (p) => p._id === targetPlaceIdParam
+      );
+      if (mockMatch) {
+        handledParamRef.current = key;
+        setNearbyPlaces((prev) =>
+          prev.some((p) => p._id === mockMatch._id) ? prev : [mockMatch, ...prev]
+        );
+        setSelectedPlace(mockMatch);
+        if (autoDirectionsParam) {
+          runDirections(mockMatch, travelMode, userLocation);
+        }
+        setSearchParams({}, { replace: true });
+      }
+      return;
+    }
+
+    let cancelled = false;
+    placeService
+      .getPlaceById(targetPlaceIdParam)
+      .then((res) => {
+        if (cancelled || !res.data?.place) return;
+        handledParamRef.current = key;
+        const mapped = toMapPlace(res.data.place, userLocation);
+        setNearbyPlaces((prev) =>
+          prev.some((p) => p._id === mapped._id) ? prev : [mapped, ...prev]
+        );
+        setSelectedPlace(mapped);
+        if (autoDirectionsParam) {
+          runDirections(mapped, travelMode, userLocation);
+        }
+        setSearchParams({}, { replace: true });
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    targetPlaceIdParam,
+    autoDirectionsParam,
+    nearbyPlaces,
+    isDemoMode,
+    mockStorePlaces,
+    runDirections,
+    travelMode,
+    userLocation,
+    setSearchParams,
+  ]);
 
   // Filtered places (áp dụng tìm kiếm từ khóa + fallback lọc cục bộ khi Demo/Offline)
   const filteredPlaces = useMemo(() => {
@@ -247,13 +403,19 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
         userLocation={userLocation}
         places={filteredPlaces}
         selectedPlace={selectedPlace}
-        onSelectPlace={(place) => setSelectedPlace(place)}
+        onSelectPlace={(place) => {
+          setSelectedPlace(place);
+          if (routeTargetPlace && routeTargetPlace._id !== place._id) {
+            handleClearDirections();
+          }
+        }}
         radiusMeters={radiusMeters}
         tileLayer={tileLayer}
         zoomLevel={16}
         triggerRecenter={triggerRecenter}
         triggerZoomIn={triggerZoomIn}
         triggerZoomOut={triggerZoomOut}
+        route={activeRoute}
       />
 
       {/* 2. Top Floating Filter & Search Bar */}
@@ -265,6 +427,7 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
           setRadiusMeters(r);
           if (selectedPlace?.distanceMeters && selectedPlace.distanceMeters > r) {
             setSelectedPlace(null);
+            handleClearDirections();
           }
         }}
         selectedCategory={selectedCategory}
@@ -275,35 +438,55 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
         onMinRatingToggle={() => setMinRating((prev) => (prev ? undefined : 4.7))}
       />
 
-      {/* 3. Bottom Center Legend Pill */}
+      {/* 3. In-web Directions Panel */}
+      {activeRoute && routeTargetPlace && (
+        <MapDirectionsPanel
+          place={routeTargetPlace}
+          route={activeRoute}
+          userLocation={userLocation}
+          isLoading={isLoadingRoute}
+          onChangeMode={handleChangeTravelMode}
+          onRefreshLocation={handleRefreshGPS}
+          onClose={handleClearDirections}
+        />
+      )}
+
+      {/* 4. Bottom Center Legend Pill */}
       <MapLegend
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
       />
 
-      {/* 4. Right Tool Controls & Compass */}
+      {/* 5. Right Tool Controls & Compass */}
       <MapControls
         onZoomIn={() => setTriggerZoomIn((prev) => prev + 1)}
         onZoomOut={() => setTriggerZoomOut((prev) => prev + 1)}
         onRecenter={() => {
           setTriggerRecenter((prev) => prev + 1);
           setSelectedPlace(null);
+          handleClearDirections();
         }}
         currentLayer={tileLayer}
         onChangeLayer={setTileLayer}
       />
 
-      {/* 5. Selected Place Details Card (Bottom-Left popup) */}
+      {/* 6. Selected Place Details Card (Bottom-Left popup) */}
       {selectedPlace && (
         <MapPlaceCard
           place={selectedPlace}
-          onClose={() => setSelectedPlace(null)}
+          onClose={() => {
+            setSelectedPlace(null);
+            handleClearDirections();
+          }}
           onNavigateDetail={onNavigatePlaceDetail}
           onToggleBookmark={handleToggleBookmark}
+          onGetDirections={handleGetDirections}
+          isLoadingDirections={isLoadingRoute}
+          hasActiveDirections={Boolean(activeRoute && routeTargetPlace?._id === selectedPlace._id)}
         />
       )}
 
-      {/* 6. Loading or Empty State Pill */}
+      {/* 7. Loading or Empty State Pill */}
       {isLoading ? (
         <div className="absolute top-28 left-1/2 -translate-x-1/2 z-[500] px-4 py-2 rounded-xl bg-slate-900/85 backdrop-blur-md text-white text-xs font-semibold shadow-lg flex items-center gap-2">
           <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
