@@ -9,24 +9,28 @@ import {
   Grid,
   Heart,
   MessageCircle,
+  MessageSquare,
   UserCheck,
+  UserMinus,
   UserPlus,
   UtensilsCrossed,
   ChefHat,
   Layers,
   ArrowRight,
   Star,
+  Clock,
 } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { Avatar } from '@/components/common/Avatar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { ProfileSkeleton } from '@/components/feedback/Skeleton';
-import { User } from '@/types/user.types';
+import { User, FriendshipRelationStatus } from '@/types/user.types';
 import { Post } from '@/types/post.types';
 import { Place } from '@/types/place.types';
 import { useAuthStore, DEMO_USER } from '@/stores/useAuthStore';
 import { userService } from '@/services/userService';
+import { friendService } from '@/services/friendService';
 import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { EditProfileModal } from '../components/EditProfileModal';
 import { FollowersModal } from '../components/FollowersModal';
@@ -36,6 +40,7 @@ import { formatDate } from '@/utils/formatDate';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { cn } from '@/utils/cn';
 import { isObjectId } from '@/utils/isObjectId';
+import { assertAuthenticated, navigateToLoginFromGuest } from '@/utils/guestGuard';
 
 interface ProfilePageProps {
   username?: string;
@@ -222,6 +227,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
   const [isFollowing, setIsFollowing] = useState(Boolean(profileUser?.isFollowing));
   const [followersCount, setFollowersCount] = useState(profileUser?.followersCount ?? 0);
+  const [friendshipStatus, setFriendshipStatus] = useState<FriendshipRelationStatus>(
+    profileUser?.friendshipStatus || 'NONE'
+  );
+  const [isFriendBusy, setIsFriendBusy] = useState(false);
 
   const [userPosts, setUserPosts] = useState<Post[]>(
     isDemoMode ? SAMPLE_USER_POSTS : []
@@ -250,7 +259,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     if (!profileUser) return;
     setIsFollowing(Boolean(profileUser.isFollowing));
     setFollowersCount(profileUser.followersCount ?? 0);
-  }, [profileUser?._id, profileUser?.isFollowing, profileUser?.followersCount]);
+    setFriendshipStatus(profileUser.friendshipStatus || 'NONE');
+  }, [
+    profileUser?._id,
+    profileUser?.isFollowing,
+    profileUser?.followersCount,
+    profileUser?.friendshipStatus,
+  ]);
 
   useEffect(() => {
     if (!targetUsername) {
@@ -305,6 +320,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           }
           setIsFollowing(Boolean(resolvedUser.isFollowing));
           setFollowersCount(resolvedUser.followersCount ?? 0);
+          setFriendshipStatus(resolvedUser.friendshipStatus || 'NONE');
         }
 
         setUserPosts(postsRes.data || []);
@@ -392,6 +408,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   };
 
   const handleToggleFollow = async () => {
+    if (!assertAuthenticated()) return;
     if (!profileUser) return;
 
     if (usingMockData || !isObjectId(profileUser._id)) {
@@ -401,12 +418,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       toast.success(
         nextState ? `Đang theo dõi ${profileUser.fullName}` : 'Đã hủy theo dõi'
       );
-      return;
-    }
-
-    if (!isAuthenticated) {
-      toast.info('Vui lòng đăng nhập để theo dõi người dùng');
-      navigate('/login');
       return;
     }
 
@@ -433,6 +444,47 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     }
   };
 
+  const handleFriendAction = async () => {
+    if (!assertAuthenticated()) return;
+    if (!profileUser || !isObjectId(profileUser._id)) return;
+
+    setIsFriendBusy(true);
+    try {
+      if (friendshipStatus === 'NONE') {
+        const res = await friendService.sendRequest(profileUser._id);
+        const next = res.data?.friendshipStatus || 'PENDING_SENT';
+        setFriendshipStatus(next);
+        toast.success(
+          next === 'ACCEPTED'
+            ? `Bạn và ${profileUser.fullName} đã trở thành bạn bè!`
+            : `Đã gửi lời mời kết bạn tới ${profileUser.fullName}`
+        );
+      } else if (friendshipStatus === 'PENDING_RECEIVED') {
+        const res = await friendService.acceptRequest(profileUser._id);
+        setFriendshipStatus(res.data?.friendshipStatus || 'ACCEPTED');
+        toast.success(`Bạn và ${profileUser.fullName} đã trở thành bạn bè!`);
+      } else {
+        await friendService.removeFriendship(profileUser._id);
+        setFriendshipStatus('NONE');
+        toast.info(
+          friendshipStatus === 'ACCEPTED'
+            ? `Đã hủy kết bạn với ${profileUser.fullName}`
+            : 'Đã hủy lời mời kết bạn'
+        );
+      }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Không thể cập nhật trạng thái kết bạn'));
+    } finally {
+      setIsFriendBusy(false);
+    }
+  };
+
+  const handleMessageUser = () => {
+    if (!assertAuthenticated()) return;
+    if (!profileUser || !isObjectId(profileUser._id)) return;
+    navigate(`/messages?userId=${encodeURIComponent(profileUser._id)}`);
+  };
+
   if (!targetUsername && !isDemoMode) {
     return (
       <div className="max-w-3xl mx-auto py-8">
@@ -441,7 +493,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           title="Bạn chưa đăng nhập"
           description="Đăng nhập để xem trang cá nhân, quản lý bài viết và danh sách quán ăn đã lưu của bạn."
           actionLabel="Đăng nhập ngay"
-          onAction={() => navigate('/login')}
+          onAction={() => navigateToLoginFromGuest()}
         />
       </div>
     );
@@ -532,21 +584,58 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   <span className="hidden sm:inline">Chỉnh sửa hồ sơ</span>
                 </Button>
               ) : (
-                <Button
-                  variant={isFollowing ? 'outline' : 'primary'}
-                  size="md"
-                  onClick={handleToggleFollow}
-                  leftIcon={
-                    isFollowing ? (
-                      <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    ) : (
-                      <UserPlus className="w-4 h-4" />
-                    )
-                  }
-                  className="min-h-[44px]"
-                >
-                  {isFollowing ? 'Đang theo dõi' : 'Theo dõi'}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant={friendshipStatus === 'ACCEPTED' ? 'outline' : 'primary'}
+                    size="md"
+                    isLoading={isFriendBusy}
+                    onClick={handleFriendAction}
+                    leftIcon={
+                      friendshipStatus === 'ACCEPTED' ? (
+                        <UserMinus className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+                      ) : friendshipStatus === 'PENDING_SENT' ? (
+                        <Clock className="w-4 h-4" />
+                      ) : (
+                        <UserPlus className="w-4 h-4" />
+                      )
+                    }
+                    className="min-h-[44px]"
+                  >
+                    {friendshipStatus === 'ACCEPTED'
+                      ? 'Bạn bè'
+                      : friendshipStatus === 'PENDING_SENT'
+                        ? 'Đã gửi lời mời'
+                        : friendshipStatus === 'PENDING_RECEIVED'
+                          ? 'Chấp nhận kết bạn'
+                          : 'Kết bạn'}
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={handleMessageUser}
+                    leftIcon={<MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
+                    className="min-h-[44px]"
+                  >
+                    Nhắn tin
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={handleToggleFollow}
+                    leftIcon={
+                      isFollowing ? (
+                        <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <UserPlus className="w-4 h-4" />
+                      )
+                    }
+                    className="min-h-[44px]"
+                  >
+                    {isFollowing ? 'Đang theo dõi' : 'Theo dõi'}
+                  </Button>
+                </div>
               )}
             </div>
           </div>
@@ -557,9 +646,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 {profileUser.fullName}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-brand-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60">
-                {profileUser.role === 'ADMIN' ? 'Quản trị viên • HUST' : 'Thành viên • HUST'}
-              </span>
+              {profileUser.role === 'ADMIN' && (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-brand-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60">
+                  Quản trị viên
+                </span>
+              )}
             </div>
             <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               @{profileUser.username}

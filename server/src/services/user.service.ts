@@ -5,6 +5,7 @@ import Post from '../models/Post';
 import Place from '../models/Place';
 import Bookmark from '../models/Bookmark';
 import Notification from '../models/Notification';
+import { getFriendshipStatus } from './friend.service';
 import AppError from '../utils/appError';
 import { sendNotificationToUser } from '../config/socket';
 import { hasUnreadNotification } from './notification.service';
@@ -64,18 +65,24 @@ export const getUserByUsername = async (
   }
 
   let isFollowing = false;
+  let friendshipStatus: 'NONE' | 'PENDING_SENT' | 'PENDING_RECEIVED' | 'ACCEPTED' = 'NONE';
   if (currentUserId && String(user._id) !== String(currentUserId)) {
-    const existingFollow = await Follow.findOne({
-      followerId: currentUserId,
-      followingId: user._id,
-    });
+    const [existingFollow, nextFriendship] = await Promise.all([
+      Follow.findOne({
+        followerId: currentUserId,
+        followingId: user._id,
+      }),
+      getFriendshipStatus(currentUserId, String(user._id)),
+    ]);
     isFollowing = Boolean(existingFollow);
+    friendshipStatus = nextFriendship;
   }
 
   return {
     user: {
       ...user,
       isFollowing,
+      friendshipStatus,
     },
   };
 };

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { QuickPostBar } from '../components/QuickPostBar';
 import { FeedTabs, FeedTabType } from '../components/FeedTabs';
 import { PostCard } from '../components/PostCard';
@@ -18,6 +17,7 @@ import { postService } from '@/services/postService';
 import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useDebounce } from '@/hooks/useDebounce';
+import { assertAuthenticated } from '@/utils/guestGuard';
 
 export { INITIAL_POSTS };
 
@@ -40,8 +40,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onClearSearch,
   latestCreatedPost,
 }) => {
-  const navigate = useNavigate();
-  const { isDemoMode, isAuthenticated } = useAuthStore();
+  const { isDemoMode } = useAuthStore();
   const debouncedSearch = useDebounce(searchQuery.trim(), 350);
 
   const [activeTab, setActiveTab] = useState<FeedTabType>('ALL');
@@ -171,11 +170,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   }
 
   const handleOpenCreateModal = (mode: ComposerMode = 'EXPERIENCE') => {
-    if (!isAuthenticated && !isDemoMode) {
-      toast.info('Vui lòng đăng nhập để đăng bài viết mới');
-      navigate('/login');
-      return;
-    }
+    if (!assertAuthenticated()) return;
     setComposerMode(mode);
     setIsCreateModalOpen(true);
   };

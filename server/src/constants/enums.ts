@@ -18,7 +18,16 @@ export const RECIPE_DIFFICULTIES = ['EASY', 'MEDIUM', 'HARD'] as const;
 
 export const BOOKMARK_TARGET_TYPES = ['PLACE', 'POST'] as const;
 
-export const NOTIFICATION_TYPES = ['YUMMY', 'COMMENT', 'REPLY', 'FOLLOW'] as const;
+export const FRIENDSHIP_STATUSES = ['PENDING', 'ACCEPTED'] as const;
+
+export const NOTIFICATION_TYPES = [
+  'YUMMY',
+  'COMMENT',
+  'REPLY',
+  'FOLLOW',
+  'FRIEND_REQUEST',
+  'FRIEND_ACCEPT',
+] as const;
 
 export const REPORT_TARGET_TYPES = ['POST', 'REVIEW'] as const;
 export const REPORT_REASONS = ['SPAM', 'INAPPROPRIATE', 'WRONG_INFO', 'OTHER'] as const;

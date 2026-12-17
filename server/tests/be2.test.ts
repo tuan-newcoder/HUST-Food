@@ -14,6 +14,8 @@ import app from '../src/app';
 import User from '../src/models/User';
 import Place from '../src/models/Place';
 import Post from '../src/models/Post';
+import { Friendship } from '../src/models/Friendship';
+import { Message } from '../src/models/Message';
 import { initSocket } from '../src/config/socket';
 import { hashPassword } from '../src/utils/passwordHash';
 
@@ -35,6 +37,8 @@ describe('BE2 & Integration Test Suite - Places, Reviews, $geoNear, Notification
     mongod = await MongoMemoryServer.create();
     await mongoose.connect(mongod.getUri());
     await Place.syncIndexes();
+    await Friendship.syncIndexes();
+    await Message.syncIndexes();
 
     const passHash = await hashPassword('password123');
     const admin = await User.create({
@@ -346,6 +350,156 @@ describe('BE2 & Integration Test Suite - Places, Reviews, $geoNear, Notification
 
       const afterDel = await request(app).get(`/api/v1/places/${createdPlaceId}`);
       assert.equal(afterDel.status, 404);
+    });
+  });
+
+  describe('Friends & Direct Messages Integration Suite', () => {
+    test('POST /api/v1/friends/request, accept, list, profile status & delete - Luồng kết bạn đầy đủ', async () => {
+      // Guest / chưa đăng nhập bị chặn 401
+      const unauthReq = await request(app).get('/api/v1/friends');
+      assert.equal(unauthReq.status, 401);
+
+      // User1 gửi lời mời kết bạn tới User2
+      const reqRes = await request(app)
+        .post(`/api/v1/friends/request/${user2Id}`)
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(reqRes.status, 200);
+      assert.equal(reqRes.body.data.friendshipStatus, 'PENDING_SENT');
+
+      // Kiểm tra trạng thái bạn bè trên hồ sơ public khi User1 xem User2
+      const profilePending = await request(app)
+        .get('/api/v1/users/be2_user2')
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(profilePending.status, 200);
+      assert.equal(profilePending.body.data.user.friendshipStatus, 'PENDING_SENT');
+
+      // User2 nhận được lời mời trong /friends/requests và thông báo FRIEND_REQUEST
+      const requestsRes = await request(app)
+        .get('/api/v1/friends/requests')
+        .set('Authorization', `Bearer ${user2Token}`);
+      assert.equal(requestsRes.status, 200);
+      assert.ok(
+        requestsRes.body.data.incoming.some(
+          (item: { user: { _id: string } }) => item.user._id === user1Id
+        )
+      );
+
+      const u2Notif = await request(app)
+        .get('/api/v1/notifications')
+        .set('Authorization', `Bearer ${user2Token}`);
+      assert.equal(u2Notif.status, 200);
+      assert.ok(
+        u2Notif.body.data.some((n: { type: string }) => n.type === 'FRIEND_REQUEST')
+      );
+
+      // User2 chấp nhận kết bạn từ User1
+      const acceptRes = await request(app)
+        .post(`/api/v1/friends/accept/${user1Id}`)
+        .set('Authorization', `Bearer ${user2Token}`);
+      assert.equal(acceptRes.status, 200);
+      assert.equal(acceptRes.body.data.friendshipStatus, 'ACCEPTED');
+
+      // Cả 2 đều thấy nhau trong GET /api/v1/friends và profile trả về ACCEPTED
+      const friendsRes = await request(app)
+        .get('/api/v1/friends')
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(friendsRes.status, 200);
+      assert.ok(
+        friendsRes.body.data.friends.some((f: { _id: string }) => f._id === user2Id)
+      );
+
+      const profileAccepted = await request(app)
+        .get('/api/v1/users/be2_user2')
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(profileAccepted.body.data.user.friendshipStatus, 'ACCEPTED');
+
+      const u1Notif = await request(app)
+        .get('/api/v1/notifications')
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.ok(
+        u1Notif.body.data.some((n: { type: string }) => n.type === 'FRIEND_ACCEPT')
+      );
+
+      // User1 hủy kết bạn -> friendshipStatus về NONE và danh sách gợi ý xuất hiện lại User2
+      const delRes = await request(app)
+        .delete(`/api/v1/friends/${user2Id}`)
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(delRes.status, 200);
+      assert.equal(delRes.body.data.friendshipStatus, 'NONE');
+
+      const friendsAfterDel = await request(app)
+        .get('/api/v1/friends')
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(
+        friendsAfterDel.body.data.friends.some((f: { _id: string }) => f._id === user2Id),
+        false
+      );
+
+      const sugRes = await request(app)
+        .get('/api/v1/friends/suggestions?q=be2_user2')
+        .set('Authorization', `Bearer ${user1Token}`);
+      assert.equal(sugRes.status, 200);
+      assert.ok(
+        sugRes.body.data.users.some((u: { _id: string }) => u._id === user2Id)
+      );
+    });
+
+    test('POST/GET /api/v1/messages - Nhắn tin 1-1, đếm tin chưa đọc và tự đánh dấu đã đọc', async () => {
+      // Guest / chưa đăng nhập bị chặn 401
+      const unauthMsg = await request(app).get('/api/v1/messages/conversations');
+      assert.equal(unauthMsg.status, 401);
+
+      // Tin nhắn rỗng bị validate từ chối
+      const emptyMsgRes = await request(app)
+        .post(`/api/v1/messages/${user2Id}`)
+        .set('Authorization', `Bearer ${user1Token}`)
+        .send({ content: '   ' });
+      assert.equal(emptyMsgRes.status, 400);
+
+      // User1 gửi tin nhắn cho User2
+      const sendRes = await request(app)
+        .post(`/api/v1/messages/${user2Id}`)
+        .set('Authorization', `Bearer ${user1Token}`)
+        .send({ content: 'Đi ăn bún chả Tạ Quang Bửu không?' });
+      assert.equal(sendRes.status, 201);
+      assert.equal(sendRes.body.data.message.content, 'Đi ăn bún chả Tạ Quang Bửu không?');
+      assert.equal(sendRes.body.data.message.isRead, false);
+
+      // User2 có 1 tin nhắn chưa đọc và thấy cuộc trò chuyện với User1
+      const unreadBefore = await request(app)
+        .get('/api/v1/messages/unread-count')
+        .set('Authorization', `Bearer ${user2Token}`);
+      assert.equal(unreadBefore.status, 200);
+      assert.equal(unreadBefore.body.data.unreadCount, 1);
+
+      const convRes = await request(app)
+        .get('/api/v1/messages/conversations')
+        .set('Authorization', `Bearer ${user2Token}`);
+      assert.equal(convRes.status, 200);
+      assert.equal(convRes.body.data.totalUnread, 1);
+      assert.ok(
+        convRes.body.data.conversations.some(
+          (c: { peer: { _id: string }; unreadCount: number }) =>
+            c.peer._id === user1Id && c.unreadCount === 1
+        )
+      );
+
+      // User2 mở hội thoại với User1 -> nhận lịch sử + meta pagination và tự đánh dấu đã đọc
+      const historyRes = await request(app)
+        .get(`/api/v1/messages/${user1Id}`)
+        .set('Authorization', `Bearer ${user2Token}`);
+      assert.equal(historyRes.status, 200);
+      assert.equal(historyRes.body.data.peer._id, user1Id);
+      assert.equal(historyRes.body.data.messages.length, 1);
+      assert.equal(historyRes.body.data.messages[0].content, 'Đi ăn bún chả Tạ Quang Bửu không?');
+      assert.equal(historyRes.body.meta.hasMore, false);
+
+      // Sau khi mở đọc, số tin nhắn chưa đọc của User2 về 0
+      const unreadAfter = await request(app)
+        .get('/api/v1/messages/unread-count')
+        .set('Authorization', `Bearer ${user2Token}`);
+      assert.equal(unreadAfter.status, 200);
+      assert.equal(unreadAfter.body.data.unreadCount, 0);
     });
   });
 });

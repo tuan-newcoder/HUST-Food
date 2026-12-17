@@ -3,7 +3,7 @@ import { User, Mail, Lock, Check, ArrowRight } from 'lucide-react';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { authService } from '@/services/authService';
-import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
+import { getApiErrorMessage } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 
@@ -73,29 +73,9 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
         throw new Error(response.message || 'Đăng ký thất bại');
       }
     } catch (err: unknown) {
-      if (isNetworkError(err)) {
-        const mockNewUser = {
-          _id: 'usr_' + Date.now(),
-          username: username.trim().toLowerCase(),
-          fullName: fullName.trim(),
-          email: email.trim().toLowerCase(),
-          avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=faces',
-          bio: 'Thành viên mới gia nhập HUST-Food 🎉',
-          role: 'USER' as const,
-          status: 'ACTIVE' as const,
-          followersCount: 0,
-          followingCount: 0,
-          postsCount: 0,
-          createdAt: new Date().toISOString(),
-        };
-        setAuth(mockNewUser, 'demo_access_token', 'demo_refresh_token');
-        toast.success('Đăng ký tài khoản thành công (Chế độ mô phỏng offline)');
-        onSuccess?.();
-      } else {
-        const message = getApiErrorMessage(err, 'Đã có lỗi xảy ra trong quá trình đăng ký');
-        setErrorMsg(message);
-        toast.error(message, 'Lỗi đăng ký');
-      }
+      const message = getApiErrorMessage(err, 'Đã có lỗi xảy ra trong quá trình đăng ký');
+      setErrorMsg(message);
+      toast.error(message, 'Lỗi đăng ký');
     } finally {
       setIsLoading(false);
     }

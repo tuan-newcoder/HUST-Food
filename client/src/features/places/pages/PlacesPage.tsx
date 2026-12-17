@@ -13,6 +13,7 @@ import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { Place, PlaceCategory } from '@/types/place.types';
 import { cn } from '@/utils/cn';
 import { isObjectId } from '@/utils/isObjectId';
+import { assertAuthenticated } from '@/utils/guestGuard';
 import { PlaceCard } from '../components/PlaceCard';
 import { usePlaceStore } from '../usePlaceStore';
 import { CATEGORY_LABELS, isOpenNow } from '../placeUtils';
@@ -222,11 +223,7 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
   };
 
   const handleBookmark = async (placeId: string) => {
-    if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để lưu quán', 'Yêu cầu đăng nhập');
-      onRequireAuth?.();
-      return;
-    }
+    if (!assertAuthenticated()) return;
 
     if (usingMockData || !isObjectId(placeId)) {
       const saved = toggleMockBookmark(placeId);

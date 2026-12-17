@@ -1,5 +1,10 @@
 export type UserRole = 'USER' | 'ADMIN';
 export type UserStatus = 'ACTIVE' | 'BANNED';
+export type FriendshipRelationStatus =
+  | 'NONE'
+  | 'PENDING_SENT'
+  | 'PENDING_RECEIVED'
+  | 'ACCEPTED';
 
 export interface User {
   _id: string;
@@ -14,6 +19,7 @@ export interface User {
   followingCount: number;
   postsCount: number;
   isFollowing?: boolean;
+  friendshipStatus?: FriendshipRelationStatus;
   createdAt: string;
   updatedAt?: string;
 }

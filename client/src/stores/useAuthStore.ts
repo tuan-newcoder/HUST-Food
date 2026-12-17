@@ -11,7 +11,7 @@ export const DEMO_USER: User = {
   email: 'tuan.la@sis.hust.edu.vn',
   avatarUrl:
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=faces',
-  bio: 'Sinh viên K66 Bách Khoa • Đam mê săn lùng quán ngon Tạ Quang Bửu, bún cá cay và cà phê học bài 🍜☕',
+  bio: 'Sinh viên K66 Bách Khoa • Đam mê săn lùng quán ngon Tạ Quang Bửu, bún cá cay và cà phê học bài',
   role: 'USER',
   status: 'ACTIVE',
   followersCount: 142,
@@ -32,11 +32,14 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
+  isGuest: boolean;
   isDemoMode: boolean;
   isLoading: boolean;
   setAuth: (user: User, accessToken: string, refreshToken: string) => void;
   setAccessToken: (accessToken: string) => void;
   updateUser: (data: Partial<User>) => void;
+  loginAsGuest: () => void;
+  exitGuestMode: () => void;
   loginDemoUser: () => void;
   logout: (options?: LogoutOptions) => void;
   setLoading: (loading: boolean) => void;
@@ -46,6 +49,7 @@ const STORAGE_KEYS = {
   USER: 'hust_food_user',
   ACCESS_TOKEN: 'hust_food_access_token',
   REFRESH_TOKEN: 'hust_food_refresh_token',
+  GUEST: 'hust_food_guest',
 };
 
 const getInitialState = () => {
@@ -53,13 +57,20 @@ const getInitialState = () => {
     const rawUser = localStorage.getItem(STORAGE_KEYS.USER);
     const accessToken = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
     const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+    const isGuestStored = localStorage.getItem(STORAGE_KEYS.GUEST) === 'true';
 
-    if (!rawUser || !accessToken) {
+    if (!rawUser || !accessToken || accessToken === DEMO_ACCESS_TOKEN) {
+      if (accessToken === DEMO_ACCESS_TOKEN) {
+        localStorage.removeItem(STORAGE_KEYS.USER);
+        localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+        localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+      }
       return {
         user: null,
         accessToken: null,
         refreshToken: null,
         isAuthenticated: false,
+        isGuest: isGuestStored,
         isDemoMode: false,
       };
     }
@@ -70,7 +81,8 @@ const getInitialState = () => {
       accessToken,
       refreshToken,
       isAuthenticated: Boolean(user && accessToken),
-      isDemoMode: accessToken === DEMO_ACCESS_TOKEN,
+      isGuest: false,
+      isDemoMode: false,
     };
   } catch {
     return {
@@ -78,6 +90,7 @@ const getInitialState = () => {
       accessToken: null,
       refreshToken: null,
       isAuthenticated: false,
+      isGuest: false,
       isDemoMode: false,
     };
   }
@@ -90,10 +103,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: initial.accessToken,
   refreshToken: initial.refreshToken,
   isAuthenticated: initial.isAuthenticated,
+  isGuest: initial.isGuest,
   isDemoMode: initial.isDemoMode,
   isLoading: false,
 
   setAuth: (user, accessToken, refreshToken) => {
+    localStorage.removeItem(STORAGE_KEYS.GUEST);
     localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
     localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
     localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
@@ -103,6 +118,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       accessToken,
       refreshToken,
       isAuthenticated: true,
+      isGuest: false,
       isDemoMode: accessToken === DEMO_ACCESS_TOKEN,
       isLoading: false,
     });
@@ -125,18 +141,33 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
   },
 
-  loginDemoUser: () => {
-    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(DEMO_USER));
-    localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, DEMO_ACCESS_TOKEN);
-    localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, DEMO_REFRESH_TOKEN);
+  loginAsGuest: () => {
+    localStorage.removeItem(STORAGE_KEYS.USER);
+    localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+    localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+    localStorage.setItem(STORAGE_KEYS.GUEST, 'true');
     set({
-      user: DEMO_USER,
-      accessToken: DEMO_ACCESS_TOKEN,
-      refreshToken: DEMO_REFRESH_TOKEN,
-      isAuthenticated: true,
-      isDemoMode: true,
+      user: null,
+      accessToken: null,
+      refreshToken: null,
+      isAuthenticated: false,
+      isGuest: true,
+      isDemoMode: false,
       isLoading: false,
     });
+  },
+
+  exitGuestMode: () => {
+    localStorage.removeItem(STORAGE_KEYS.GUEST);
+    set({
+      isGuest: false,
+      isLoading: false,
+    });
+  },
+
+  loginDemoUser: () => {
+    // Giữ lại phương thức tương thích cũ nhưng chuyển về chế độ Khách chỉ xem
+    get().loginAsGuest();
   },
 
   logout: (options) => {
@@ -154,12 +185,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     localStorage.removeItem(STORAGE_KEYS.USER);
     localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+    localStorage.removeItem(STORAGE_KEYS.GUEST);
 
     set({
       user: null,
       accessToken: null,
       refreshToken: null,
       isAuthenticated: false,
+      isGuest: false,
       isDemoMode: false,
       isLoading: false,
     });

@@ -67,3 +67,36 @@ export const sendNotificationToUser = (
       .emit("new_notification", notificationData);
   }
 };
+
+export const sendMessageToUser = (
+  recipientId: string,
+  messageData: unknown,
+): void => {
+  if (ioInstance) {
+    ioInstance
+      .to(`user_${recipientId}`)
+      .emit("new_message", messageData);
+  }
+};
+
+export const sendMessagesReadToUser = (
+  senderId: string,
+  payload: unknown,
+): void => {
+  if (ioInstance) {
+    ioInstance
+      .to(`user_${senderId}`)
+      .emit("messages_read", payload);
+  }
+};
+
+export const sendFriendEventToUser = (
+  recipientId: string,
+  payload: unknown,
+): void => {
+  if (ioInstance) {
+    ioInstance
+      .to(`user_${recipientId}`)
+      .emit("friend_update", payload);
+  }
+};

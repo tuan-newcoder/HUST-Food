@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { usePlaceStore } from '@/features/places/usePlaceStore';
 import { Place } from '@/types/place.types';
 import { isObjectId } from '@/utils/isObjectId';
+import { assertAuthenticated } from '@/utils/guestGuard';
 import { MapCanvas } from '../components/MapCanvas';
 import { MapFloatingTopBar } from '../components/MapFloatingTopBar';
 import { MapLegend } from '../components/MapLegend';
@@ -342,11 +343,7 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
   ]);
 
   const handleToggleBookmark = async (placeId: string) => {
-    if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để lưu quán vào Bookmarks', 'Yêu cầu đăng nhập');
-      onRequireAuth?.();
-      return;
-    }
+    if (!assertAuthenticated()) return;
 
     if (usingMockData || !isObjectId(placeId)) {
       const saved = toggleMockBookmark(placeId);

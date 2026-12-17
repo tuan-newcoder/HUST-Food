@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, MessageCircle, Reply, UserPlus } from 'lucide-react';
+import { Heart, MessageCircle, Reply, UserCheck, UserPlus } from 'lucide-react';
 import { AppNotification, NotificationType } from '@/types/notification.types';
 import { formatTimeAgo } from '@/utils/formatDate';
 import { cn } from '@/utils/cn';
@@ -24,6 +24,16 @@ const TYPE_META: Record<NotificationType, { icon: React.ReactNode; className: st
     icon: <UserPlus className="w-4 h-4" />,
     className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
     verb: 'đã bắt đầu theo dõi bạn',
+  },
+  FRIEND_REQUEST: {
+    icon: <UserPlus className="w-4 h-4" />,
+    className: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+    verb: 'đã gửi cho bạn lời mời kết bạn',
+  },
+  FRIEND_ACCEPT: {
+    icon: <UserCheck className="w-4 h-4" />,
+    className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+    verb: 'đã chấp nhận lời mời kết bạn của bạn',
   },
 };
 

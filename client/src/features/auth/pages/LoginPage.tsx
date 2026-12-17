@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Sparkles, ArrowRight, UtensilsCrossed } from 'lucide-react';
+import { Mail, Lock, ArrowRight, UtensilsCrossed, Eye } from 'lucide-react';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/common/Button';
 import { authService } from '@/services/authService';
-import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
-import { useAuthStore, DEMO_USER } from '@/stores/useAuthStore';
+import { getApiErrorMessage } from '@/services/axiosClient';
+import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 
 interface LoginPageProps {
@@ -23,7 +23,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const { setAuth, loginDemoUser } = useAuthStore();
+  const { setAuth, loginAsGuest } = useAuthStore();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,30 +43,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
       if (response.success && response.data) {
         setAuth(response.data.user, response.data.accessToken, response.data.refreshToken);
-        toast.success(`Chào mừng ${response.data.user.fullName} quay trở lại!`, 'Đăng nhập thành công');
+        toast.success(
+          `Chào mừng ${response.data.user.fullName} quay trở lại!`,
+          'Đăng nhập thành công'
+        );
         onSuccess?.();
       } else {
         throw new Error(response.message || 'Đăng nhập thất bại');
       }
     } catch (err: unknown) {
-      if (isNetworkError(err)) {
-        toast.info('Đang chạy chế độ mô phỏng (Server local chưa kết nối)', 'Chế độ Demo');
-        loginDemoUser();
-        toast.success(`Đã đăng nhập với tài khoản ${DEMO_USER.fullName}`);
-        onSuccess?.();
-      } else {
-        const message = getApiErrorMessage(err, 'Tài khoản hoặc mật khẩu không chính xác');
-        setErrorMsg(message);
-        toast.error(message, 'Lỗi xác thực');
-      }
+      const message = getApiErrorMessage(err, 'Tài khoản hoặc mật khẩu không chính xác');
+      setErrorMsg(message);
+      toast.error(message, 'Lỗi xác thực');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleDemoLogin = () => {
-    loginDemoUser();
-    toast.success(`Đăng nhập thành công với tài khoản ${DEMO_USER.fullName}!`, 'Demo Mode');
+  const handleGuestLogin = () => {
+    loginAsGuest();
+    toast.info('Bạn đang truy cập với tư cách Khách (chỉ có thể xem bài viết & quán ăn)');
     onSuccess?.();
   };
 
@@ -81,7 +77,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           Chào mừng trở lại!
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          Cộng đồng ẩm thực sinh viên Đại học Bách Khoa Hà Nội
+          Cộng đồng ẩm thực &amp; bản đồ quán ngon HUST-Food
         </p>
       </div>
 
@@ -139,15 +135,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         </Button>
       </form>
 
-      {/* Quick Demo Button for effortless testing */}
+      {/* Guest Read-only Mode */}
       <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
         <button
           type="button"
-          onClick={handleDemoLogin}
-          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100/70 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center justify-center gap-2 transition"
+          onClick={handleGuestLogin}
+          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition"
         >
-          <Sparkles className="w-4 h-4 text-amber-500" />
-          <span>Đăng nhập nhanh với tài khoản Demo K66</span>
+          <Eye className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+          <span>Đăng nhập với tư cách Khách</span>
         </button>
       </div>
 

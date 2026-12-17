@@ -6,6 +6,8 @@ import {
   Store,
   Bookmark,
   User,
+  Users,
+  MessageSquare,
   PlusCircle,
   UtensilsCrossed,
   LogOut,
@@ -14,10 +16,13 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useFriendStore } from '@/features/friends/useFriendStore';
+import { useMessageStore } from '@/features/messages/useMessageStore';
 import { Avatar } from '@/components/common/Avatar';
 import { Button } from '@/components/common/Button';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { toast } from '@/components/feedback/Toast';
+import { navigateToLoginFromGuest } from '@/utils/guestGuard';
 import { cn } from '@/utils/cn';
 
 interface SidebarProps {
@@ -39,6 +44,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuthStore();
+  const friendRequestsCount = useFriendStore((s) => s.incoming.length);
+  const unreadMessagesCount = useMessageStore((s) => s.totalUnread);
 
   const handleLogout = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -48,7 +55,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     navigate('/', { replace: true });
   };
 
-  const navItems = [
+  const navItems: {
+    id: string;
+    label: string;
+    icon: React.ReactNode;
+    badge?: number;
+  }[] = [
     {
       id: 'home',
       label: 'Bảng tin',
@@ -63,6 +75,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'places',
       label: 'Quán ăn & Địa điểm',
       icon: <Store className="w-5 h-5 shrink-0" />,
+    },
+    {
+      id: 'friends',
+      label: 'Bạn bè',
+      icon: <Users className="w-5 h-5 shrink-0" />,
+      badge: isAuthenticated ? friendRequestsCount : 0,
+    },
+    {
+      id: 'messages',
+      label: 'Tin nhắn',
+      icon: <MessageSquare className="w-5 h-5 shrink-0" />,
+      badge: isAuthenticated ? unreadMessagesCount : 0,
     },
     {
       id: 'bookmarks',
@@ -167,8 +191,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
-                {isActive && (
-                  <span className="ml-auto w-1.5 h-5 rounded-full bg-brand-600" />
+                {item.badge && item.badge > 0 ? (
+                  <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                    {item.badge > 99 ? '99+' : item.badge}
+                  </span>
+                ) : (
+                  isActive && <span className="ml-auto w-1.5 h-5 rounded-full bg-brand-600" />
                 )}
               </button>
             );
@@ -220,19 +248,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 text-center">
             <p className="text-xs text-slate-600 dark:text-slate-400 mb-2.5 font-medium">
-              Đăng nhập để chia sẻ quán ngon và lưu địa điểm yêu thích
+              Đang xem với tư cách Khách. Đăng nhập để bình luận, kết bạn &amp; nhắn tin
             </p>
             <Button
-              variant="outline"
+              variant="primary"
               size="sm"
               onClick={() => {
-                onOpenAuth?.();
                 onCloseMobile?.();
+                onOpenAuth ? onOpenAuth() : navigateToLoginFromGuest();
               }}
               leftIcon={<LogIn className="w-4 h-4" />}
-              className="w-full bg-white dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 min-h-[44px]"
+              className="w-full min-h-[44px]"
             >
-              Đăng nhập ngay
+              Đăng nhập / Đăng ký
             </Button>
           </div>
         )}

@@ -10,6 +10,8 @@ import reviewRoutes from "./review.route";
 import notificationRoutes from "./notification.route";
 import reportRoutes from "./report.route";
 import adminRoutes from "./admin.route";
+import friendRoutes from "./friend.route";
+import messageRoutes from "./message.route";
 import {
   apiLimiter,
   authLimiter,
@@ -39,5 +41,7 @@ router.use("/reviews", reviewRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/reports", reportRoutes);
 router.use("/admin", adminRoutes);
+router.use("/friends", friendRoutes);
+router.use("/messages", messageRoutes);
 
 export default router;

@@ -19,13 +19,16 @@ import { Button } from '@/components/common/Button';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { toast } from '@/components/feedback/Toast';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
+import { useMessageStore } from '@/features/messages/useMessageStore';
 import { AppNotification } from '@/types/notification.types';
+import { assertAuthenticated, navigateToLoginFromGuest } from '@/utils/guestGuard';
 
 interface HeaderProps {
   searchQuery?: string;
   onSearch?: (query: string) => void;
   onOpenProfile?: () => void;
   onOpenBookmarks?: () => void;
+  onOpenMessages?: () => void;
   onOpenAdmin?: () => void;
   onOpenAuth?: () => void;
   onToggleMobileMenu?: () => void;
@@ -38,6 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSearch = () => {},
   onOpenProfile,
   onOpenBookmarks,
+  onOpenMessages,
   onOpenAdmin,
   onOpenAuth,
   onToggleMobileMenu,
@@ -47,6 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState(searchQuery);
   const { user, isAuthenticated, logout } = useAuthStore();
+  const unreadMessages = useMessageStore((s) => s.totalUnread);
 
   useEffect(() => {
     setSearchValue(searchQuery);
@@ -126,10 +131,23 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             title="Tin nhắn"
-            onClick={() => toast.info('Tính năng tin nhắn đang phát triển')}
-            className="hidden sm:flex min-w-[44px] min-h-[44px] rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700 items-center justify-center shadow-sm transition"
+            aria-label={
+              isAuthenticated && unreadMessages > 0
+                ? `Tin nhắn, ${unreadMessages} chưa đọc`
+                : 'Tin nhắn'
+            }
+            onClick={() => {
+              if (!assertAuthenticated()) return;
+              onOpenMessages ? onOpenMessages() : navigate('/messages');
+            }}
+            className="relative flex min-w-[44px] min-h-[44px] rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700 items-center justify-center shadow-sm transition"
           >
             <MessageSquare className="w-5 h-5" />
+            {isAuthenticated && unreadMessages > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-brand-600 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-slate-900 tabular-nums">
+                {unreadMessages > 9 ? '9+' : unreadMessages}
+              </span>
+            )}
           </button>
 
           {/* User Auth Section */}
@@ -193,12 +211,12 @@ export const Header: React.FC<HeaderProps> = ({
             <Button
               variant="primary"
               size="sm"
-              onClick={onOpenAuth}
+              onClick={() => (onOpenAuth ? onOpenAuth() : navigateToLoginFromGuest())}
               leftIcon={<LogIn className="w-4 h-4" />}
               className="min-h-[44px]"
             >
               <span className="hidden sm:inline">Đăng nhập</span>
-              <span className="sm:hidden">Vào</span>
+              <span className="sm:hidden">Đăng nhập</span>
             </Button>
           )}
         </div>

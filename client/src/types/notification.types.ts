@@ -1,6 +1,12 @@
 import { User } from './user.types';
 
-export type NotificationType = 'YUMMY' | 'COMMENT' | 'REPLY' | 'FOLLOW';
+export type NotificationType =
+  | 'YUMMY'
+  | 'COMMENT'
+  | 'REPLY'
+  | 'FOLLOW'
+  | 'FRIEND_REQUEST'
+  | 'FRIEND_ACCEPT';
 
 export interface AppNotification {
   _id: string;

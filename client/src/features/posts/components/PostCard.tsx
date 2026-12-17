@@ -30,6 +30,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 import { formatDate } from '@/utils/formatDate';
 import { formatCurrency } from '@/utils/formatCurrency';
+import { assertAuthenticated } from '@/utils/guestGuard';
 import { cn } from '@/utils/cn';
 
 interface PostCardProps {
@@ -76,10 +77,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   // Thả Yummy (Like)
   const handleToggleYummy = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để thả Yummy cho bài viết');
-      return;
-    }
+    if (!assertAuthenticated()) return;
 
     const prevState = isYummied;
     const prevCount = yummyCount;
@@ -107,10 +105,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   // Lưu Bookmark
   const handleToggleBookmark = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để lưu bài viết');
-      return;
-    }
+    if (!assertAuthenticated()) return;
 
     const prevState = isBookmarked;
     const nextState = !prevState;
@@ -264,7 +259,10 @@ export const PostCard: React.FC<PostCardProps> = ({
                     label: 'Báo cáo vi phạm',
                     icon: <Flag className="w-4 h-4 text-red-500" />,
                     danger: true,
-                    onClick: () => setIsReportModalOpen(true),
+                    onClick: () => {
+                      if (!assertAuthenticated()) return;
+                      setIsReportModalOpen(true);
+                    },
                   },
                 ]),
           ]}

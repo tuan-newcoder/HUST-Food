@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { toast } from '@/components/feedback/Toast';
 import { formatDate } from '@/utils/formatDate';
 import { isObjectId } from '@/utils/isObjectId';
+import { assertAuthenticated, requireLoginToast } from '@/utils/guestGuard';
 
 interface CommentSectionProps {
   postId: string;
@@ -179,12 +180,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 
   const handleAddRootComment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!assertAuthenticated() || !user) return;
     if (!newCommentText.trim()) return;
-
-    if (!isAuthenticated || !user) {
-      toast.warning('Vui lòng đăng nhập để tham gia thảo luận');
-      return;
-    }
 
     if (!canUseApi) {
       setIsSubmitting(true);
@@ -234,12 +231,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 
   const handleAddReply = async (parentId: string, e: React.FormEvent) => {
     e.preventDefault();
+    if (!assertAuthenticated() || !user) return;
     if (!replyText.trim()) return;
-
-    if (!isAuthenticated || !user) {
-      toast.warning('Vui lòng đăng nhập để trả lời bình luận');
-      return;
-    }
 
     if (!canUseApi) {
       const newReply: Comment = {
@@ -388,19 +381,23 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         <div className="flex-1 relative">
           <input
             type="text"
+            readOnly={!isAuthenticated}
             placeholder={
               isAuthenticated
                 ? 'Viết bình luận hoặc chia sẻ cảm nghĩ của bạn...'
-                : 'Đăng nhập để tham gia thảo luận...'
+                : 'Khách chỉ được xem — nhấn để đăng nhập bình luận...'
             }
             value={newCommentText}
+            onClick={() => {
+              if (!isAuthenticated) requireLoginToast();
+            }}
             onChange={(e) => setNewCommentText(e.target.value)}
-            disabled={!isAuthenticated || isSubmitting}
+            disabled={isSubmitting}
             className="w-full h-11 pl-4 pr-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-rose-500/10 transition"
           />
           <button
             type="submit"
-            disabled={!newCommentText.trim() || isSubmitting}
+            disabled={isAuthenticated ? !newCommentText.trim() || isSubmitting : isSubmitting}
             aria-label="Gửi bình luận"
             className="absolute right-1.5 top-1.5 min-w-[32px] min-h-[32px] rounded-lg bg-brand-600 text-white flex items-center justify-center disabled:opacity-40 hover:bg-rose-700 transition"
           >
@@ -472,12 +469,13 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                     <div className="flex items-center gap-3 ml-2 mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          if (!assertAuthenticated()) return;
                           setReplyingTo({
                             id: rootComment._id,
                             authorName: rootComment.author.fullName,
-                          })
-                        }
+                          });
+                        }}
                         className="hover:text-brand-600 dark:hover:text-rose-400 transition flex items-center gap-1"
                       >
                         <CornerDownRight className="w-3 h-3" />

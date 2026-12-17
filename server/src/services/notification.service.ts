@@ -99,7 +99,7 @@ export const markAllAsRead = async (userId: string) => {
 export const hasUnreadNotification = async (q: {
   recipientId: unknown;
   senderId: unknown;
-  type: 'FOLLOW' | 'YUMMY';
+  type: 'FOLLOW' | 'YUMMY' | 'FRIEND_REQUEST' | 'FRIEND_ACCEPT';
   postId?: unknown;
 }): Promise<boolean> => {
   const existed = await Notification.exists({

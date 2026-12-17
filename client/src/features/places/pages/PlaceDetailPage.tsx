@@ -25,6 +25,7 @@ import { Place } from '@/types/place.types';
 import { Review, ReviewPayload } from '@/types/review.types';
 import { cn } from '@/utils/cn';
 import { isObjectId } from '@/utils/isObjectId';
+import { requireLoginToast } from '@/utils/guestGuard';
 import { RatingSummary } from '@/features/reviews/components/RatingSummary';
 import { ReviewCard } from '@/features/reviews/components/ReviewCard';
 import { ReviewFormModal } from '@/features/reviews/components/ReviewFormModal';
@@ -237,10 +238,9 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
   );
   const isAdmin = user?.role === 'ADMIN';
 
-  const requireAuth = (message: string) => {
+  const requireAuth = (_message: string) => {
     if (isAuthenticated && user) return true;
-    toast.warning(message, 'Yêu cầu đăng nhập');
-    onRequireAuth?.();
+    requireLoginToast();
     return false;
   };
 

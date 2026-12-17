@@ -24,18 +24,29 @@ import { BookmarksPage } from './features/profiles/pages/BookmarksPage';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { RegisterPage } from './features/auth/pages/RegisterPage';
 import { ForgotPasswordPage } from './features/auth/pages/ForgotPasswordPage';
-import { AuthModal } from './features/auth/components/AuthModal';
 import { AuthGateLayout } from './features/auth/components/AuthGateLayout';
 import { CreatePostModal } from './features/posts/components/CreatePostModal';
 import { PlacesPage } from './features/places/pages/PlacesPage';
 import { PlaceDetailPage } from './features/places/pages/PlaceDetailPage';
 import { AddPlacePage } from './features/places/pages/AddPlacePage';
 import { NotificationsPage } from './features/notifications/pages/NotificationsPage';
+import { FriendsPage } from './features/friends/pages/FriendsPage';
+import { MessagesPage } from './features/messages/pages/MessagesPage';
+import { useFriendStore } from './features/friends/useFriendStore';
+import { useMessageStore } from './features/messages/useMessageStore';
 import { AdminPage } from './features/admin/pages/AdminPage';
 import { InfoPage, InfoSection } from './features/info/pages/InfoPage';
 import { ToastContainer, toast } from './components/feedback/Toast';
 import { useAuthStore } from './stores/useAuthStore';
 import { useThemeStore } from './stores/useThemeStore';
+import { connectSocket, disconnectSocket } from './services/socketClient';
+import { ChatMessageItem } from './services/messageService';
+import {
+  assertAuthenticated,
+  navigateToLoginFromGuest,
+  registerLoginRedirect,
+  requireLoginToast,
+} from './utils/guestGuard';
 import { AppNotification } from './types/notification.types';
 import { Post } from './types/post.types';
 
@@ -43,6 +54,8 @@ const TAB_ROUTES: Record<string, string> = {
   home: '/',
   map: '/map',
   places: '/places',
+  friends: '/friends',
+  messages: '/messages',
   'add-place': '/places/new',
   notifications: '/notifications',
   bookmarks: '/bookmarks',
@@ -51,6 +64,46 @@ const TAB_ROUTES: Record<string, string> = {
   login: '/login',
   register: '/register',
   forgot: '/forgot-password',
+};
+
+const GUARDED_TABS = new Set([
+  'friends',
+  'messages',
+  'add-place',
+  'notifications',
+  'bookmarks',
+  'profile',
+  'admin',
+]);
+
+const GuestProtectedRoute: React.FC<{ children: React.ReactElement }> = ({
+  children,
+}) => {
+  const { isAuthenticated } = useAuthStore();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      requireLoginToast();
+    }
+  }, [isAuthenticated]);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
+
+const AuthRouteOrExitGuest: React.FC = () => {
+  const { isAuthenticated, isGuest, exitGuestMode } = useAuthStore();
+
+  useEffect(() => {
+    if (!isAuthenticated && isGuest) {
+      exitGuestMode();
+    }
+  }, [isAuthenticated, isGuest, exitGuestMode]);
+
+  return <Navigate to="/" replace />;
 };
 
 const PlaceDetailRoute: React.FC<{
@@ -178,12 +231,10 @@ export function App() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [latestCreatedPost, setLatestCreatedPost] = useState<Post | null>(null);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | 'forgot'>('login');
 
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, accessToken, isAuthenticated, isGuest, isDemoMode } = useAuthStore();
   const { initTheme } = useThemeStore();
 
   const searchQuery = location.pathname === '/' ? searchParams.get('q') || '' : '';
@@ -191,6 +242,70 @@ export function App() {
   useEffect(() => {
     initTheme();
   }, [initTheme]);
+
+  useEffect(() => {
+    registerLoginRedirect(() => navigate('/', { replace: true }));
+    return () => registerLoginRedirect(null);
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?._id) {
+      useMessageStore.getState().reset();
+      useFriendStore.getState().reset();
+      disconnectSocket();
+      return;
+    }
+
+    useMessageStore.getState().loadUnreadCount();
+    useFriendStore.getState().refreshRequestsCount();
+
+    if (isDemoMode || !accessToken || accessToken === 'demo_access_token') {
+      return;
+    }
+
+    const socket = connectSocket(accessToken);
+
+    const onNewMessage = (msg: ChatMessageItem) => {
+      useMessageStore.getState().handleIncomingMessage(msg, user._id);
+      const isViewingPeerInChat =
+        window.location.pathname === '/messages' &&
+        useMessageStore.getState().activePeerId === msg.senderId;
+      if (msg.recipientId === user._id && !isViewingPeerInChat) {
+        toast.info(
+          msg.content.length > 70 ? `${msg.content.slice(0, 70)}...` : msg.content,
+          msg.sender?.fullName ? `Tin nhắn từ ${msg.sender.fullName}` : 'Tin nhắn mới',
+          4500,
+          {
+            label: 'Xem ngay',
+            onClick: () => navigate(`/messages?userId=${encodeURIComponent(msg.senderId)}`),
+          }
+        );
+      }
+    };
+
+    const onMessagesRead = (payload: { byUserId?: string }) => {
+      if (payload?.byUserId) {
+        useMessageStore.getState().handleMessagesRead(payload.byUserId);
+      }
+    };
+
+    const onFriendUpdate = () => {
+      useFriendStore.getState().refreshRequestsCount();
+      if (window.location.pathname === '/friends') {
+        useFriendStore.getState().loadAll();
+      }
+    };
+
+    socket.on('new_message', onNewMessage);
+    socket.on('messages_read', onMessagesRead);
+    socket.on('friend_update', onFriendUpdate);
+
+    return () => {
+      socket.off('new_message', onNewMessage);
+      socket.off('messages_read', onMessagesRead);
+      socket.off('friend_update', onFriendUpdate);
+    };
+  }, [isAuthenticated, isDemoMode, accessToken, user?._id, navigate]);
 
   // Hỗ trợ chuyển hướng các đường dẫn dạng hash cũ (ví dụ #map, #places/place_01) sang URL chuẩn
   useEffect(() => {
@@ -215,8 +330,8 @@ export function App() {
   const intendedDestination =
     (location.state as { from?: string } | null)?.from || '/';
 
-  // Chưa đăng nhập: Trang chính `/` và mọi trang nội bộ đều đưa về giao diện Đăng nhập (kiểu Facebook)
-  if (!isAuthenticated) {
+  // Chưa đăng nhập và chưa chọn chế độ Khách -> đưa về giao diện Đăng nhập/Đăng ký (kiểu Facebook)
+  if (!isAuthenticated && !isGuest) {
     const handleAuthSuccess = () => {
       const target =
         intendedDestination &&
@@ -311,6 +426,8 @@ export function App() {
     if (path === '/' || path.startsWith('/posts')) return 'home';
     if (path.startsWith('/map')) return 'map';
     if (path.startsWith('/places')) return 'places';
+    if (path.startsWith('/friends')) return 'friends';
+    if (path.startsWith('/messages')) return 'messages';
     if (path.startsWith('/bookmarks')) return 'bookmarks';
     if (path.startsWith('/profile')) return 'profile';
     if (path.startsWith('/notifications')) return 'notifications';
@@ -321,13 +438,12 @@ export function App() {
   const activeTab = getActiveTab();
   const isMapView = activeTab === 'map';
 
-  const handleOpenAuth = (mode: 'login' | 'register' | 'forgot' = 'login') => {
-    setAuthModalMode(mode);
-    setIsAuthModalOpen(true);
-  };
-
   const handleTabChange = (tab: string) => {
     setIsMobileMenuOpen(false);
+    if (GUARDED_TABS.has(tab) && !isAuthenticated) {
+      requireLoginToast();
+      return;
+    }
     if (tab === 'profile' && user?.username) {
       navigate(`/profile/${user.username}`);
       return;
@@ -336,7 +452,11 @@ export function App() {
   };
 
   const handleOpenNotification = (n: AppNotification) => {
-    if (n.post) {
+    if (n.type === 'FRIEND_REQUEST') {
+      navigate('/friends');
+    } else if (n.type === 'FRIEND_ACCEPT' && n.sender?.username) {
+      navigate(`/profile/${n.sender.username}`);
+    } else if (n.post) {
       navigate(`/posts/${n.post._id}`);
     } else if (n.sender?.username) {
       navigate(`/profile/${n.sender.username}`);
@@ -366,18 +486,13 @@ export function App() {
   };
 
   const handleOpenCreatePost = () => {
+    if (!assertAuthenticated()) return;
     setIsCreateModalOpen(true);
   };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] text-slate-900 dark:text-white selection:bg-rose-500 selection:text-white transition-colors duration-200">
       <ToastContainer />
-
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        defaultMode={authModalMode}
-      />
 
       <CreatePostModal
         isOpen={isCreateModalOpen}
@@ -396,7 +511,7 @@ export function App() {
         activeTab={activeTab}
         onTabChange={handleTabChange}
         onOpenCreatePost={handleOpenCreatePost}
-        onOpenAuth={() => handleOpenAuth('login')}
+        onOpenAuth={navigateToLoginFromGuest}
         isMobileOpen={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
       />
@@ -412,8 +527,9 @@ export function App() {
           onSearch={handleSearch}
           onOpenProfile={() => handleTabChange('profile')}
           onOpenBookmarks={() => handleTabChange('bookmarks')}
+          onOpenMessages={() => handleTabChange('messages')}
           onOpenAdmin={() => handleTabChange('admin')}
-          onOpenAuth={() => handleOpenAuth('login')}
+          onOpenAuth={navigateToLoginFromGuest}
           onToggleMobileMenu={() => setIsMobileMenuOpen(true)}
           onOpenNotification={handleOpenNotification}
           onViewAllNotifications={() => handleTabChange('notifications')}
@@ -427,7 +543,7 @@ export function App() {
                 element={
                   <FoodMapView
                     onNavigatePlaceDetail={(id) => navigate(`/places/${id}`)}
-                    onRequireAuth={() => handleOpenAuth('login')}
+                    onRequireAuth={() => requireLoginToast()}
                   />
                 }
               />
@@ -467,7 +583,7 @@ export function App() {
                   <PlacesPage
                     onSelectPlace={(id) => navigate(`/places/${id}`)}
                     onAddPlace={() => handleTabChange('add-place')}
-                    onRequireAuth={() => handleOpenAuth('login')}
+                    onRequireAuth={() => requireLoginToast()}
                   />
                 }
               />
@@ -475,20 +591,24 @@ export function App() {
               <Route
                 path="/places/new"
                 element={
-                  <AddPlacePage
-                    onCancel={() => navigate('/places')}
-                    onCreated={(id) => navigate(`/places/${id}`)}
-                  />
+                  <GuestProtectedRoute>
+                    <AddPlacePage
+                      onCancel={() => navigate('/places')}
+                      onCreated={(id) => navigate(`/places/${id}`)}
+                    />
+                  </GuestProtectedRoute>
                 }
               />
 
               <Route
                 path="/places/:id/edit"
                 element={
-                  <EditPlaceRoute
-                    onCancel={(id) => navigate(`/places/${id}`)}
-                    onSaved={(id) => navigate(`/places/${id}`)}
-                  />
+                  <GuestProtectedRoute>
+                    <EditPlaceRoute
+                      onCancel={(id) => navigate(`/places/${id}`)}
+                      onSaved={(id) => navigate(`/places/${id}`)}
+                    />
+                  </GuestProtectedRoute>
                 }
               />
 
@@ -505,54 +625,88 @@ export function App() {
                       )
                     }
                     onEditPlace={(id) => navigate(`/places/${id}/edit`)}
-                    onRequireAuth={() => handleOpenAuth('login')}
+                    onRequireAuth={() => requireLoginToast()}
                   />
+                }
+              />
+
+              <Route
+                path="/friends"
+                element={
+                  <GuestProtectedRoute>
+                    <FriendsPage
+                      onSelectUser={(u) => navigate(`/profile/${u}`)}
+                      onStartChat={(uid) =>
+                        navigate(`/messages?userId=${encodeURIComponent(uid)}`)
+                      }
+                    />
+                  </GuestProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/messages"
+                element={
+                  <GuestProtectedRoute>
+                    <MessagesPage
+                      onSelectUser={(u) => navigate(`/profile/${u}`)}
+                      onOpenFriends={() => navigate('/friends')}
+                    />
+                  </GuestProtectedRoute>
                 }
               />
 
               <Route
                 path="/admin"
                 element={
-                  <AdminPage
-                    onNavigatePost={(id) => navigate(`/posts/${id}`)}
-                    onNavigatePlace={(id) => navigate(`/places/${id}`)}
-                    onNavigateProfile={(username) => navigate(`/profile/${username}`)}
-                    onBackHome={() => navigate('/')}
-                  />
+                  <GuestProtectedRoute>
+                    <AdminPage
+                      onNavigatePost={(id) => navigate(`/posts/${id}`)}
+                      onNavigatePlace={(id) => navigate(`/places/${id}`)}
+                      onNavigateProfile={(username) => navigate(`/profile/${username}`)}
+                      onBackHome={() => navigate('/')}
+                    />
+                  </GuestProtectedRoute>
                 }
               />
 
               <Route
                 path="/notifications"
                 element={
-                  <NotificationsPage onOpenNotification={handleOpenNotification} />
+                  <GuestProtectedRoute>
+                    <NotificationsPage onOpenNotification={handleOpenNotification} />
+                  </GuestProtectedRoute>
                 }
               />
 
               <Route
                 path="/bookmarks"
                 element={
-                  <BookmarksPage
-                    onExploreMore={() => navigate('/places')}
-                    onSelectPlace={(id) => navigate(`/places/${id}`)}
-                    onSelectPost={(id) => navigate(`/posts/${id}`)}
-                  />
+                  <GuestProtectedRoute>
+                    <BookmarksPage
+                      onExploreMore={() => navigate('/places')}
+                      onSelectPlace={(id) => navigate(`/places/${id}`)}
+                      onSelectPost={(id) => navigate(`/posts/${id}`)}
+                    />
+                  </GuestProtectedRoute>
                 }
               />
 
               <Route
                 path="/profile"
                 element={
-                  user?.username ? (
-                    <Navigate to={`/profile/${user.username}`} replace />
-                  ) : (
-                    <ProfilePage
-                      onExploreMore={() => navigate('/')}
-                      onSelectPost={(id) => navigate(`/posts/${id}`)}
-                      onSelectPlace={(id) => navigate(`/places/${id}`)}
-                      onSelectUser={(u) => navigate(`/profile/${u}`)}
-                    />
-                  )
+                  <GuestProtectedRoute>
+                    {user?.username ? (
+                      <Navigate to={`/profile/${user.username}`} replace />
+                    ) : (
+                      <ProfilePage
+                        onExploreMore={() => navigate('/')}
+                        onSelectPost={(id) => navigate(`/posts/${id}`)}
+                        onSelectPlace={(id) => navigate(`/places/${id}`)}
+                        onSelectUser={(u) => navigate(`/profile/${u}`)}
+                      />
+                    )}
+                  </GuestProtectedRoute>
                 }
               />
 
@@ -573,11 +727,11 @@ export function App() {
               <Route path="/guidelines" element={<InfoPage section="guidelines" />} />
               <Route path="/contact" element={<InfoPage section="contact" />} />
 
-              {/* Đã đăng nhập rồi mà vào /login, /register, /forgot-password -> tự chuyển hướng về trang chính */}
-              <Route path="/login" element={<Navigate to="/" replace />} />
-              <Route path="/register" element={<Navigate to="/" replace />} />
-              <Route path="/forgot-password" element={<Navigate to="/" replace />} />
-              <Route path="/reset-password" element={<Navigate to="/" replace />} />
+              {/* Đã đăng nhập hoặc ở chế độ Khách mà vào /login, /register, /forgot-password */}
+              <Route path="/login" element={<AuthRouteOrExitGuest />} />
+              <Route path="/register" element={<AuthRouteOrExitGuest />} />
+              <Route path="/forgot-password" element={<AuthRouteOrExitGuest />} />
+              <Route path="/reset-password" element={<AuthRouteOrExitGuest />} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
@@ -588,7 +742,7 @@ export function App() {
       <BottomNavigation
         activeTab={activeTab}
         onTabChange={handleTabChange}
-        onOpenAuth={() => handleOpenAuth('login')}
+        onOpenAuth={navigateToLoginFromGuest}
       />
     </div>
   );

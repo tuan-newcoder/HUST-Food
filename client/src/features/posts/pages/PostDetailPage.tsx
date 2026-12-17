@@ -35,6 +35,7 @@ import { toast } from '@/components/feedback/Toast';
 import { formatDate } from '@/utils/formatDate';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { isObjectId } from '@/utils/isObjectId';
+import { assertAuthenticated } from '@/utils/guestGuard';
 import { cn } from '@/utils/cn';
 
 interface PostDetailPageProps {
@@ -190,10 +191,7 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({
   const isOwnPost = user?._id === post.author._id;
 
   const handleToggleYummy = async () => {
-    if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để thả Yummy cho bài viết');
-      return;
-    }
+    if (!assertAuthenticated()) return;
     const prev = isYummied;
     const prevCount = yummyCount;
     const next = !prev;
@@ -218,10 +216,7 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({
   };
 
   const handleToggleBookmark = async () => {
-    if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để lưu bài viết');
-      return;
-    }
+    if (!assertAuthenticated()) return;
     const prev = isBookmarked;
     const next = !prev;
     setIsBookmarked(next);
@@ -248,10 +243,7 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({
   };
 
   const handleToggleFollow = async () => {
-    if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để theo dõi tác giả');
-      return;
-    }
+    if (!assertAuthenticated()) return;
     const prev = isFollowing;
     const next = !prev;
     setIsFollowing(next);
@@ -367,7 +359,10 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({
             {!isOwnPost && (
               <button
                 type="button"
-                onClick={() => setIsReportModalOpen(true)}
+                onClick={() => {
+                  if (!assertAuthenticated()) return;
+                  setIsReportModalOpen(true);
+                }}
                 title="Báo cáo vi phạm"
                 className="min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center justify-center transition"
               >

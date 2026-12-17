@@ -1,6 +1,7 @@
 import React from 'react';
 import { Flame, MapPin, Store, Bookmark, User } from 'lucide-react';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { requireLoginToast } from '@/utils/guestGuard';
 import { cn } from '@/utils/cn';
 
 interface BottomNavigationProps {
@@ -12,7 +13,6 @@ interface BottomNavigationProps {
 export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   activeTab = 'home',
   onTabChange = () => {},
-  onOpenAuth,
 }) => {
   const { isAuthenticated } = useAuthStore();
 
@@ -36,7 +36,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
 
   const handleItemClick = (item: (typeof navItems)[0]) => {
     if (item.requiresAuth && !isAuthenticated) {
-      onOpenAuth?.();
+      requireLoginToast();
       return;
     }
     onTabChange(item.id);

@@ -9,6 +9,7 @@ import { isNetworkError, getApiErrorMessage } from '@/services/axiosClient';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { TrendingTag } from '@/types/post.types';
 import { isObjectId } from '@/utils/isObjectId';
+import { assertAuthenticated } from '@/utils/guestGuard';
 
 interface RightWidgetsProps {
   onSelectTag?: (tag: string) => void;
@@ -157,6 +158,8 @@ export const RightWidgets: React.FC<RightWidgetsProps> = ({
   }, [isDemoMode, isAuthenticated]);
 
   const toggleFollow = async (id: string, name: string) => {
+    if (!assertAuthenticated()) return;
+
     const isNowFollowed = !following[id];
 
     if (isDemoMode || !isObjectId(id)) {
@@ -167,11 +170,6 @@ export const RightWidgets: React.FC<RightWidgetsProps> = ({
       toast.success(
         isNowFollowed ? `Đã theo dõi ${name}!` : `Đã hủy theo dõi ${name}`
       );
-      return;
-    }
-
-    if (!isAuthenticated) {
-      toast.info('Vui lòng đăng nhập để theo dõi người dùng');
       return;
     }
 

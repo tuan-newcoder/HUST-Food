@@ -6,6 +6,8 @@ import Review from '../models/Review';
 import Post from '../models/Post';
 import Report from '../models/Report';
 import Follow from '../models/Follow';
+import Friendship, { buildFriendshipPairKey } from '../models/Friendship';
+import Message, { buildConversationKey } from '../models/Message';
 import Notification from '../models/Notification';
 import { connectDB } from '../config/db';
 import { hashPassword } from '../utils/passwordHash';
@@ -338,12 +340,14 @@ const seedData = async () => {
   try {
     await connectDB();
 
-    // Đảm bảo các chỉ mục (2dsphere cho Place, text index cho Post/Place) đã sẵn sàng trên Atlas
+    // Đảm bảo các chỉ mục (2dsphere cho Place, text index cho Post/Place, Friendship, Message)
     await Promise.all([
       User.syncIndexes(),
       Place.syncIndexes(),
       Post.syncIndexes(),
       Review.syncIndexes(),
+      Friendship.syncIndexes(),
+      Message.syncIndexes(),
     ]);
 
     // Dọn các địa điểm/review/tài khoản test giả lập cũ nếu tồn tại
@@ -663,6 +667,38 @@ const seedData = async () => {
         postId: null,
         isRead: false,
       });
+    }
+
+    // 5b. Tạo Kết bạn & Tin nhắn mẫu nếu chưa có
+    const friendKey1 = buildFriendshipPairKey(String(tuanUser._id), String(trangUser._id));
+    if (!(await Friendship.exists({ pairKey: friendKey1 }))) {
+      await Friendship.create({
+        pairKey: friendKey1,
+        requesterId: trangUser._id,
+        recipientId: tuanUser._id,
+        status: 'ACCEPTED',
+      });
+    }
+    const friendKey2 = buildFriendshipPairKey(String(namUser._id), String(tuanUser._id));
+    if (!(await Friendship.exists({ pairKey: friendKey2 }))) {
+      await Friendship.create({
+        pairKey: friendKey2,
+        requesterId: namUser._id,
+        recipientId: tuanUser._id,
+        status: 'PENDING',
+      });
+    }
+    const convKey = buildConversationKey(String(tuanUser._id), String(trangUser._id));
+    if ((await Message.countDocuments({ conversationKey: convKey })) === 0) {
+      await Message.insertMany([
+        {
+          conversationKey: convKey,
+          senderId: trangUser._id,
+          recipientId: tuanUser._id,
+          content: 'Trưa nay tan học qua ngõ Tự Do ăn bún cá cay không Tuấn ơi?',
+          isRead: false,
+        },
+      ]);
     }
 
     // 6. Tạo Report PENDING mẫu nếu chưa có báo cáo nào
