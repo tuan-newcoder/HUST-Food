@@ -1,6 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Minimize2,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { BrandLogoMark } from '@/components/common/BrandLogoMark';
 import { cn } from '@/utils/cn';
 
 interface ImageLightboxProps {
@@ -10,8 +19,10 @@ interface ImageLightboxProps {
   title?: string;
 }
 
+const ZOOM_STEPS = [1, 1.4, 1.85, 2.4];
+
 /**
- * Modal xem ảnh toàn màn hình giữ nguyên tỉ lệ gốc, hỗ trợ phóng to và điều hướng nhiều ảnh.
+ * Modal xem ảnh toàn màn hình nền đen kiểu Facebook, giữ nguyên tỉ lệ, hỗ trợ zoom và fullscreen.
  */
 export const ImageLightbox: React.FC<ImageLightboxProps> = ({
   images,
@@ -20,16 +31,30 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
   title,
 }) => {
   const isOpen = initialIndex !== null && images.length > 0;
+  const containerRef = useRef<HTMLDivElement>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomStep, setZoomStep] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const zoom = ZOOM_STEPS[zoomStep] ?? 1;
 
   useEffect(() => {
     if (initialIndex !== null && images.length > 0) {
       const clamped = Math.max(0, Math.min(initialIndex, images.length - 1));
       setCurrentIndex(clamped);
-      setIsZoomed(false);
+      setZoomStep(0);
     }
   }, [initialIndex, images.length]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -39,12 +64,16 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        } else {
+          onClose();
+        }
       } else if (e.key === 'ArrowLeft' && images.length > 1) {
-        setIsZoomed(false);
+        setZoomStep(0);
         setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
       } else if (e.key === 'ArrowRight' && images.length > 1) {
-        setIsZoomed(false);
+        setZoomStep(0);
         setCurrentIndex((prev) => (prev + 1) % images.length);
       }
     };
@@ -53,163 +82,178 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
     };
   }, [isOpen, images.length, onClose]);
 
   if (!isOpen) return null;
 
+  const handleClose = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    onClose();
+  };
+
   const handlePrev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsZoomed(false);
+    setZoomStep(0);
     setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsZoomed(false);
+    setZoomStep(0);
     setCurrentIndex((prev) => (prev + 1) % images.length);
+  };
+
+  const handleZoomIn = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setZoomStep((s) => Math.min(s + 1, ZOOM_STEPS.length - 1));
+  };
+
+  const handleZoomOut = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setZoomStep((s) => Math.max(s - 1, 0));
+  };
+
+  const handleToggleFullscreen = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      if (!document.fullscreenElement) {
+        await containerRef.current?.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Bỏ qua nếu trình duyệt chặn fullscreen API
+    }
   };
 
   return createPortal(
     <div
+      ref={containerRef}
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Xem ảnh kích thước đầy đủ'}
       onClick={(e) => {
         e.stopPropagation();
-        onClose();
+        if (e.target === e.currentTarget) {
+          handleClose();
+        }
       }}
-      className="fixed inset-0 z-[100] bg-slate-950/92 backdrop-blur-sm flex flex-col select-none animate-fadeIn"
+      className="fixed inset-0 z-[9999] bg-black text-white select-none flex overflow-auto"
     >
-      {/* Top Toolbar */}
+      {/* Top-left floating bar: Close + Brand mark (giống Facebook) */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 text-white border-b border-white/10"
+        className="fixed top-4 left-4 z-20 flex items-center gap-2.5"
       >
-        <div className="flex items-center gap-3 min-w-0">
-          {images.length > 1 && (
-            <span className="px-2.5 py-1 rounded-full bg-white/10 text-xs font-bold tabular-nums shrink-0">
-              {currentIndex + 1} / {images.length}
-            </span>
-          )}
-          {title && (
-            <span className="text-sm font-semibold text-slate-200 truncate">
-              {title}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsZoomed((z) => !z)}
-            aria-label={isZoomed ? 'Thu nhỏ ảnh' : 'Phóng to ảnh'}
-            className="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-          >
-            {isZoomed ? (
-              <>
-                <ZoomOut className="w-4 h-4" />
-                <span className="hidden sm:inline">Thu nhỏ</span>
-              </>
-            ) : (
-              <>
-                <ZoomIn className="w-4 h-4" />
-                <span className="hidden sm:inline">Phóng to</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Đóng trình xem ảnh"
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Đóng trình xem ảnh"
+          className="w-11 h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+        >
+          <X className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Quay về HUST-Food"
+          className="w-11 h-11 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+        >
+          <BrandLogoMark className="w-7 h-7 text-white" />
+        </button>
       </div>
 
-      {/* Main Image Stage */}
+      {/* Top-right floating controls: Zoom In, Zoom Out, Fullscreen */}
       <div
-        onClick={(e) => {
-          if (e.target === e.currentTarget) {
-            onClose();
-          }
-        }}
-        className={cn(
-          'relative flex-1 flex p-3 sm:p-6 overflow-auto',
-          isZoomed ? 'items-start justify-center' : 'items-center justify-center'
-        )}
+        onClick={(e) => e.stopPropagation()}
+        className="fixed top-4 right-4 z-20 flex items-center gap-2"
       >
-        {images.length > 1 && (
+        <button
+          type="button"
+          onClick={handleZoomIn}
+          disabled={zoomStep >= ZOOM_STEPS.length - 1}
+          aria-label="Phóng to ảnh"
+          className="w-11 h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+        >
+          <ZoomIn className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleZoomOut}
+          disabled={zoomStep <= 0}
+          aria-label="Thu nhỏ ảnh"
+          className="w-11 h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+        >
+          <ZoomOut className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleToggleFullscreen}
+          aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+          className="w-11 h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+        >
+          {isFullscreen ? (
+            <Minimize2 className="w-5 h-5" />
+          ) : (
+            <Maximize2 className="w-5 h-5" />
+          )}
+        </button>
+      </div>
+
+      {/* Main Image */}
+      <img
+        src={images[currentIndex]}
+        alt={title ? `${title} - ảnh ${currentIndex + 1}` : `Ảnh ${currentIndex + 1}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          setZoomStep((s) => (s > 0 ? 0 : 1));
+        }}
+        style={
+          zoom > 1
+            ? {
+                maxHeight: `${zoom * 96}vh`,
+                maxWidth: 'none',
+              }
+            : undefined
+        }
+        className={cn(
+          'm-auto shrink-0 select-none transition-all duration-150',
+          zoom > 1
+            ? 'w-auto h-auto cursor-zoom-out'
+            : 'max-w-[96vw] max-h-screen w-auto h-auto object-contain cursor-zoom-in'
+        )}
+      />
+
+      {/* Left / Right arrows */}
+      {images.length > 1 && (
+        <>
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Ảnh trước"
-            className="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] rounded-full bg-slate-900/75 hover:bg-slate-800 text-white border border-white/15 flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="fixed left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-zinc-800/85 hover:bg-zinc-700 text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
-        )}
-
-        <img
-          src={images[currentIndex]}
-          alt={title ? `${title} - ảnh ${currentIndex + 1}` : `Ảnh ${currentIndex + 1}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsZoomed((z) => !z);
-          }}
-          className={cn(
-            'rounded-lg shadow-2xl transition-all duration-200',
-            isZoomed
-              ? 'max-w-none max-h-none w-auto h-auto min-w-[min(92vw,960px)] cursor-zoom-out'
-              : 'max-w-[92vw] max-h-[78vh] w-auto h-auto object-contain cursor-zoom-in'
-          )}
-        />
-
-        {images.length > 1 && (
           <button
             type="button"
             onClick={handleNext}
             aria-label="Ảnh tiếp theo"
-            className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] rounded-full bg-slate-900/75 hover:bg-slate-800 text-white border border-white/15 flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="fixed right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-zinc-800/85 hover:bg-zinc-700 text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
-        )}
-      </div>
-
-      {/* Bottom Thumbnails */}
-      {images.length > 1 && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="px-4 py-3 border-t border-white/10 flex items-center justify-center gap-2 overflow-x-auto"
-        >
-          {images.map((src, i) => (
-            <button
-              key={`${src}-${i}`}
-              type="button"
-              onClick={() => {
-                setIsZoomed(false);
-                setCurrentIndex(i);
-              }}
-              aria-label={`Xem ảnh ${i + 1}`}
-              className={cn(
-                'shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500',
-                i === currentIndex
-                  ? 'border-brand-500 opacity-100 scale-105'
-                  : 'border-transparent opacity-60 hover:opacity-90'
-              )}
-            >
-              <img
-                src={src}
-                alt={`Thu nhỏ ${i + 1}`}
-                className="w-full h-full object-cover"
-              />
-            </button>
-          ))}
-        </div>
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-zinc-900/85 text-white text-xs font-bold tabular-nums pointer-events-none">
+            {currentIndex + 1} / {images.length}
+          </div>
+        </>
       )}
     </div>,
     document.body
