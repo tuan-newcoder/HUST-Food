@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
@@ -32,29 +32,73 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 }) => {
   const isOpen = initialIndex !== null && images.length > 0;
   const containerRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [zoomStep, setZoomStep] = useState(0);
+  const [baseSize, setBaseSize] = useState<{ width: number; height: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const zoom = ZOOM_STEPS[zoomStep] ?? 1;
+
+  const measureBaseSize = useCallback(() => {
+    const el = imgRef.current;
+    if (!el) return null;
+
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && zoomStep === 0) {
+      const size = { width: rect.width, height: rect.height };
+      setBaseSize(size);
+      return size;
+    }
+
+    if (el.naturalWidth > 0 && el.naturalHeight > 0) {
+      const maxW = window.innerWidth * 0.96;
+      const maxH = window.innerHeight;
+      const fitScale = Math.min(1, maxW / el.naturalWidth, maxH / el.naturalHeight);
+      const size = {
+        width: Math.round(el.naturalWidth * fitScale),
+        height: Math.round(el.naturalHeight * fitScale),
+      };
+      setBaseSize(size);
+      return size;
+    }
+
+    return null;
+  }, [zoomStep]);
 
   useEffect(() => {
     if (initialIndex !== null && images.length > 0) {
       const clamped = Math.max(0, Math.min(initialIndex, images.length - 1));
       setCurrentIndex(clamped);
       setZoomStep(0);
+      setBaseSize(null);
     }
   }, [initialIndex, images.length]);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const id = window.requestAnimationFrame(() => {
+      if (imgRef.current?.complete) {
+        measureBaseSize();
+      }
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [isOpen, currentIndex, measureBaseSize]);
+
+  useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
+      if (zoomStep === 0) {
+        setBaseSize(null);
+        window.requestAnimationFrame(() => measureBaseSize());
+      }
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
-  }, []);
+  }, [zoomStep, measureBaseSize]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -71,10 +115,17 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         }
       } else if (e.key === 'ArrowLeft' && images.length > 1) {
         setZoomStep(0);
+        setBaseSize(null);
         setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
       } else if (e.key === 'ArrowRight' && images.length > 1) {
         setZoomStep(0);
+        setBaseSize(null);
         setCurrentIndex((prev) => (prev + 1) % images.length);
+      } else if (e.key === '+' || e.key === '=') {
+        measureBaseSize();
+        setZoomStep((s) => Math.min(s + 1, ZOOM_STEPS.length - 1));
+      } else if (e.key === '-') {
+        setZoomStep((s) => Math.max(s - 1, 0));
       }
     };
 
@@ -86,7 +137,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         document.exitFullscreen().catch(() => {});
       }
     };
-  }, [isOpen, images.length, onClose]);
+  }, [isOpen, images.length, onClose, measureBaseSize]);
 
   if (!isOpen) return null;
 
@@ -101,17 +152,22 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
   const handlePrev = (e: React.MouseEvent) => {
     e.stopPropagation();
     setZoomStep(0);
+    setBaseSize(null);
     setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
     setZoomStep(0);
+    setBaseSize(null);
     setCurrentIndex((prev) => (prev + 1) % images.length);
   };
 
   const handleZoomIn = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!baseSize) {
+      measureBaseSize();
+    }
     setZoomStep((s) => Math.min(s + 1, ZOOM_STEPS.length - 1));
   };
 
@@ -133,6 +189,21 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     }
   };
 
+  const zoomedDimensions =
+    zoom > 1 && baseSize
+      ? {
+          width: `${Math.round(baseSize.width * zoom)}px`,
+          height: `${Math.round(baseSize.height * zoom)}px`,
+          maxWidth: 'none' as const,
+          maxHeight: 'none' as const,
+        }
+      : zoom > 1
+        ? {
+            transform: `scale(${zoom})`,
+            transformOrigin: 'center center',
+          }
+        : undefined;
+
   return createPortal(
     <div
       ref={containerRef}
@@ -147,7 +218,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
       }}
       className="fixed inset-0 z-[9999] bg-black text-white select-none flex overflow-auto"
     >
-      {/* Top-left floating bar: Close + Brand mark (giống Facebook) */}
+      {/* Top-left floating bar: Close + Brand mark */}
       <div
         onClick={(e) => e.stopPropagation()}
         className="fixed top-4 left-4 z-20 flex items-center gap-2.5"
@@ -155,6 +226,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         <button
           type="button"
           onClick={handleClose}
+          title="Đóng"
           aria-label="Đóng trình xem ảnh"
           className="w-11 h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
@@ -179,6 +251,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           type="button"
           onClick={handleZoomIn}
           disabled={zoomStep >= ZOOM_STEPS.length - 1}
+          title="Phóng to"
           aria-label="Phóng to ảnh"
           className="w-11 h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
@@ -188,6 +261,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           type="button"
           onClick={handleZoomOut}
           disabled={zoomStep <= 0}
+          title="Thu nhỏ"
           aria-label="Thu nhỏ ảnh"
           className="w-11 h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
@@ -196,6 +270,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         <button
           type="button"
           onClick={handleToggleFullscreen}
+          title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
           aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
           className="w-11 h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 text-white flex items-center justify-center shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
@@ -209,24 +284,28 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
       {/* Main Image */}
       <img
+        ref={imgRef}
         src={images[currentIndex]}
         alt={title ? `${title} - ảnh ${currentIndex + 1}` : `Ảnh ${currentIndex + 1}`}
+        onLoad={() => {
+          if (zoomStep === 0) {
+            measureBaseSize();
+          }
+        }}
         onClick={(e) => {
           e.stopPropagation();
-          setZoomStep((s) => (s > 0 ? 0 : 1));
+          if (zoomStep > 0) {
+            setZoomStep(0);
+          } else {
+            if (!baseSize) measureBaseSize();
+            setZoomStep(1);
+          }
         }}
-        style={
-          zoom > 1
-            ? {
-                maxHeight: `${zoom * 96}vh`,
-                maxWidth: 'none',
-              }
-            : undefined
-        }
+        style={zoomedDimensions}
         className={cn(
-          'm-auto shrink-0 select-none transition-all duration-150',
+          'm-auto shrink-0 select-none transition-[width,height,transform] duration-150',
           zoom > 1
-            ? 'w-auto h-auto cursor-zoom-out'
+            ? 'object-contain cursor-zoom-out'
             : 'max-w-[96vw] max-h-screen w-auto h-auto object-contain cursor-zoom-in'
         )}
       />
