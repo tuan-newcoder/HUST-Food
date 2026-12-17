@@ -20,6 +20,7 @@ import {
 import { Post } from '@/types/post.types';
 import { Avatar } from '@/components/common/Avatar';
 import { Button } from '@/components/common/Button';
+import { ImageLightbox } from '@/components/common/ImageLightbox';
 import { PostCardSkeleton } from '@/components/feedback/Skeleton';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
@@ -65,6 +66,7 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({
   const [isFollowing, setIsFollowing] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [checkedIngredients, setCheckedIngredients] = useState<number[]>([]);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (propPost) {
@@ -588,21 +590,40 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({
             <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">
               Hình ảnh thực tế ({post.images.length})
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {post.images.map((img, i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm h-64 bg-slate-100 dark:bg-slate-800"
-                >
-                  <img
-                    src={img}
-                    alt={`Ảnh ${i + 1}`}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                    loading="lazy"
-                  />
-                </div>
-              ))}
-            </div>
+            {post.images.length === 1 ? (
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(0)}
+                aria-label="Phóng to ảnh bài viết"
+                className="block w-full rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm bg-slate-100/80 dark:bg-slate-900/70 cursor-zoom-in group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                <img
+                  src={post.images[0]}
+                  alt={post.title || 'Ảnh bài viết'}
+                  className="w-full max-h-[640px] object-contain mx-auto group-hover:scale-[1.01] transition-transform duration-300"
+                  loading="lazy"
+                />
+              </button>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {post.images.map((img, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setLightboxIndex(i)}
+                    aria-label={`Phóng to ảnh ${i + 1}`}
+                    className="rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm aspect-[4/3] bg-slate-100 dark:bg-slate-800 cursor-zoom-in group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  >
+                    <img
+                      src={img}
+                      alt={`Ảnh ${i + 1}`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -669,6 +690,13 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({
         targetType="POST"
         targetId={post._id}
         targetTitle={post.title}
+      />
+
+      <ImageLightbox
+        images={post.images || []}
+        initialIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        title={post.title}
       />
     </div>
   );

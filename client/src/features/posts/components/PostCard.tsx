@@ -20,6 +20,7 @@ import {
 import { Post } from '@/types/post.types';
 import { Avatar } from '@/components/common/Avatar';
 import { Dropdown } from '@/components/common/Dropdown';
+import { ImageLightbox } from '@/components/common/ImageLightbox';
 import { CommentSection } from './CommentSection';
 import { ReportModal } from './ReportModal';
 import { EditPostModal } from './EditPostModal';
@@ -66,6 +67,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   // Modal State
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
     setIsYummied(post.isYummied || false);
@@ -400,47 +402,64 @@ export const PostCard: React.FC<PostCardProps> = ({
       {post.images && post.images.length > 0 && (
         <div className="mb-4 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm">
           {post.images.length === 1 && (
-            <div
-              className="h-72 w-full bg-slate-100 dark:bg-slate-800 cursor-pointer overflow-hidden group"
-              onClick={() => onSelectPost?.(post._id)}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIndex(0);
+              }}
+              aria-label="Phóng to ảnh bài viết"
+              className="block w-full bg-slate-100/80 dark:bg-slate-900/70 cursor-zoom-in overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               <img
                 src={post.images[0]}
-                alt="preview"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                alt={post.title || 'Ảnh bài viết'}
+                className="w-full max-h-[540px] sm:max-h-[620px] object-contain mx-auto group-hover:scale-[1.01] transition-transform duration-300"
                 loading="lazy"
               />
-            </div>
+            </button>
           )}
 
           {post.images.length === 2 && (
-            <div
-              className="grid grid-cols-2 gap-1.5 h-64 bg-slate-100 dark:bg-slate-800 cursor-pointer overflow-hidden"
-              onClick={() => onSelectPost?.(post._id)}
-            >
+            <div className="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 overflow-hidden">
               {post.images.map((img, i) => (
-                <div key={i} className="overflow-hidden group h-full">
+                <button
+                  key={i}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex(i);
+                  }}
+                  aria-label={`Phóng to ảnh ${i + 1}`}
+                  className="aspect-square overflow-hidden group cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
                   <img
                     src={img}
-                    alt="preview"
+                    alt={`${post.title || 'Ảnh bài viết'} ${i + 1}`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
                   />
-                </div>
+                </button>
               ))}
             </div>
           )}
 
           {post.images.length >= 3 && (
-            <div
-              className="grid grid-cols-3 gap-1.5 h-60 bg-slate-100 dark:bg-slate-800 cursor-pointer overflow-hidden"
-              onClick={() => onSelectPost?.(post._id)}
-            >
+            <div className="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800 overflow-hidden">
               {post.images.slice(0, 3).map((img, i) => (
-                <div key={i} className="relative h-full overflow-hidden group">
+                <button
+                  key={i}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex(i);
+                  }}
+                  aria-label={`Phóng to ảnh ${i + 1}`}
+                  className="relative aspect-square overflow-hidden group cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
                   <img
                     src={img}
-                    alt="preview"
+                    alt={`${post.title || 'Ảnh bài viết'} ${i + 1}`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
                   />
@@ -449,7 +468,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                       +{post.images.length - 3} ảnh
                     </div>
                   )}
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -546,6 +565,13 @@ export const PostCard: React.FC<PostCardProps> = ({
         onClose={() => setIsEditModalOpen(false)}
         post={post}
         onPostUpdated={(updated) => onPostUpdated?.(updated)}
+      />
+
+      <ImageLightbox
+        images={post.images || []}
+        initialIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        title={post.title}
       />
     </article>
   );

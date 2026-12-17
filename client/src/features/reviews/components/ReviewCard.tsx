@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Flag, Pencil, Trash2 } from 'lucide-react';
 import { Avatar } from '@/components/common/Avatar';
+import { ImageLightbox } from '@/components/common/ImageLightbox';
 import { Review } from '@/types/review.types';
 import { formatTimeAgo } from '@/utils/formatDate';
 import { CRITERIA } from '@/features/places/placeUtils';
@@ -19,8 +20,11 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({
   onEdit,
   onDelete,
   onReport,
-}) => (
-  <article className="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
+}) => {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  return (
+    <article className="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
     <div className="flex items-center gap-3">
       <Avatar src={review.author.avatarUrl} name={review.author.fullName} size="md" />
       <div className="flex-1 min-w-0">
@@ -60,13 +64,20 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({
     {review.images.length > 0 && (
       <div className="flex gap-2 flex-wrap">
         {review.images.map((src, i) => (
-          <img
+          <button
             key={i}
-            src={src}
-            alt={`Ảnh thực tế ${i + 1}`}
-            loading="lazy"
-            className="w-24 h-24 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
-          />
+            type="button"
+            onClick={() => setLightboxIndex(i)}
+            aria-label={`Phóng to ảnh đánh giá ${i + 1}`}
+            className="w-24 h-24 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 cursor-zoom-in group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <img
+              src={src}
+              alt={`Ảnh thực tế ${i + 1}`}
+              loading="lazy"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+            />
+          </button>
         ))}
       </div>
     )}
@@ -101,5 +112,13 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({
         </div>
       )
     )}
+
+    <ImageLightbox
+      images={review.images}
+      initialIndex={lightboxIndex}
+      onClose={() => setLightboxIndex(null)}
+      title={`Đánh giá của ${review.author.fullName}`}
+    />
   </article>
-);
+  );
+};
