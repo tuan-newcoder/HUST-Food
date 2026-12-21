@@ -1,78 +1,70 @@
 import { MOCK_MAP_PLACES } from '@/features/maps/mockPlaces';
-import { MenuItem, Place } from '@/types/place.types';
+import { Place } from '@/types/place.types';
 import { Review } from '@/types/review.types';
-
-const img = (id: string) => `https://images.unsplash.com/${id}?w=600&h=400&fit=crop`;
-
-const GALLERY = [
-  img('photo-1555396273-367ea4eb4db5'),
-  img('photo-1414235077428-338989a2e8c0'),
-  img('photo-1504674900247-0877df9cc836'),
-  img('photo-1565299624946-b28f40a0ae38'),
-];
-
-const MENUS: Record<string, MenuItem[]> = {
-  RESTAURANT: [
-    { name: 'Suất đặc biệt', price: 55000 },
-    { name: 'Suất thường', price: 40000 },
-    { name: 'Suất nhỏ', price: 35000 },
-    { name: 'Thêm topping', price: 15000 },
-    { name: 'Trà đá', price: 5000 },
-  ],
-  CAFE: [
-    { name: 'Cà phê nâu đá', price: 25000 },
-    { name: 'Bạc xỉu', price: 30000 },
-    { name: 'Trà chanh', price: 15000 },
-    { name: 'Trà đào cam sả', price: 35000 },
-  ],
-  STREET_FOOD: [
-    { name: 'Nem chua rán (đĩa)', price: 30000 },
-    { name: 'Bánh mì pate', price: 20000 },
-    { name: 'Xôi xéo', price: 25000 },
-    { name: 'Khoai tây chiên', price: 25000 },
-  ],
-};
 
 export const INITIAL_PLACES: Place[] = MOCK_MAP_PLACES.map((p, i) => ({
   ...p,
-  images: [p.coverImage, ...GALLERY.slice(0, 3 + (i % 2))],
-  menu: MENUS[p.category] ?? MENUS.RESTAURANT,
-  bookmarksCount: 20 + i * 7,
+  images: [p.coverImage],
+  menu: p.menu ?? [],
+  bookmarksCount: 0,
   createdAt: new Date(Date.now() - (i + 1) * 86400000 * 3).toISOString(),
 }));
 
-const AUTHORS = [
-  { _id: 'usr_02', username: 'minhanh', fullName: 'Nguyễn Minh Anh', avatarUrl: '' },
-  { _id: 'usr_03', username: 'longtran.bk', fullName: 'Trần Hoàng Long', avatarUrl: '' },
-  { _id: 'usr_04', username: 'tranglee', fullName: 'Lê Minh Trang', avatarUrl: '' },
-];
-
-const SAMPLE_TEXTS = [
-  'Đồ ăn ngon, giá hợp lý với sinh viên. Buổi trưa hơi đông nhưng lên món nhanh. Sẽ quay lại!',
-  'Phần ăn đầy đặn, chỗ ngồi hơi chật nhưng sạch sẽ, chủ quán vui tính.',
-  'Không gian ổn, có chỗ gửi xe máy ngay cổng. Phù hợp đi nhóm.',
-];
-
-const SAMPLE_SCORES = [
-  { taste: 5, price: 5, hygiene: 5, service: 4 },
-  { taste: 5, price: 4, hygiene: 4, service: 5 },
-  { taste: 4, price: 5, hygiene: 4, service: 3 },
-];
+const REAL_REVIEW_SNIPPETS: Record<string, string> = {
+  place_01: 'Cơm cháy giòn đều 2 mặt đúng chất Kombo, bò sốt tiêu đen đậm vị ăn rất đưa cơm.',
+  place_02: 'Nước dùng ninh xương chan nóng cùng chả nướng than hoa thơm lừng, xứng đáng Michelin Bib Gourmand.',
+  place_03: 'Croissant bơ Pháp giòn thơm, không gian lịch sự ngay đầu Trần Đại Nghĩa.',
+  place_04: 'Kem ốc quế 10k và nước chanh 15k siêu mát, đúng chân ái sinh viên Bách Khoa.',
+  place_05: 'Gà rán Cajun giòn cay rụm không bị khô, nằm ngay mặt phố Lê Thanh Nghị.',
+  place_06: 'View thẳng hồ Bảy Mẫu trong công viên Thống Nhất, buổi chiều mát gió rất dễ chịu.',
+  place_07: 'Nước dùng Tonkotsu béo thanh, sợi mì thủ công dai ngon kèm bánh xếp Gyoza rất ổn.',
+  place_08: 'Không gian góc phố rộng rãi hiện đại, trà sữa Oolong Nhài và Mê Dừa Non uống ngon.',
+  place_09: 'Bánh cuốn tráng tay mỏng mướt đúng kiểu Thanh Trì, nước mắm pha rất tròn vị.',
+  place_10: 'Nước dùng ninh xương trong và thanh ngọt tự nhiên, thịt bò thái mỏng mềm.',
+  place_11: 'Có gói Buffet U22 giá mềm cho sinh viên, thịt ba chỉ bò Mỹ và dẻ sườn tẩm ướp chuẩn Hàn.',
+  place_12: 'Gần 40 món ốc & hải sản chuẩn Hải Phòng, nước chấm chua ngọt sả ớt đặc trưng rất cuốn.',
+  place_13: 'Trà Ô Long đặc sản Đà Lạt rất thơm rõ vị trà, trân châu Ô Long dẻo giòn đặc trưng.',
+  place_14: 'Thịt bò Úc Wagyu băm tươi mọng nước, vỏ bánh brioche mềm thơm béo bơ.',
+  place_15: 'Cá hồi tươi dày miếng, cơm cuộn chắc tay, giá mềm hơn nhiều nhà hàng Nhật trong trung tâm.',
+  place_16: 'Bánh tươi làm trong ngày mềm ẩm, độ ngọt vừa phải không bị ngán.',
+};
 
 export const INITIAL_REVIEWS: Record<string, Review[]> = Object.fromEntries(
-  INITIAL_PLACES.map((p) => [
-    p._id,
-    AUTHORS.map((author, j) => {
-      const s = SAMPLE_SCORES[j];
-      return {
-        _id: `rv_${p._id}_${j}`,
-        placeId: p._id,
-        ratings: { ...s, overall: (s.taste + s.price + s.hygiene + s.service) / 4 },
-        content: SAMPLE_TEXTS[j],
-        images: j === 1 ? [] : GALLERY.slice(j, j + 2),
-        author,
-        createdAt: new Date(Date.now() - (j + 1) * 3600000 * 20).toISOString(),
-      };
-    }),
-  ])
+  INITIAL_PLACES.map((p) => {
+    const r = p.averageRatings ?? {
+      taste: 4.5,
+      price: 4.5,
+      hygiene: 4.5,
+      service: 4.5,
+      overall: 4.5,
+    };
+    return [
+      p._id,
+      [
+        {
+          _id: `rv_${p._id}_0`,
+          placeId: p._id,
+          ratings: {
+            taste: Math.round(r.taste),
+            price: Math.round(r.price),
+            hygiene: Math.round(r.hygiene),
+            service: Math.round(r.service),
+            overall: r.overall,
+          },
+          content:
+            REAL_REVIEW_SNIPPETS[p._id] ||
+            `Đồ ăn ổn, vị trí thuận tiện tại ${p.address}.`,
+          images: [p.coverImage],
+          author: {
+            _id: 'usr_tranglee',
+            username: 'tranglee',
+            fullName: 'Lê Minh Trang',
+            avatarUrl:
+              'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=faces',
+          },
+          createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+        },
+      ],
+    ];
+  })
 );
