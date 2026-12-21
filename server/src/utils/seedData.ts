@@ -133,7 +133,7 @@ const seedData = async () => {
       $or: [{ username: /^be2_/i }, { fullName: /^(BE2 User|BE2 Test)$/i }],
     });
 
-    // 2. Tạo/cập nhật 64 quán ăn & cafe THẬT quanh Bách Khoa (bán kính ~1.6km)
+    // 2. Tạo/cập nhật 124 quán ăn & cafe THẬT phân bố đều 8 hướng quanh cụm Bách - Kinh - Xây (bán kính ~3km)
     const creators = [tuanUser._id, trangUser._id, namUser._id, adminUser._id];
     const seededPlaces = [];
 
@@ -196,7 +196,7 @@ const seedData = async () => {
       }
       if (i === 0) createdFirstReview = review1;
 
-      if (i < 32) {
+      if (i < 60) {
         const author2 = authors[(i + 1) % authors.length];
         const r2 = ratingSets[(i + 1) % ratingSets.length];
         const exists2 = await Review.exists({ placeId: place._id, authorId: author2 });
@@ -215,7 +215,7 @@ const seedData = async () => {
       await recalculatePlaceRatings(place._id);
     }
 
-    // 4. Tạo 16 bài viết EXPERIENCE (gắn quán thật) & RECIPE
+    // 4. Tạo 22 bài viết EXPERIENCE (gắn quán thật khắp 8 hướng) & RECIPE
     const bySlug = new Map(seededPlaces.map((p) => [p.slug, p]));
     const samplePosts = [
       {
@@ -451,6 +451,78 @@ const seedData = async () => {
           ],
         },
         metrics: { yummyCount: 34, commentsCount: 5, savesCount: 21 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: tuanUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Phở Thìn 13 Lò Đúc - Tô phở bò tái lăn trứ danh từ năm 1979',
+        content:
+          'Từ Bách Khoa chạy lên đầu Lò Đúc chỉ tầm 2km. Thịt bò xào lửa lớn thơm nức mùi hành tỏi, nước dùng béo ngậy đậm đà, gọi thêm đĩa quẩy nóng là chuẩn vị sáng Hà Nội.',
+        images: [bySlug.get('real-hust-121-pho-thin-13-lo-duc')!.coverImage],
+        tags: ['pho-thin', 'lo-duc', 'dac-san-hanoi'],
+        placeId: bySlug.get('real-hust-121-pho-thin-13-lo-duc')!._id,
+        metrics: { yummyCount: 52, commentsCount: 9, savesCount: 24 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: trangUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Bún Chả Hương Liên (24 Lê Văn Hưu) - Combo Obama và nem hải sản giòn tan',
+        content:
+          'Lâu lâu đổi gió lên phố Lê Văn Hưu gọi suất bún chả kèm nem hải sản. Chả nướng than thơm đậm, nem giòn rụm nhiều nhân cua tôm.',
+        images: [bySlug.get('real-hust-122-bun-cha-huong-lien-le-van-huu')!.coverImage],
+        tags: ['bun-cha', 'le-van-huu', 'combo-obama'],
+        placeId: bySlug.get('real-hust-122-bun-cha-huong-lien-le-van-huu')!._id,
+        metrics: { yummyCount: 44, commentsCount: 6, savesCount: 19 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: namUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Ngọc Thạch Quán 108C5 Lương Định Của - Ký ức chè & rau câu caramel sinh viên',
+        content:
+          'Chỉ cách khu Bách - Kinh - Xây chưa tới 1km về phía Kim Liên. Chiều nóng ghé gọi bát rau câu sơn thủy caramel hay sữa chua mít thạch vừa mát vừa rẻ.',
+        images: [bySlug.get('real-hust-111-ngoc-thach-quan-luong-dinh-cua')!.coverImage],
+        tags: ['che-ha-noi', 'luong-dinh-cua', 'gia-sinh-vien'],
+        placeId: bySlug.get('real-hust-111-ngoc-thach-quan-luong-dinh-cua')!._id,
+        metrics: { yummyCount: 39, commentsCount: 5, savesCount: 18 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: tuanUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Tiny Cafe Revolution (348 Giải Phóng) - Cafe sách mở khuya cứu mùa thi',
+        content:
+          'Từ cổng Kinh tế Quốc dân xuôi Giải Phóng một đoạn ngắn là tới. Kệ sách siêu to, bàn rộng nhiều ổ cắm và mở tới đêm khuya cực hợp chạy đồ án.',
+        images: [bySlug.get('real-hust-83-tiny-cafe-revolution-giai-phong')!.coverImage],
+        tags: ['cafe-hoc-bai', 'giai-phong', 'chay-deadline'],
+        placeId: bySlug.get('real-hust-83-tiny-cafe-revolution-giai-phong')!._id,
+        metrics: { yummyCount: 36, commentsCount: 4, savesCount: 22 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: trangUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Sio Sushi 67 Hoàng Cầu - Đồ Nhật tươi ngon giá mềm ven hồ',
+        content:
+          'Cuối tuần lượn khu hồ Hoàng Cầu ghé Sio Sushi gọi set Sashimi cá hồi và sushi lươn Nhật. Không gian ấm cúng, giá vừa túi tiền hơn nhiều quán trung tâm.',
+        images: bySlug.get('real-hust-115-sio-sushi-hoang-cau')!.images,
+        tags: ['sushi', 'hoang-cau', 'mon-nhat'],
+        placeId: bySlug.get('real-hust-115-sio-sushi-hoang-cau')!._id,
+        metrics: { yummyCount: 29, commentsCount: 3, savesCount: 15 },
+        status: 'PUBLISHED' as const,
+      },
+      {
+        authorId: namUser._id,
+        postType: 'EXPERIENCE' as const,
+        title: 'Quán Ăn Ngon 18 Phan Bội Châu - Tinh hoa ẩm thực 3 miền giữa biệt thự cổ',
+        content:
+          'Mỗi khi có bạn bè từ xa ra Hà Nội chơi mình hay đưa qua 18 Phan Bội Châu. Bánh xèo giòn, bún chả, bánh cuốn Thanh Trì đều gọn gàng sạch đẹp trong một không gian đậm nét xưa.',
+        images: [bySlug.get('real-hust-116-quan-an-ngon-phan-boi-chau')!.coverImage],
+        tags: ['am-thuc-viet', 'phan-boi-chau', 'hoan-kiem'],
+        placeId: bySlug.get('real-hust-116-quan-an-ngon-phan-boi-chau')!._id,
+        metrics: { yummyCount: 47, commentsCount: 7, savesCount: 20 },
         status: 'PUBLISHED' as const,
       },
     ];

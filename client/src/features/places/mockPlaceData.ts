@@ -27,6 +27,14 @@ const REAL_REVIEW_SNIPPETS: Record<string, string> = {
   place_14: 'Thịt bò Úc Wagyu băm tươi mọng nước, vỏ bánh brioche mềm thơm béo bơ.',
   place_15: 'Cá hồi tươi dày miếng, cơm cuộn chắc tay, giá mềm hơn nhiều nhà hàng Nhật trong trung tâm.',
   place_16: 'Bánh tươi làm trong ngày mềm ẩm, độ ngọt vừa phải không bị ngán.',
+  place_17: 'Quán thoáng ngay cạnh công viên Tuổi Trẻ, buổi sáng ngồi uống nâu đá rất thoải mái.',
+  place_18: 'Không gian sáng thoáng trong khuôn viên Times City, ngồi làm việc và họp nhóm rất ổn.',
+  place_19: 'Nước dùng đậm vị cua và giấm bỗng, tóp mỡ giòn béo ăn sáng khu Đền Lừ rất hợp.',
+  place_20: 'Quán cafe sách khổng lồ gần cụm Bách - Kinh - Xây, mở muộn tới đêm cực hợp chạy deadline.',
+  place_21: 'Góc phố rộng đẹp trung tâm KĐT Định Công, nhiều ổ cắm để học và làm việc.',
+  place_22: 'Vị trí đắc địa ngay ngã tư Chùa Bộc - Tây Sơn - Thái Hà, tiện ăn nhanh.',
+  place_23: 'Quán chè huyền thoại nhiều thế hệ sinh viên khu Kim Liên - Bách Khoa, rau câu caramel mát lạnh.',
+  place_24: 'Huyền thoại phở tái lăn từ năm 1979: thịt bò xào lửa lớn thơm mùi hành tỏi, nước dùng béo ngậy.',
 };
 
 export const INITIAL_REVIEWS: Record<string, Review[]> = Object.fromEntries(
