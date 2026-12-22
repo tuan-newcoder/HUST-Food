@@ -33,7 +33,7 @@ const normalizeTags = (tags?: string[]): string[] => {
 };
 
 export const getFeed = async (
-  query: { postType?: string; cursor?: string; limit?: string },
+  query: { postType?: string; placeId?: string; cursor?: string; limit?: string },
   currentUserId?: string | null
 ) => {
   const limitNum = Math.min(
@@ -44,6 +44,9 @@ export const getFeed = async (
   const filter: Record<string, unknown> = { status: 'PUBLISHED' };
   if (query.postType && query.postType !== 'ALL') {
     filter.postType = query.postType;
+  }
+  if (query.placeId && mongoose.Types.ObjectId.isValid(query.placeId)) {
+    filter.placeId = new mongoose.Types.ObjectId(query.placeId);
   }
 
   if (query.cursor && mongoose.Types.ObjectId.isValid(query.cursor)) {

@@ -148,8 +148,9 @@ const PlaceDetailRoute: React.FC<{
   onBack: () => void;
   onOpenMap: (placeId: string, withDirections?: boolean) => void;
   onEditPlace: (placeId: string) => void;
+  onSelectPost: (postId: string) => void;
   onRequireAuth: () => void;
-}> = ({ onBack, onOpenMap, onEditPlace, onRequireAuth }) => {
+}> = ({ onBack, onOpenMap, onEditPlace, onSelectPost, onRequireAuth }) => {
   const { id } = useParams<{ id: string }>();
   if (!id) return <Navigate to="/places" replace />;
   return (
@@ -158,6 +159,7 @@ const PlaceDetailRoute: React.FC<{
       onBack={onBack}
       onOpenMap={(withDirections) => onOpenMap(id, withDirections)}
       onEditPlace={onEditPlace}
+      onSelectPost={onSelectPost}
       onRequireAuth={onRequireAuth}
     />
   );
@@ -668,6 +670,7 @@ export function App() {
                       )
                     }
                     onEditPlace={(id) => navigate(`/places/${id}/edit`)}
+                    onSelectPost={(postId) => navigate(`/posts/${postId}`)}
                     onRequireAuth={() => requireLoginToast()}
                   />
                 }

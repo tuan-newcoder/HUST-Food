@@ -41,6 +41,7 @@ export const postService = {
    */
   async getFeed(params?: {
     postType?: 'ALL' | 'EXPERIENCE' | 'RECIPE';
+    placeId?: string;
     cursor?: string;
     limit?: number;
   }): Promise<ApiResponse<Post[]>> {
