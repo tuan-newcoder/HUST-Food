@@ -1,47 +1,87 @@
-# 📖 TỪ ĐIỂN DỮ LIỆU CHI TIẾT (DATA DICTIONARY)
+# 📖 TỪ ĐIỂN DỮ LIỆU (DATA DICTIONARY)
 
 > **Mã tài liệu:** `DB-DICT-01`  
 > **Dự án:** HUST-Food  
-> **Trạng thái:** [ĐANG HOÀN THIỆN] - Khung tài liệu quy định kiểu dữ liệu và ràng buộc validation
+> **Cơ sở dữ liệu:** MongoDB (Mongoose ODM) — Đồng bộ theo 12 Models thực tế trong `server/src/models/`
 
 ---
 
-## 1. Bảng `users`
-| Tên cột (Field) | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả & Ràng buộc |
-| :--- | :--- | :---: | :--- | :--- |
-| `_id` | ObjectId | Có | Tự sinh | Khóa chính của người dùng |
-| `username` | String | Có | Không | Tên tài khoản, 3–30 ký tự, chữ thường, không dấu, duy nhất |
-| `email` | String | Có | Không | Email đăng ký, định dạng hợp lệ, duy nhất |
-| `passwordHash` | String | Có | Không | Mật khẩu băm (bcrypt), ẩn khi query |
-| `fullName` | String | Có | Không | Họ và tên hiển thị |
-| `avatarUrl` | String | Không | Cloudinary default | Đường dẫn ảnh đại diện |
-| `bio` | String | Không | `""` | Giới thiệu bản thân, tối đa 250 ký tự |
-| `role` | String | Có | `'USER'` | Vai trò tài khoản: `'USER'` hoặc `'ADMIN'` |
-| `status` | String | Có | `'ACTIVE'` | Trạng thái: `'ACTIVE'` hoặc `'BANNED'` |
-| `refreshToken` | String | Không | null | Token duy trì phiên đăng nhập |
-| `resetPasswordToken`| String | Không | null | Mã xác thực đặt lại mật khẩu |
-| `resetPasswordExpires`| Date | Không | null | Thời gian hết hạn của mã xác thực |
+## 1. Collection `users` (`User.ts`)
+| Trường | Kiểu | Bắt buộc | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `_id` | `ObjectId` | Có | Khóa chính tự sinh |
+| `username` | `String` | Có | Tên đăng nhập duy nhất, lowercase, trim |
+| `email` | `String` | Có | Email đăng ký duy nhất |
+| `passwordHash` | `String` | Có | Mật khẩu đã băm bằng `bcryptjs` |
+| `fullName` | `String` | Có | Họ và tên hiển thị |
+| `avatarUrl` | `String` | Không | Link ảnh đại diện (Cloudinary hoặc mặc định) |
+| `bio` | `String` | Không | Tiểu sử ngắn của thành viên |
+| `role` | `Enum` | Có | `'USER'` \| `'ADMIN'` (mặc định `'USER'`) |
+| `status` | `Enum` | Có | `'ACTIVE'` \| `'BANNED'` (mặc định `'ACTIVE'`) |
+| `resetPasswordToken` | `String` | Không | Mã OTP khôi phục mật khẩu |
+| `resetPasswordExpires` | `Date` | Không | Thời điểm hết hạn OTP |
+| `followersCount` / `followingCount` | `Number` | Có | Bộ đếm người theo dõi / đang theo dõi |
+| `createdAt` / `updatedAt` | `Date` | Có | Timestamps tự động |
 
 ---
 
-## 2. Bảng `places`
-| Tên cột (Field) | Kiểu dữ liệu | Bắt buộc | Mặc định | Mô tả & Ràng buộc |
-| :--- | :--- | :---: | :--- | :--- |
-| `_id` | ObjectId | Có | Tự sinh | Khóa chính địa điểm quán ăn |
-| `name` | String | Có | Không | Tên quán ăn, tối đa 150 ký tự |
-| `category` | String | Có | `'RESTAURANT'`| `'RESTAURANT'`, `'CAFE'`, `'STREET_FOOD'`, `'BAKERY'`, `'OTHER'` |
-| `address` | String | Có | Không | Địa chỉ thực tế của quán |
-| `coverImage` | String | Có | Không | Ảnh bìa hiển thị trên thẻ và popup bản đồ |
-| `priceRange.min` | Number | Có | 0 | Giá thấp nhất trong menu ($\ge 0$) |
-| `priceRange.max` | Number | Có | 0 | Giá cao nhất trong menu ($\ge 0$) |
-| `openingHours.open` | String | Không | `'08:00'` | Giờ mở cửa hàng ngày |
-| `openingHours.close`| String | Không | `'22:00'` | Giờ đóng cửa hàng ngày |
-| `location.type` | String | Có | `'Point'` | Chuẩn GeoJSON Point |
-| `location.coordinates`| Array[2] | Có | Không | Mảng 2 phần tử `[longitude, latitude]` |
-| `averageRatings.overall`| Number | Không | 0 | Điểm sao trung bình 4 tiêu chí (1.0 - 5.0) |
+## 2. Collection `places` (`Place.ts`)
+| Trường | Kiểu | Bắt buộc | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `_id` | `ObjectId` | Có | Khóa chính |
+| `name` | `String` | Có | Tên quán ăn / cà phê |
+| `slug` | `String` | Có | Đường dẫn thân thiện duy nhất |
+| `category` | `Enum` | Có | `'RESTAURANT'` \| `'CAFE'` \| `'STREET_FOOD'` \| `'BAKERY'` \| `'OTHER'` |
+| `address` | `String` | Có | Địa chỉ chi tiết |
+| `location` | `GeoJSON Point` | Có | `{ type: 'Point', coordinates: [lng, lat] }` (Index `2dsphere` cho `$geoNear`) |
+| `priceRange` | `Object` | Có | `{ min: Number, max: Number }` (VNĐ) |
+| `openingHours` | `Object` | Có | `{ open: 'HH:mm', close: 'HH:mm' }` |
+| `menu` | `Array` | Không | Danh sách món `{ name, price, imageUrl? }` |
+| `coverImage` | `String` | Có | Ảnh bìa đại diện |
+| `images` | `String[]` | Không | Bộ sưu tập ảnh quán |
+| `averageRatings` | `Object` | Có | `{ taste, price, hygiene, service, overall }` (thang 0–5) |
+| `totalReviews` / `bookmarksCount` | `Number` | Có | Tổng đánh giá & lượt lưu |
+| `createdBy` | `ObjectId` | Có | Ref -> `User` |
+| `isDeleted` | `Boolean` | Có | Cờ xóa mềm (Soft Delete) |
 
 ---
 
-## 3. [TODO] Các bảng còn lại
-> *Mục này sẽ được BE1 (Vương) và BE2 (Dũng) bổ sung chi tiết các trường phụ của `posts`, `reviews`, `comments`, `notifications` và `reports` trong Sprint 2.*
+## 3. Collection `posts` (`Post.ts`)
+| Trường | Kiểu | Bắt buộc | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `_id` | `ObjectId` | Có | Khóa chính |
+| `authorId` | `ObjectId` | Có | Ref -> `User` |
+| `type` | `Enum` | Có | `'EXPERIENCE'` (Review quán) \| `'RECIPE'` (Công thức nấu ăn) |
+| `title` | `String` | Có | Tiêu đề bài viết |
+| `content` | `String` | Có | Nội dung chi tiết |
+| `images` | `String[]` | Không | Danh sách ảnh (tối đa 5 ảnh) |
+| `tags` | `String[]` | Không | Thẻ gắn `#tag` phục vụ tìm kiếm & trending |
+| `placeId` | `ObjectId` | Không | Ref -> `Place` (bắt buộc khi `type === 'EXPERIENCE'`) |
+| `recipeInfo` | `Object` | Không | `{ difficulty, cookingTimeMinutes, estimatedCost, servings, ingredients[] }` |
+| `likesCount` / `commentsCount` | `Number` | Có | Số lượt Yummy & bình luận |
+| `status` | `Enum` | Có | `'PUBLISHED'` \| `'HIDDEN'` |
 
+---
+
+## 4. Collection `reviews` (`Review.ts`)
+| Trường | Kiểu | Bắt buộc | Mô tả |
+| :--- | :--- | :--- | :--- |
+| `placeId` | `ObjectId` | Có | Ref -> `Place` (Unique index cặp `placeId + userId`) |
+| `userId` | `ObjectId` | Có | Ref -> `User` |
+| `ratings` | `Object` | Có | `{ taste, price, hygiene, service }` (1–5 sao) |
+| `overallScore` | `Number` | Có | Trung bình cộng 4 tiêu chí |
+| `comment` | `String` | Có | Nội dung nhận xét |
+| `images` | `String[]` | Không | Ảnh đính kèm review |
+| `status` | `Enum` | Có | `'VISIBLE'` \| `'HIDDEN'` |
+
+---
+
+## 5. Các Collection Tương tác & Xã hội
+* **`comments` (`Comment.ts`):** `postId`, `authorId`, `content`, `parentId` (hỗ trợ trả lời bình luận đa cấp), `isDeleted`.
+* **`reactions` (`Reaction.ts`):** `postId`, `userId`, `type` (`'YUMMY'`), unique index `postId + userId`.
+* **`bookmarks` (`Bookmark.ts`):** `userId`, `targetType` (`'PLACE'` \| `'POST'`), `targetId`.
+* **`follows` (`Follow.ts`):** `followerId`, `followingId` (unique index cặp).
+* **`friendships` (`Friendship.ts`):** `requesterId`, `recipientId`, `pairKey` (chuẩn hóa cặp ID), `status` (`'PENDING'` \| `'ACCEPTED'`).
+* **`messages` (`Message.ts`):** `conversationKey`, `senderId`, `recipientId`, `content`, `readAt`.
+* **`notifications` (`Notification.ts`):** `recipientId`, `senderId`, `type` (`'FOLLOW'` \| `'YUMMY'` \| `'COMMENT'` \| `'REVIEW'` \| `'FRIEND_REQUEST'`), `targetId`, `isRead`.
+* **`reports` (`Report.ts`):** `reporterId`, `targetType` (`'POST'` \| `'REVIEW'`), `targetId`, `reason` (`'SPAM'` \| `'INAPPROPRIATE'` \| `'WRONG_INFO'` \| `'OTHER'`), `description`, `status` (`'PENDING'` \| `'RESOLVED'` \| `'REJECTED'`).

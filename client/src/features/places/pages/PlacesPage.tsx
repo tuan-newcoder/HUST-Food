@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { MapPin, Plus, Search } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
@@ -26,8 +27,21 @@ interface PlacesPageProps {
 
 type SortKey = 'rating' | 'reviews' | 'newest';
 type QuickFilter = 'ALL' | 'OPEN' | 'CHEAP' | 'TOP';
+type AreaFilter = 'ALL' | 'BACH_KHOA' | 'HAI_BA_TRUNG' | 'HOAN_KIEM' | 'DONG_DA';
 
 const PAGE_SIZE = 12;
+
+const AREA_FILTERS: { id: AreaFilter; label: string; keywords: string[] }[] = [
+  { id: 'ALL', label: 'Tất cả khu vực', keywords: [] },
+  {
+    id: 'BACH_KHOA',
+    label: 'Quanh Bách Khoa',
+    keywords: ['bách khoa', 'tạ quang bửu', 'trần đại nghĩa', 'lê thanh nghị', 'ngõ tự do', 'bạch mai', 'đại cồ việt'],
+  },
+  { id: 'HAI_BA_TRUNG', label: 'Q. Hai Bà Trưng', keywords: ['hai bà trưng'] },
+  { id: 'HOAN_KIEM', label: 'Q. Hoàn Kiếm', keywords: ['hoàn kiếm'] },
+  { id: 'DONG_DA', label: 'Q. Đống Đa', keywords: ['đống đa'] },
+];
 
 const QUICK_FILTERS: { id: QuickFilter; label: string }[] = [
   { id: 'ALL', label: 'Tất cả' },
@@ -61,15 +75,38 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
 }) => {
   const { places: mockPlaces, toggleBookmark: toggleMockBookmark } = usePlaceStore();
   const { isAuthenticated, isDemoMode } = useAuthStore();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => searchParams.get('q') || '');
   const debouncedQuery = useDebounce(query.trim(), 350);
 
-  const [category, setCategory] = useState<'ALL' | PlaceCategory>('ALL');
-  const [sortBy, setSortBy] = useState<SortKey>('rating');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
-  const [quick, setQuick] = useState<QuickFilter>('ALL');
+  const [category, setCategory] = useState<'ALL' | PlaceCategory>(
+    () => (searchParams.get('cat') as 'ALL' | PlaceCategory) || 'ALL'
+  );
+  const [area, setArea] = useState<AreaFilter>(
+    () => (searchParams.get('area') as AreaFilter) || 'ALL'
+  );
+  const [sortBy, setSortBy] = useState<SortKey>(
+    () => (searchParams.get('sort') as SortKey) || 'rating'
+  );
+  const [minPrice, setMinPrice] = useState(() => searchParams.get('min') || '');
+  const [maxPrice, setMaxPrice] = useState(() => searchParams.get('max') || '');
+  const [quick, setQuick] = useState<QuickFilter>(
+    () => (searchParams.get('quick') as QuickFilter) || 'ALL'
+  );
+
+  // Đồng bộ bộ lọc lên URL query params để giữ nguyên trạng thái khi quay lại từ trang chi tiết
+  useEffect(() => {
+    const next = new URLSearchParams();
+    if (query.trim()) next.set('q', query.trim());
+    if (category !== 'ALL') next.set('cat', category);
+    if (area !== 'ALL') next.set('area', area);
+    if (sortBy !== 'rating') next.set('sort', sortBy);
+    if (minPrice.trim()) next.set('min', minPrice.trim());
+    if (maxPrice.trim()) next.set('max', maxPrice.trim());
+    if (quick !== 'ALL') next.set('quick', quick);
+    setSearchParams(next, { replace: true });
+  }, [query, category, area, sortBy, minPrice, maxPrice, quick, setSearchParams]);
 
   const [apiPlaces, setApiPlaces] = useState<Place[]>([]);
   const [usingMockData, setUsingMockData] = useState(isDemoMode);
@@ -142,11 +179,19 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
   const filtered = useMemo(() => {
     const min = Number(minPrice.replace(/\D/g, '')) || 0;
     const max = Number(maxPrice.replace(/\D/g, '')) || Infinity;
+    const areaKeywords = AREA_FILTERS.find((a) => a.id === area)?.keywords || [];
+
+    const matchArea = (address: string) => {
+      if (areaKeywords.length === 0) return true;
+      const lower = address.toLowerCase();
+      return areaKeywords.some((kw) => lower.includes(kw));
+    };
 
     if (!usingMockData) {
       return apiPlaces.filter((p) => {
         if (p.priceRange.max < min || p.priceRange.min > max) return false;
         if (quick === 'OPEN' && !isOpenNow(p.openingHours)) return false;
+        if (!matchArea(p.address)) return false;
         return true;
       });
     }
@@ -164,6 +209,7 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
         }
       }
       if (category !== 'ALL' && p.category !== category) return false;
+      if (!matchArea(p.address)) return false;
       if (p.priceRange.max < min || p.priceRange.min > max) return false;
       if (quick === 'OPEN' && !isOpenNow(p.openingHours)) return false;
       if (quick === 'CHEAP' && p.priceRange.min >= 40000) return false;
@@ -184,6 +230,7 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
     mockPlaces,
     query,
     category,
+    area,
     sortBy,
     minPrice,
     maxPrice,
@@ -279,6 +326,7 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
   const resetFilters = () => {
     setQuery('');
     setCategory('ALL');
+    setArea('ALL');
     setMinPrice('');
     setMaxPrice('');
     setQuick('ALL');
@@ -295,7 +343,7 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
             Khám phá quán ăn
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Danh bạ quán xá quanh Bách Khoa — Tạ Quang Bửu, Lê Thanh Nghị, Trần Đại Nghĩa.
+            Danh bạ quán xá quanh Bách Khoa &amp; các quận trung tâm Hà Nội.
           </p>
         </div>
         <Button onClick={onAddPlace} leftIcon={<Plus className="w-4 h-4" />}>
@@ -306,7 +354,7 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
       {/* Bộ lọc */}
       <section
         aria-label="Bộ lọc quán ăn"
-        className="bg-white dark:bg-[#151D2C] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.3fr]"
+        className="bg-white dark:bg-[#151D2C] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]"
       >
         <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
           Tìm kiếm
@@ -339,6 +387,22 @@ export const PlacesPage: React.FC<PlacesPageProps> = ({
                 </option>
               )
             )}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="w-3.5 h-3.5 text-brand-600 dark:text-rose-400" /> Khu vực
+          </span>
+          <select
+            value={area}
+            onChange={(e) => setArea(e.target.value as AreaFilter)}
+            className={selectClass}
+          >
+            {AREA_FILTERS.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.label}
+              </option>
+            ))}
           </select>
         </label>
         <label className="flex flex-col gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">

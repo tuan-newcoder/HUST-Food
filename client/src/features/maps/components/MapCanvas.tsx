@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Circle, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { useThemeStore } from '@/stores/useThemeStore';
 import { MapPlace, MapTileLayerType } from '../types';
 import { MapRouteResult } from '../services/routingService';
 
@@ -200,19 +201,27 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   triggerZoomOut,
   route,
 }) => {
-  // Read Mapbox API Token from Vite environment
+  // Read Mapbox API Token from Vite environment & Dark Mode state
+  const { isDark } = useThemeStore();
   const mapboxToken = import.meta.env.VITE_MAPBOX_API_KEY?.trim();
   const hasMapbox = Boolean(mapboxToken && mapboxToken.startsWith('pk.'));
 
-  // Tile URLs according to currentLayer state & token availability
+  // Tile URLs according to currentLayer state, dark mode & token availability
   const getTileConfig = (type: MapTileLayerType) => {
     if (hasMapbox) {
+      if (type === 'satellite') {
+        return {
+          url: `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}?access_token=${mapboxToken}`,
+          attribution: '© Mapbox © OpenStreetMap',
+        };
+      }
+      if (isDark) {
+        return {
+          url: `https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}?access_token=${mapboxToken}`,
+          attribution: '© Mapbox © OpenStreetMap',
+        };
+      }
       switch (type) {
-        case 'satellite':
-          return {
-            url: `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}?access_token=${mapboxToken}`,
-            attribution: '© Mapbox © OpenStreetMap',
-          };
         case 'warm':
           return {
             url: `https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/256/{z}/{x}/{y}?access_token=${mapboxToken}`,
@@ -227,12 +236,19 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
     }
 
     // High quality free fallbacks (no API key required)
+    if (type === 'satellite') {
+      return {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        attribution: 'Esri, Maxar, Earthstar Geographics',
+      };
+    }
+    if (isDark) {
+      return {
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        attribution: '© CARTO © OpenStreetMap contributors',
+      };
+    }
     switch (type) {
-      case 'satellite':
-        return {
-          url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          attribution: 'Esri, Maxar, Earthstar Geographics',
-        };
       case 'warm':
         return {
           url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
@@ -260,9 +276,9 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         {/* Resize Handler to prevent 0x0 size collapse on load */}
         <MapResizeHandler />
 
-        {/* Dynamic Tile Layer with forced re-render on layer change */}
+        {/* Dynamic Tile Layer with forced re-render on layer or theme change */}
         <TileLayer
-          key={`${tileLayer}-${hasMapbox ? 'mapbox' : 'osm'}`}
+          key={`${tileLayer}-${isDark ? 'dark' : 'light'}-${hasMapbox ? 'mapbox' : 'osm'}`}
           url={tileConfig.url}
           attribution={tileConfig.attribution}
           maxZoom={19}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   Link,
   Navigate,
@@ -9,7 +9,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { LogIn } from 'lucide-react';
+import { Loader2, LogIn } from 'lucide-react';
 import { BrandLogoMark } from './components/common/BrandLogoMark';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
@@ -18,25 +18,62 @@ import { BottomNavigation } from './components/layout/BottomNavigation';
 import { Button } from './components/common/Button';
 import { ThemeToggle } from './components/common/ThemeToggle';
 import { HomePage } from './features/posts/pages/HomePage';
-import { PostDetailPage } from './features/posts/pages/PostDetailPage';
-import { FoodMapView } from './features/maps/pages/FoodMapView';
-import { ProfilePage } from './features/profiles/pages/ProfilePage';
-import { BookmarksPage } from './features/profiles/pages/BookmarksPage';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { RegisterPage } from './features/auth/pages/RegisterPage';
 import { ForgotPasswordPage } from './features/auth/pages/ForgotPasswordPage';
 import { AuthGateLayout } from './features/auth/components/AuthGateLayout';
 import { CreatePostModal } from './features/posts/components/CreatePostModal';
-import { PlacesPage } from './features/places/pages/PlacesPage';
-import { PlaceDetailPage } from './features/places/pages/PlaceDetailPage';
-import { AddPlacePage } from './features/places/pages/AddPlacePage';
-import { NotificationsPage } from './features/notifications/pages/NotificationsPage';
-import { FriendsPage } from './features/friends/pages/FriendsPage';
-import { MessagesPage } from './features/messages/pages/MessagesPage';
+import { InfoSection } from './features/info/pages/InfoPage';
+
+const PostDetailPage = lazy(() =>
+  import('./features/posts/pages/PostDetailPage').then((m) => ({ default: m.PostDetailPage }))
+);
+const FoodMapView = lazy(() =>
+  import('./features/maps/pages/FoodMapView').then((m) => ({ default: m.FoodMapView }))
+);
+const ProfilePage = lazy(() =>
+  import('./features/profiles/pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
+const BookmarksPage = lazy(() =>
+  import('./features/profiles/pages/BookmarksPage').then((m) => ({ default: m.BookmarksPage }))
+);
+const PlacesPage = lazy(() =>
+  import('./features/places/pages/PlacesPage').then((m) => ({ default: m.PlacesPage }))
+);
+const PlaceDetailPage = lazy(() =>
+  import('./features/places/pages/PlaceDetailPage').then((m) => ({ default: m.PlaceDetailPage }))
+);
+const AddPlacePage = lazy(() =>
+  import('./features/places/pages/AddPlacePage').then((m) => ({ default: m.AddPlacePage }))
+);
+const NotificationsPage = lazy(() =>
+  import('./features/notifications/pages/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  }))
+);
+const FriendsPage = lazy(() =>
+  import('./features/friends/pages/FriendsPage').then((m) => ({ default: m.FriendsPage }))
+);
+const MessagesPage = lazy(() =>
+  import('./features/messages/pages/MessagesPage').then((m) => ({ default: m.MessagesPage }))
+);
+const AdminPage = lazy(() =>
+  import('./features/admin/pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+const InfoPage = lazy(() =>
+  import('./features/info/pages/InfoPage').then((m) => ({ default: m.InfoPage }))
+);
+
+const RouteFallback: React.FC = () => (
+  <div className="flex items-center justify-center min-h-[320px] text-slate-500 dark:text-slate-400">
+    <div className="flex items-center gap-2.5 text-sm font-medium">
+      <Loader2 className="w-5 h-5 animate-spin text-brand-600" />
+      <span>Đang tải trang...</span>
+    </div>
+  </div>
+);
 import { useFriendStore } from './features/friends/useFriendStore';
 import { useMessageStore } from './features/messages/useMessageStore';
-import { AdminPage } from './features/admin/pages/AdminPage';
-import { InfoPage, InfoSection } from './features/info/pages/InfoPage';
 import { ToastContainer, toast } from './components/feedback/Toast';
 import { useAuthStore } from './stores/useAuthStore';
 import { useThemeStore } from './stores/useThemeStore';
@@ -219,7 +256,9 @@ const PublicInfoLayout: React.FC<{ section: InfoSection }> = ({ section }) => {
         </div>
       </header>
       <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 w-full">
-        <InfoPage section={section} onBack={() => navigate('/')} />
+        <Suspense fallback={<RouteFallback />}>
+          <InfoPage section={section} onBack={() => navigate('/')} />
+        </Suspense>
       </main>
       <Footer />
     </div>
@@ -538,21 +577,24 @@ export function App() {
 
         {isMapView ? (
           <main className="flex-1 w-full h-[calc(100vh-82px)] overflow-hidden relative isolate z-0">
-            <Routes>
-              <Route
-                path="/map"
-                element={
-                  <FoodMapView
-                    onNavigatePlaceDetail={(id) => navigate(`/places/${id}`)}
-                    onRequireAuth={() => requireLoginToast()}
-                  />
-                }
-              />
-            </Routes>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route
+                  path="/map"
+                  element={
+                    <FoodMapView
+                      onNavigatePlaceDetail={(id) => navigate(`/places/${id}`)}
+                      onRequireAuth={() => requireLoginToast()}
+                    />
+                  }
+                />
+              </Routes>
+            </Suspense>
           </main>
         ) : (
           <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto w-full">
-            <Routes>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
               <Route
                 path="/"
                 element={
@@ -736,6 +778,7 @@ export function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </main>
         )}
       </div>
