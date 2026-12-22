@@ -463,6 +463,7 @@ export const FoodMapView: React.FC<FoodMapViewProps> = ({
           setSelectedPlace(null);
           handleClearDirections();
         }}
+        onRefreshGPS={handleRefreshGPS}
         currentLayer={tileLayer}
         onChangeLayer={setTileLayer}
       />
