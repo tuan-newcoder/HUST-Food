@@ -7,6 +7,7 @@ import {
   Bookmark,
   User,
   Users,
+  UsersRound,
   MessageSquare,
   PlusCircle,
   LogOut,
@@ -81,6 +82,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Bạn bè',
       icon: <Users className="w-5 h-5 shrink-0" />,
       badge: isAuthenticated ? friendRequestsCount : 0,
+    },
+    {
+      id: 'groups',
+      label: 'Hội nhóm',
+      icon: <UsersRound className="w-5 h-5 shrink-0" />,
     },
     {
       id: 'messages',

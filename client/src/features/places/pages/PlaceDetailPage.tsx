@@ -3,13 +3,17 @@ import {
   ArrowLeft,
   Bookmark,
   Clock,
+  FileText,
+  Heart,
   MapPin,
+  MessageCircle,
   Navigation,
   Pencil,
   Share2,
   Star,
   Trash2,
 } from 'lucide-react';
+import { Avatar } from '@/components/common/Avatar';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -18,14 +22,18 @@ import { Skeleton } from '@/components/feedback/Skeleton';
 import { toast } from '@/components/feedback/Toast';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { placeService } from '@/services/placeService';
+import { postService } from '@/services/postService';
 import { reviewService } from '@/services/reviewService';
 import { bookmarkService } from '@/services/bookmarkService';
 import { getApiErrorMessage, isNetworkError } from '@/services/axiosClient';
 import { Place } from '@/types/place.types';
+import { Post } from '@/types/post.types';
 import { Review, ReviewPayload } from '@/types/review.types';
 import { cn } from '@/utils/cn';
+import { formatTimeAgo } from '@/utils/formatDate';
 import { isObjectId } from '@/utils/isObjectId';
 import { requireLoginToast } from '@/utils/guestGuard';
+import { INITIAL_POSTS } from '@/features/posts/mockPosts';
 import { RatingSummary } from '@/features/reviews/components/RatingSummary';
 import { ReviewCard } from '@/features/reviews/components/ReviewCard';
 import { ReviewFormModal } from '@/features/reviews/components/ReviewFormModal';
@@ -39,6 +47,7 @@ interface PlaceDetailPageProps {
   onBack: () => void;
   onOpenMap: (withDirections?: boolean) => void;
   onEditPlace?: (placeId: string) => void;
+  onSelectPost?: (postId: string) => void;
   onRequireAuth?: () => void;
 }
 
@@ -50,6 +59,7 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
   onBack,
   onOpenMap,
   onEditPlace,
+  onSelectPost,
   onRequireAuth,
 }) => {
   const mockPlace = usePlaceStore((s) => s.places.find((p) => p._id === placeId));
@@ -63,6 +73,8 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
   const [apiPlace, setApiPlace] = useState<Place | null>(null);
   const [apiMyReview, setApiMyReview] = useState<Review | null>(null);
   const [apiReviews, setApiReviews] = useState<Review[]>([]);
+  const [apiPosts, setApiPosts] = useState<Post[]>([]);
+  const [isLoadingPosts, setIsLoadingPosts] = useState(shouldUseApi);
   const [usingMockData, setUsingMockData] = useState(!shouldUseApi);
   const [isLoadingPlace, setIsLoadingPlace] = useState(shouldUseApi);
   const [isLoadingReviews, setIsLoadingReviews] = useState(shouldUseApi);
@@ -171,8 +183,42 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
     };
   }, [placeId, shouldUseApi, usingMockData, notFound, starFilter, onlyPhotos, reloadTick]);
 
+  // 3. Nạp các bài đăng chia sẻ về quán này
+  useEffect(() => {
+    if (!shouldUseApi || usingMockData || notFound) {
+      setIsLoadingPosts(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoadingPosts(true);
+
+    postService
+      .getFeed({ placeId, limit: 10 })
+      .then((res) => {
+        if (cancelled) return;
+        setApiPosts(res.data || []);
+      })
+      .catch(() => {
+        if (!cancelled) setApiPosts([]);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingPosts(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [placeId, shouldUseApi, usingMockData, notFound, reloadTick]);
+
   const place = usingMockData ? mockPlace : apiPlace;
   const reviews = usingMockData ? mockReviews : apiReviews;
+  const relatedPosts = useMemo(() => {
+    if (!usingMockData) return apiPosts;
+    return INITIAL_POSTS.filter(
+      (p) => p.place?._id === placeId || p.placeId === placeId
+    );
+  }, [usingMockData, apiPosts, placeId]);
 
   const myReview = useMemo(() => {
     if (!usingMockData) return apiMyReview;
@@ -602,6 +648,86 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
               </ul>
             </section>
           )}
+
+          {/* Bài đăng về quán */}
+          <section className="bg-white dark:bg-[#151D2C] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <FileText className="w-5 h-5 text-brand-600 dark:text-rose-400" />
+                <span>Bài đăng về quán</span>
+                {!isLoadingPosts && (
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tabular-nums">
+                    {relatedPosts.length}
+                  </span>
+                )}
+              </h2>
+            </div>
+
+            {isLoadingPosts ? (
+              <div className="space-y-3">
+                {[1, 2].map((n) => (
+                  <Skeleton key={n} className="h-24 w-full rounded-xl" />
+                ))}
+              </div>
+            ) : relatedPosts.length === 0 ? (
+              <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                Chưa có bài viết trải nghiệm nào gắn thẻ quán này.
+              </p>
+            ) : (
+              <div className="grid gap-3">
+                {relatedPosts.map((post) => {
+                  const thumb = post.images?.[0];
+                  return (
+                    <button
+                      key={post._id}
+                      type="button"
+                      onClick={() => onSelectPost?.(post._id)}
+                      className="text-left w-full p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-800 hover:bg-rose-50/30 dark:hover:bg-slate-800/60 transition flex items-start gap-3.5 group"
+                    >
+                      {thumb && (
+                        <img
+                          src={thumb}
+                          alt={post.title}
+                          className="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-100 dark:border-slate-700"
+                        />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Avatar
+                            src={post.author?.avatarUrl}
+                            name={post.author?.fullName || post.author?.username || 'Thành viên'}
+                            size="xs"
+                          />
+                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+                            {post.author?.fullName || `@${post.author?.username}`}
+                          </span>
+                          <span className="text-[11px] text-slate-400 shrink-0">
+                            · {formatTimeAgo(post.createdAt)}
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-rose-400 transition line-clamp-1">
+                          {post.title}
+                        </h3>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">
+                          {post.content}
+                        </p>
+                        <div className="mt-2 flex items-center gap-4 text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                          <span className="inline-flex items-center gap-1">
+                            <Heart className="w-3.5 h-3.5 text-rose-500" />
+                            {post.metrics?.yummyCount ?? 0} Yummy
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            {post.metrics?.commentsCount ?? 0} bình luận
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
 
           {/* Đánh giá cộng đồng */}
           <section className="bg-white dark:bg-[#151D2C] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col gap-4">

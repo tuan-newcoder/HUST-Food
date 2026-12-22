@@ -23,6 +23,8 @@ interface CreatePostModalProps {
   onClose: () => void;
   onPostCreated?: (newPost: Post) => void;
   initialMode?: ComposerMode;
+  defaultGroupId?: string | null;
+  defaultGroupName?: string;
 }
 
 const MAX_IMAGES = 5;
@@ -78,6 +80,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   onClose,
   onPostCreated,
   initialMode = 'EXPERIENCE',
+  defaultGroupId,
+  defaultGroupName,
 }) => {
   const { user, isDemoMode, updateUser } = useAuthStore();
   const mockPlaces = usePlaceStore((s) => s.places);
@@ -254,6 +258,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       images: finalImages,
       tags: detectedTags,
       placeId: validPlaceId,
+      groupId: defaultGroupId || null,
       recipeInfo: buildRecipeInfo(),
     };
 

@@ -9,6 +9,7 @@ export interface CreatePostPayload {
   images: string[];
   tags: string[];
   placeId?: string | null;
+  groupId?: string | null;
   recipeInfo?: RecipeInfo;
 }
 
@@ -41,6 +42,8 @@ export const postService = {
    */
   async getFeed(params?: {
     postType?: 'ALL' | 'EXPERIENCE' | 'RECIPE';
+    placeId?: string;
+    groupId?: string;
     cursor?: string;
     limit?: number;
   }): Promise<ApiResponse<Post[]>> {

@@ -12,6 +12,7 @@ import reportRoutes from "./report.route";
 import adminRoutes from "./admin.route";
 import friendRoutes from "./friend.route";
 import messageRoutes from "./message.route";
+import groupRoutes from "./group.route";
 import {
   apiLimiter,
   authLimiter,
@@ -43,5 +44,6 @@ router.use("/reports", reportRoutes);
 router.use("/admin", adminRoutes);
 router.use("/friends", friendRoutes);
 router.use("/messages", messageRoutes);
+router.use("/groups", groupRoutes);
 
 export default router;

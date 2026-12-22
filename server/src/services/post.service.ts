@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Post from '../models/Post';
 import Place from '../models/Place';
+import Group from '../models/Group';
 import User from '../models/User';
 import Comment from '../models/Comment';
 import Reaction from '../models/Reaction';
@@ -21,6 +22,7 @@ interface CreatePostInput {
   images?: string[];
   tags?: string[];
   placeId?: string | null;
+  groupId?: string | null;
   recipeInfo?: Record<string, unknown>;
 }
 
@@ -33,7 +35,13 @@ const normalizeTags = (tags?: string[]): string[] => {
 };
 
 export const getFeed = async (
-  query: { postType?: string; cursor?: string; limit?: string },
+  query: {
+    postType?: string;
+    placeId?: string;
+    groupId?: string;
+    cursor?: string;
+    limit?: string;
+  },
   currentUserId?: string | null
 ) => {
   const limitNum = Math.min(
@@ -44,6 +52,12 @@ export const getFeed = async (
   const filter: Record<string, unknown> = { status: 'PUBLISHED' };
   if (query.postType && query.postType !== 'ALL') {
     filter.postType = query.postType;
+  }
+  if (query.placeId && mongoose.Types.ObjectId.isValid(query.placeId)) {
+    filter.placeId = new mongoose.Types.ObjectId(query.placeId);
+  }
+  if (query.groupId && mongoose.Types.ObjectId.isValid(query.groupId)) {
+    filter.groupId = new mongoose.Types.ObjectId(query.groupId);
   }
 
   if (query.cursor && mongoose.Types.ObjectId.isValid(query.cursor)) {
@@ -91,6 +105,26 @@ export const createPost = async (authorId: string, input: CreatePostInput) => {
     }
   }
 
+  let validGroupId: string | null = null;
+  if (input.groupId) {
+    if (!mongoose.Types.ObjectId.isValid(input.groupId)) {
+      throw new AppError(
+        HTTP_STATUS.BAD_REQUEST,
+        ERROR_CODES.BAD_REQUEST,
+        'groupId không hợp lệ'
+      );
+    }
+    const groupExists = await Group.exists({ _id: input.groupId });
+    if (!groupExists) {
+      throw new AppError(
+        HTTP_STATUS.NOT_FOUND,
+        ERROR_CODES.NOT_FOUND,
+        'Không tìm thấy hội nhóm'
+      );
+    }
+    validGroupId = input.groupId;
+  }
+
   const post = await Post.create({
     authorId,
     postType: input.postType,
@@ -99,10 +133,14 @@ export const createPost = async (authorId: string, input: CreatePostInput) => {
     images: input.images || [],
     tags: normalizeTags(input.tags),
     placeId: input.placeId || null,
+    groupId: validGroupId,
     recipeInfo: input.postType === 'RECIPE' ? input.recipeInfo : undefined,
   });
 
   await User.findByIdAndUpdate(authorId, { $inc: { postsCount: 1 } });
+  if (validGroupId) {
+    await Group.findByIdAndUpdate(validGroupId, { $inc: { postsCount: 1 } });
+  }
 
   const populated = await Post.findById(post._id)
     .populate('authorId', '_id username fullName avatarUrl')

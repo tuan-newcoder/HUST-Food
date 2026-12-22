@@ -39,6 +39,7 @@ const createPostSchema = z.object({
   images: z.array(z.string()).max(5).optional(),
   tags: z.array(z.string()).optional(),
   placeId: z.string().nullable().optional(),
+  groupId: z.string().nullable().optional(),
   recipeInfo: recipeInfoSchema.optional(),
 });
 
@@ -48,6 +49,7 @@ const updatePostSchema = z.object({
   images: z.array(z.string()).max(5).optional(),
   tags: z.array(z.string()).optional(),
   placeId: z.string().nullable().optional(),
+  groupId: z.string().nullable().optional(),
   recipeInfo: recipeInfoSchema.optional(),
 });
 

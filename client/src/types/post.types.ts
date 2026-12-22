@@ -54,6 +54,7 @@ export interface Post {
   tags: string[];
   placeId?: string | null;
   place?: PlaceSnippet | null;
+  groupId?: string | null;
   recipeInfo?: RecipeInfo;
   metrics: PostMetrics;
   status: 'PUBLISHED' | 'HIDDEN';

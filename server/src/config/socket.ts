@@ -100,3 +100,13 @@ export const sendFriendEventToUser = (
       .emit("friend_update", payload);
   }
 };
+
+export const sendGroupMessageToMembers = (
+  memberIds: string[],
+  payload: unknown,
+): void => {
+  if (!ioInstance) return;
+  for (const id of memberIds) {
+    ioInstance.to(`user_${id}`).emit("new_group_message", payload);
+  }
+};

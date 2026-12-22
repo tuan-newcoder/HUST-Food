@@ -130,9 +130,6 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({
             <Users className="w-7 h-7 text-brand-600" />
             <span>Bạn bè &amp; Kết nối</span>
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Kết bạn với cộng đồng HUST-Food để rủ nhau đi ăn và trò chuyện trực tiếp
-          </p>
         </div>
       </div>
 

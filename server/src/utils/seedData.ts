@@ -4,11 +4,13 @@ import User from '../models/User';
 import Place from '../models/Place';
 import Review from '../models/Review';
 import Post from '../models/Post';
+import Comment from '../models/Comment';
 import Report from '../models/Report';
 import Follow from '../models/Follow';
 import Friendship, { buildFriendshipPairKey } from '../models/Friendship';
 import Message, { buildConversationKey } from '../models/Message';
 import Notification from '../models/Notification';
+import Group from '../models/Group';
 import { connectDB } from '../config/db';
 import { hashPassword } from '../utils/passwordHash';
 import { recalculatePlaceRatings } from '../services/review.service';
@@ -51,6 +53,7 @@ const seedData = async () => {
       Review.syncIndexes(),
       Friendship.syncIndexes(),
       Message.syncIndexes(),
+      Group.syncIndexes(),
     ]);
 
     const defaultPassHash = await hashPassword('123456');
@@ -605,11 +608,298 @@ const seedData = async () => {
       });
     }
 
+    // 7. Hội nhóm theo kiểu quán (xóa nhóm chat mẫu cũ nếu có và tạo nhóm đăng bài review theo chủ đề)
+    await Group.deleteMany({
+      name: {
+        $in: [
+          'Hội săn Bún cá & Cơm sườn quanh Bách Khoa',
+          'Team Cafe Học Bài & Chạy Deadline HUST',
+          'Đầu bếp KTX B7-B9 & Nấu ăn tiết kiệm',
+          'Food Tour Phố Cổ & Hoàn Kiếm cuối tuần',
+          'Săn Deal Ăn Vặt & Trà Sữa Sinh Viên',
+        ],
+      },
+    });
+
+    const sampleGroups = [
+      {
+        name: 'Hội Quán Ăn Vỉa Hè Ngon Hà Nội',
+        description:
+          'Tổng hợp review các quán ăn vỉa hè ngon, bún ốc, bánh mì chảo, xiên nướng chuẩn vị quanh Bách Khoa & Phố Cổ.',
+        category: 'STREET_FOOD' as const,
+        area: 'Quanh Bách Khoa',
+        coverImage:
+          'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&auto=format&fit=crop&q=80',
+        owner: tuanUser,
+        members: [tuanUser, trangUser, namUser],
+        samplePost: {
+          author: tuanUser,
+          title: 'Bún chả & nem rán vỉa hè ngõ Tự Do - Ngon rẻ bất ngờ',
+          content:
+            'Quán vỉa hè ngồi thoáng, chả nướng than hoa thơm nức, nước chấm pha vừa miệng. Một suất đầy đủ 35k no căng bụng cho sinh viên.',
+          images: [
+            'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&auto=format&fit=crop&q=80',
+          ],
+          tags: ['via-he', 'bun-cha', 'ngo-tu-do'],
+        },
+      },
+      {
+        name: 'Hội Cafe Học Bài Yên Tĩnh & Nhiều Ổ Cắm',
+        description:
+          'Review chi tiết các quán cafe học bài, chạy deadline có wifi mạnh, ổ cắm từng bàn, điều hòa mát.',
+        category: 'CAFE_STUDY' as const,
+        area: 'Hai Bà Trưng',
+        coverImage:
+          'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80',
+        owner: trangUser,
+        members: [trangUser, tuanUser],
+        samplePost: {
+          author: trangUser,
+          title: 'Quán cafe tầng 2 Tạ Quang Bửu view yên tĩnh ngồi học cả ngày',
+          content:
+            'Bàn gỗ rộng, có ổ cắm ngay dưới ghế, nhạc lo-fi nhẹ nhàng. Đồ uống từ 30k-45k rất hợp để ôn thi.',
+          images: [
+            'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80',
+          ],
+          tags: ['cafe-hoc-bai', 'ta-quang-buu', 'chay-deadline'],
+        },
+      },
+      {
+        name: 'Cơm Sinh Viên Ngon - Bổ - Rẻ Dưới 40k',
+        description:
+          'Chia sẻ các quán cơm bình dân, cơm tấm, cơm niêu giá sinh viên sạch sẽ, đầy đặn quanh trường.',
+        category: 'BUDGET_MEAL' as const,
+        area: 'Tạ Quang Bửu - Lê Thanh Nghị',
+        coverImage:
+          'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&auto=format&fit=crop&q=80',
+        owner: tuanUser,
+        members: [tuanUser, namUser],
+        samplePost: {
+          author: namUser,
+          title: 'Cơm sườn bì chả 35k gần cổng Trần Đại Nghĩa cực chất lượng',
+          content:
+            'Sườn ướp đậm đà nướng không bị khô, có thêm canh rong biển miễn phí. Buổi trưa hơi đông nên mọi người đi sớm trước 12h nhé.',
+          images: [
+            'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&auto=format&fit=crop&q=80',
+          ],
+          tags: ['com-sinh-vien', 'gia-re', 'tran-dai-nghia'],
+        },
+      },
+      {
+        name: 'Đầu Bếp KTX & Công Thức Nấu Ăn Tiết Kiệm',
+        description:
+          'Nơi đăng các bài công thức nấu ăn bằng nồi cơm điện, bếp từ mini cho sinh viên ở trọ và KTX.',
+        category: 'COOKING' as const,
+        area: 'KTX Bách Khoa',
+        coverImage:
+          'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80',
+        owner: namUser,
+        members: [namUser, tuanUser, trangUser],
+        samplePost: null,
+      },
+      {
+        name: 'Hội Ăn Đêm & Lẩu Nướng Khuya Hà Nội',
+        description:
+          'Review các quán mở sau 22h đêm: phở đêm, cháo sườn, lẩu nướng vỉa hè cho team cú đêm.',
+        category: 'LATE_NIGHT' as const,
+        area: 'Hai Bà Trưng - Hoàn Kiếm',
+        coverImage:
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&auto=format&fit=crop&q=80',
+        owner: trangUser,
+        members: [trangUser, namUser],
+        samplePost: null,
+      },
+    ];
+
+    for (const g of sampleGroups) {
+      let existingGroup = await Group.findOne({ name: g.name });
+      if (!existingGroup) {
+        const memberIds = g.members.map((m) => m._id);
+        existingGroup = await Group.create({
+          name: g.name,
+          description: g.description,
+          category: g.category,
+          area: g.area,
+          coverImage: g.coverImage,
+          ownerId: g.owner._id,
+          members: memberIds,
+          membersCount: memberIds.length,
+          postsCount: g.samplePost ? 1 : 0,
+          isPrivate: false,
+        });
+
+        if (g.samplePost) {
+          await Post.create({
+            authorId: g.samplePost.author._id,
+            postType: 'EXPERIENCE',
+            title: g.samplePost.title,
+            content: g.samplePost.content,
+            images: g.samplePost.images,
+            tags: g.samplePost.tags,
+            groupId: existingGroup._id,
+            status: 'PUBLISHED',
+          });
+        }
+      }
+    }
+
+    // 8. Tạo thêm 21 user sinh viên/reviewer thật để tăng tương tác cộng đồng
+    const extraUserDefs = [
+      { username: 'minhanh_k66', fullName: 'Nguyễn Minh Anh', bio: 'K66 CNTT • Mê bún chả và trà chanh Tạ Quang Bửu' },
+      { username: 'ducmanh_it', fullName: 'Trần Đức Mạnh', bio: 'K67 Khoa học máy tính • Hay ngồi cafe học bài' },
+      { username: 'huyenmy_bk', fullName: 'Phạm Huyền My', bio: 'K66 Kinh tế quản lý • Thích khám phá quán ăn vỉa hè' },
+      { username: 'quanghuy_ee', fullName: 'Lê Quang Huy', bio: 'K65 Điện - Điện tử • Săn cơm sinh viên giá rẻ' },
+      { username: 'thuha_cook', fullName: 'Vũ Thu Hà', bio: 'K67 Hóa thực phẩm • Đam mê nấu ăn KTX' },
+      { username: 'anhkhoa_me', fullName: 'Đặng Anh Khoa', bio: 'K66 Cơ khí • Team ăn đêm & lẩu nướng khuya' },
+      { username: 'khanhlinh_bk', fullName: 'Hoàng Khánh Linh', bio: 'K68 Ngoại ngữ • Review trà sữa & tiệm bánh' },
+      { username: 'tiendat_se', fullName: 'Ngô Tiến Đạt', bio: 'K66 Kỹ thuật phần mềm • Hay đi ăn ngõ Tự Do' },
+      { username: 'ngocmai_hust', fullName: 'Bùi Ngọc Mai', bio: 'K67 Vật lý kỹ thuật • Tìm quán yên tĩnh đọc sách' },
+      { username: 'vanthanh_bk', fullName: 'Đỗ Văn Thành', bio: 'K65 Tự động hóa • Fan cứng phở bò và bún cá' },
+      { username: 'phuongthao_67', fullName: 'Lý Phương Thảo', bio: 'K67 Toán - Tin • Chuyên săn deal ăn uống' },
+      { username: 'hoanglong_ce', fullName: 'Trịnh Hoàng Long', bio: 'K66 Kỹ thuật máy tính • Cứ ngon là review' },
+      { username: 'thuyduong_bk', fullName: 'Nguyễn Thùy Dương', bio: 'K68 Sinh học • Thích đồ ăn healthy & salad' },
+      { username: 'baonam_ai', fullName: 'Vương Bảo Nam', bio: 'K67 AI & Khoa học dữ liệu • Cú đêm ăn khuya' },
+      { username: 'kimngan_hust', fullName: 'Phan Kim Ngân', bio: 'K66 Quản trị kinh doanh • Cafe sống ảo Hoàn Kiếm' },
+      { username: 'tuananh_bk', fullName: 'Chu Tuấn Anh', bio: 'K65 Cơ điện tử • Chuyên quán cơm Trần Đại Nghĩa' },
+      { username: 'lanhuong_68', fullName: 'Tạ Lan Hương', bio: 'K68 Kỹ thuật hóa học • Mê bánh mì chảo & chè' },
+      { username: 'giabao_it', fullName: 'Dương Gia Bảo', bio: 'K67 An toàn thông tin • Review chân thực không PR' },
+      { username: 'thanhvan_bk', fullName: 'Đinh Thanh Vân', bio: 'K66 Thiết kế công nghiệp • Tìm quán đẹp giá hợp lý' },
+      { username: 'huuphuoc_65', fullName: 'Lâm Hữu Phước', bio: 'K65 Hệ thống điện • Bún đậu & lẩu sinh viên' },
+      { username: 'nhuquynh_bk', fullName: 'Mai Như Quỳnh', bio: 'K67 Công nghệ dệt may • Thích ăn vặt cổng trường' },
+    ];
+
+    const extraAvatars = [
+      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=faces',
+      'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&h=150&fit=crop&crop=faces',
+      'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&h=150&fit=crop&crop=faces',
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&h=150&fit=crop&crop=faces',
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=faces',
+      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=faces',
+    ];
+
+    const extraUsers = await Promise.all(
+      extraUserDefs.map((u, idx) =>
+        ensureUser({
+          username: u.username,
+          email: `${u.username}@hustfood.vn`,
+          passwordHash: defaultPassHash,
+          fullName: u.fullName,
+          avatarUrl: extraAvatars[idx % extraAvatars.length],
+          bio: u.bio,
+          role: 'USER',
+          status: 'ACTIVE',
+        })
+      )
+    );
+
+    // 9. Thêm nhiều đánh giá (Reviews) cho các quán ăn từ 21 user mới
+    const allActivePlaces = await Place.find({ status: 'ACTIVE' })
+      .sort({ _id: 1 })
+      .lean();
+    const reviewSamples = [
+      'Đồ ăn lên nhanh, nóng hổi và rất vừa miệng. Giá hợp lý so với mặt bằng khu vực.',
+      'Quán sạch sẽ, nhân viên phục vụ nhiệt tình. Cuối tuần hơi đông nhưng đáng để thử.',
+      'Vị đậm đà chuẩn gu sinh viên Bách Khoa, khẩu phần đầy đặn ăn no căng.',
+      'Không gian thoáng mát, ngồi tụ tập bạn bè rất ổn. Mình sẽ quay lại nhiều lần.',
+      'Chất lượng ổn định, giá cả minh bạch. Nên đi sớm tầm trưa để đỡ phải chờ bàn.',
+      'Món đặc trưng của quán làm rất khéo, nước chấm/nước dùng cực kỳ cuốn.',
+      'Hơi đông vào giờ cao điểm nhưng đồ ăn ngon, vệ sinh gọn gàng, rất ưng ý.',
+      'Mức giá quá tốt cho chất lượng này, bạn bè mình ai ăn thử cũng khen.',
+    ];
+
+    const touchedPlaceIds = new Set<string>();
+    const reviewsToInsert: Array<{
+      placeId: mongoose.Types.ObjectId;
+      authorId: mongoose.Types.ObjectId;
+      ratings: { taste: number; price: number; hygiene: number; service: number; overall: number };
+      content: string;
+      images: string[];
+      status: 'PUBLISHED';
+    }> = [];
+
+    if (allActivePlaces.length > 0) {
+      for (let uIdx = 0; uIdx < extraUsers.length; uIdx++) {
+        const reviewer = extraUsers[uIdx];
+        // Mỗi user đánh giá 10 quán rải đều trong danh sách 124 quán
+        for (let step = 0; step < 10; step++) {
+          const place =
+            allActivePlaces[(uIdx * 7 + step * 11) % allActivePlaces.length];
+          const existed = await Review.exists({
+            placeId: place._id,
+            authorId: reviewer._id,
+          });
+          if (!existed) {
+            const taste = 4 + ((uIdx + step) % 2);
+            const price = 4 + ((uIdx + step + 1) % 2);
+            const hygiene = 4 + (step % 2);
+            const service = 4 + ((uIdx + 1) % 2);
+            const overall = Number(
+              ((taste + price + hygiene + service) / 4).toFixed(1)
+            );
+            reviewsToInsert.push({
+              placeId: place._id,
+              authorId: reviewer._id,
+              ratings: { taste, price, hygiene, service, overall },
+              content: reviewSamples[(uIdx + step) % reviewSamples.length],
+              images: [],
+              status: 'PUBLISHED',
+            });
+            touchedPlaceIds.add(String(place._id));
+          }
+        }
+      }
+    }
+
+    if (reviewsToInsert.length > 0) {
+      await Review.insertMany(reviewsToInsert, { ordered: false }).catch(() => {});
+      await Promise.all(
+        Array.from(touchedPlaceIds).map((pid) => recalculatePlaceRatings(pid))
+      );
+    }
+
+    // 10. Thêm nhiều bình luận (Comments) vào các bài viết hiện có
+    const allPublishedPosts = await Post.find({ status: 'PUBLISHED' }).lean();
+    const commentSamples = [
+      'Nhìn hấp dẫn quá, trưa nay phải rủ bạn qua ăn thử ngay mới được!',
+      'Mình cũng từng ăn quán này rồi, công nhận ngon và giá rất sinh viên.',
+      'Cảm ơn bài review chi tiết nha, lưu lại để cuối tuần đi trải nghiệm.',
+      'Quán này mở đến mấy giờ tối vậy bạn ơi? Cuối giờ chiều ghé có đông không?',
+      'Chuẩn vị luôn! Quán tủ của mình từ hồi năm nhất tới giờ.',
+      'Ảnh chụp có tâm quá, nhìn bát đầy đặn thật sự.',
+    ];
+
+    for (let pIdx = 0; pIdx < allPublishedPosts.length; pIdx++) {
+      const post = allPublishedPosts[pIdx];
+      const currentCommentCount = await Comment.countDocuments({ postId: post._id });
+      if (currentCommentCount < 4) {
+        const needed = 4 - currentCommentCount;
+        const commentsToAdd = [];
+        for (let k = 0; k < needed; k++) {
+          const commenter = extraUsers[(pIdx * 3 + k * 5) % extraUsers.length];
+          commentsToAdd.push({
+            postId: post._id,
+            authorId: commenter._id,
+            parentId: null,
+            content: commentSamples[(pIdx + k) % commentSamples.length],
+            repliesCount: 0,
+          });
+        }
+        await Comment.insertMany(commentsToAdd);
+        const totalForPost = await Comment.countDocuments({ postId: post._id });
+        await Post.findByIdAndUpdate(post._id, {
+          'metrics.commentsCount': totalForPost,
+        });
+      }
+    }
+
+    const userCount = await User.countDocuments();
     const placeCount = await Place.countDocuments({ status: 'ACTIVE' });
     const postCount = await Post.countDocuments({ status: 'PUBLISHED' });
     const reviewCount = await Review.countDocuments({ status: 'PUBLISHED' });
+    const commentCount = await Comment.countDocuments();
+    const groupCount = await Group.countDocuments();
     console.log(
-      `Seed thành công ${placeCount} địa điểm thật, ${reviewCount} đánh giá và ${postCount} bài viết.`
+      `Seed thành công ${userCount} người dùng, ${placeCount} địa điểm thật, ${reviewCount} đánh giá, ${postCount} bài viết, ${commentCount} bình luận và ${groupCount} hội nhóm.`
     );
     console.log('--- Tài khoản test ---');
     console.log('Admin: admin@hustfood.vn (hoặc admin_hust) / Admin@123');
