@@ -12,7 +12,13 @@ export const getFeed = async (
   try {
     const currentUserId = req.user ? String(req.user._id) : null;
     const result = await postService.getFeed(
-      req.query as { postType?: string; placeId?: string; cursor?: string; limit?: string },
+      req.query as {
+        postType?: string;
+        placeId?: string;
+        groupId?: string;
+        cursor?: string;
+        limit?: string;
+      },
       currentUserId
     );
     successResponse(

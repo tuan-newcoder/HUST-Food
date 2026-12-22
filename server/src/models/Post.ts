@@ -29,6 +29,7 @@ export interface IPost extends Document {
   images: string[];
   tags: string[];
   placeId?: Types.ObjectId | null;
+  groupId?: Types.ObjectId | null;
   recipeInfo?: IRecipeInfo;
   metrics: {
     yummyCount: number;
@@ -64,6 +65,12 @@ const PostSchema = new Schema<IPost>(
       default: null,
       index: true,
     },
+    groupId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Group',
+      default: null,
+      index: true,
+    },
     recipeInfo: {
       cookingTimeMinutes: { type: Number, min: 0 },
       estimatedCost: { type: Number, min: 0 },
@@ -89,6 +96,7 @@ const PostSchema = new Schema<IPost>(
 
 PostSchema.index({ status: 1, postType: 1, createdAt: -1, _id: -1 });
 PostSchema.index({ placeId: 1, createdAt: -1 });
+PostSchema.index({ groupId: 1, _id: -1 });
 PostSchema.index({
   title: 'text',
   content: 'text',

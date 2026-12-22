@@ -54,6 +54,9 @@ const NotificationsPage = lazy(() =>
 const FriendsPage = lazy(() =>
   import('./features/friends/pages/FriendsPage').then((m) => ({ default: m.FriendsPage }))
 );
+const GroupsPage = lazy(() =>
+  import('./features/groups/pages/GroupsPage').then((m) => ({ default: m.GroupsPage }))
+);
 const MessagesPage = lazy(() =>
   import('./features/messages/pages/MessagesPage').then((m) => ({ default: m.MessagesPage }))
 );
@@ -93,6 +96,7 @@ const TAB_ROUTES: Record<string, string> = {
   map: '/map',
   places: '/places',
   friends: '/friends',
+  groups: '/groups',
   messages: '/messages',
   'add-place': '/places/new',
   notifications: '/notifications',
@@ -469,6 +473,7 @@ export function App() {
     if (path.startsWith('/map')) return 'map';
     if (path.startsWith('/places')) return 'places';
     if (path.startsWith('/friends')) return 'friends';
+    if (path.startsWith('/groups')) return 'groups';
     if (path.startsWith('/messages')) return 'messages';
     if (path.startsWith('/bookmarks')) return 'bookmarks';
     if (path.startsWith('/profile')) return 'profile';
@@ -687,6 +692,17 @@ export function App() {
                       }
                     />
                   </GuestProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/groups"
+                element={
+                  <GroupsPage
+                    onSelectPost={(id) => navigate(`/posts/${id}`)}
+                    onSelectAuthor={(username) => navigate(`/profile/${username}`)}
+                    onSelectPlace={(placeId) => navigate(`/places/${placeId}`)}
+                  />
                 }
               />
 
