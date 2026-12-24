@@ -2,7 +2,7 @@
   "info": {
     "name": "HUST-Food API Collection",
     "_postman_id": "hust-food-api-v1-collection",
-    "description": "Bộ sưu tập API đầy đủ (44+ endpoints) của hệ thống mạng xã hội ẩm thực & đánh giá quán ăn HUST-Food.",
+    "description": "Bộ sưu tập API đầy đủ (65 endpoints API + /health) của hệ thống mạng xã hội ẩm thực & đánh giá quán ăn HUST-Food.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,6 +11,8 @@
     { "key": "refreshToken", "value": "" },
     { "key": "adminToken", "value": "" },
     { "key": "userId", "value": "" },
+    { "key": "peerId", "value": "" },
+    { "key": "groupId", "value": "" },
     { "key": "username", "value": "tuan_le" },
     { "key": "postId", "value": "" },
     { "key": "commentId", "value": "" },
@@ -563,6 +565,156 @@
               "mode": "raw",
               "raw": "{\n  \"status\": \"BANNED\"\n}"
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Friends & Messages (Kết bạn & Nhắn tin)",
+      "item": [
+        {
+          "name": "GET /friends",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/friends"
+          }
+        },
+        {
+          "name": "GET /friends/requests",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/friends/requests"
+          }
+        },
+        {
+          "name": "GET /friends/suggestions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/friends/suggestions"
+          }
+        },
+        {
+          "name": "GET /friends/status/:userId",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/friends/status/{{userId}}"
+          }
+        },
+        {
+          "name": "POST /friends/request/:userId",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/friends/request/{{userId}}"
+          }
+        },
+        {
+          "name": "POST /friends/accept/:userId",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/friends/accept/{{userId}}"
+          }
+        },
+        {
+          "name": "DELETE /friends/:userId",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/friends/{{userId}}"
+          }
+        },
+        {
+          "name": "GET /messages/conversations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/messages/conversations"
+          }
+        },
+        {
+          "name": "GET /messages/unread-count",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/messages/unread-count"
+          }
+        },
+        {
+          "name": "GET /messages/:peerId",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/messages/{{peerId}}"
+          }
+        },
+        {
+          "name": "POST /messages/:peerId",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/messages/{{peerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Trưa nay ra Tạ Quang Bửu ăn bún chả không?\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Groups (Hội nhóm chủ đề)",
+      "item": [
+        {
+          "name": "GET /groups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/groups?scope=all&q="
+          }
+        },
+        {
+          "name": "GET /groups/:groupId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/groups/{{groupId}}"
+          }
+        },
+        {
+          "name": "POST /groups",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/groups",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hội Bún Cá Cay Bách Khoa\",\n  \"description\": \"Review các quán bún cá cay ngon quanh trường\",\n  \"category\": \"STREET_FOOD\",\n  \"area\": \"Quanh Bách Khoa\",\n  \"isPrivate\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /groups/:groupId/join",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/groups/{{groupId}}/join"
+          }
+        },
+        {
+          "name": "POST /groups/:groupId/leave",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/groups/{{groupId}}/leave"
           }
         }
       ]

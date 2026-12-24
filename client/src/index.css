@@ -52,6 +52,11 @@
   display: none !important; /* We render the exact attribution matching Figma */
 }
 
+/* Dark mode styling for free OpenStreetMap tiles (keeps markers/route colors intact) */
+.hust-dark-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+}
+
 /* Custom Pulsing Beacon for User Location */
 @keyframes pulse-ring {
   0% {

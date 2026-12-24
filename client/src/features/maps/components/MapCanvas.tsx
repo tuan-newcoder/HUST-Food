@@ -242,12 +242,6 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         attribution: 'Esri, Maxar, Earthstar Geographics',
       };
     }
-    if (isDark) {
-      return {
-        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-        attribution: '© CARTO © OpenStreetMap contributors',
-      };
-    }
     switch (type) {
       case 'warm':
         return {
@@ -263,6 +257,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   };
 
   const tileConfig = getTileConfig(tileLayer);
+  const useDarkTileFilter = isDark && !hasMapbox && tileLayer !== 'satellite';
 
   return (
     <div className="w-full h-full min-h-[500px] relative isolate z-0 select-none">
@@ -281,6 +276,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
           key={`${tileLayer}-${isDark ? 'dark' : 'light'}-${hasMapbox ? 'mapbox' : 'osm'}`}
           url={tileConfig.url}
           attribution={tileConfig.attribution}
+          className={useDarkTileFilter ? 'hust-dark-tiles' : ''}
           maxZoom={19}
         />
 
