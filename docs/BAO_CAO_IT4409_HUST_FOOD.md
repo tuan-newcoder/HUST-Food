@@ -15,10 +15,10 @@
 
 | STT | Họ và tên | MSSV | Email | Tài khoản GitHub |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `[CẦN ĐIỀN: Họ tên đầy đủ — Tuấn (FE 1, Trưởng nhóm?)]` | `[CẦN ĐIỀN]` | `trinhtuan0512@gmail.com` | `tuanit2hust` (remote: `tuan-newcoder`) |
-| 2 | `[CẦN ĐIỀN: Họ tên đầy đủ — Dũng (BE 2)]` | `[CẦN ĐIỀN]` | `tiendung16102004@gmail.com` | `Dung16102004` |
-| 3 | `[CẦN ĐIỀN: Họ tên đầy đủ — Vương (BE 1)]` | `[CẦN ĐIỀN]` | `vtt0103@gmail.com` | `abnoka134` (git author: `Vuong`) |
-| 4 | `[CẦN ĐIỀN: Họ tên đầy đủ — Vũ (FE 2)]` | `[CẦN ĐIỀN]` | `hoangvu180225@gmail.com` | `Hoang Vu` (`[CẦN ĐIỀN: username GitHub]`) |
+| 1 | **Trịnh Minh Tuấn** *(Trưởng nhóm, FE 1)* | `[CẦN ĐIỀN]` | `trinhtuan0512@gmail.com` | `tuanit2hust` (remote: `tuan-newcoder`) |
+| 2 | **Cao Tiến Dũng** *(BE 2)* | `[CẦN ĐIỀN]` | `tiendung16102004@gmail.com` | `Dung16102004` |
+| 3 | **Nguyễn Duy Vương** *(BE 1)* | `[CẦN ĐIỀN]` | `vtt0103@gmail.com` | `abnoka134` (git author: `Vuong`) |
+| 4 | **Phan Hoàng Vũ** *(FE 2)* | `[CẦN ĐIỀN]` | `hoangvu180225@gmail.com` | `Hoang Vu` (`[CẦN ĐIỀN: username GitHub]`) |
 
 > *Ghi chú: Nhóm thực tế gồm **4 thành viên** (theo `docs/07-project-management/team-assignments.md` và lịch sử `git shortlog`). Xác nhận lại ai là Trưởng nhóm và bổ sung đầy đủ họ tên, MSSV, tài khoản GitHub chính thức. Nếu chuyển sang Word (`.docx`), xóa dòng STT 5 trong mẫu gốc.*
 
@@ -77,10 +77,10 @@ Chúng tôi, các thành viên nhóm `[CẦN ĐIỀN: Số hiệu nhóm]`, cam k
 
 | STT | Họ và tên | MSSV | Nội dung phụ trách chính | Chữ ký |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `[CẦN ĐIỀN — Tuấn (FE 1)]` | `[CẦN ĐIỀN]` | Kiến trúc FE, Auth/Profile/Posts UI, tích hợp FE–BE, Guest Mode, Lightbox, mở rộng dữ liệu thật | `[Ký]` |
-| 2 | `[CẦN ĐIỀN — Dũng (BE 2)]` | `[CẦN ĐIỀN]` | Places, Reviews 4 tiêu chí, `$geoNear`, Socket.IO Notifications, Reports, Admin, Rate Limit | `[Ký]` |
-| 3 | `[CẦN ĐIỀN — Vương (BE 1)]` | `[CẦN ĐIỀN]` | Khởi tạo repo, Models/DB, Auth JWT, Mailer OTP, Users/Follow/Bookmarks, Posts/Comments/Upload, Postman | `[Ký]` |
-| 4 | `[CẦN ĐIỀN — Vũ (FE 2)]` | `[CẦN ĐIỀN]` | Tài liệu thiết kế UI/UX, Leaflet Map, Places/Reviews/Notifications UI kit | `[Ký]` |
+| 1 | Trịnh Minh Tuấn *(Trưởng nhóm, FE 1)* | `[CẦN ĐIỀN]` | Kiến trúc FE, Auth/Profile/Posts UI, tích hợp FE–BE, Guest Mode, Lightbox, mở rộng dữ liệu thật | `[Ký]` |
+| 2 | Cao Tiến Dũng *(BE 2)* | `[CẦN ĐIỀN]` | Places, Reviews 4 tiêu chí, `$geoNear`, Socket.IO Notifications, Reports, Admin, Rate Limit | `[Ký]` |
+| 3 | Nguyễn Duy Vương *(BE 1)* | `[CẦN ĐIỀN]` | Khởi tạo repo, Models/DB, Auth JWT, Mailer OTP, Users/Follow/Bookmarks, Posts/Comments/Upload, Postman | `[Ký]` |
+| 4 | Phan Hoàng Vũ *(FE 2)* | `[CẦN ĐIỀN]` | Tài liệu thiết kế UI/UX, Leaflet Map, Places/Reviews/Notifications UI kit | `[Ký]` |
 
 Hà Nội, ngày `[..]` tháng `12` năm `2026`
 
@@ -126,28 +126,28 @@ Tại ngày `22/12/2026`, dịch vụ backend Render tại `https://hust-food.on
 
 ## DANH MỤC HÌNH
 
-- Hình 1.1. Sơ đồ tổng quan chức năng của hệ thống HUST-Food
-- Hình 1.2. Biểu đồ hoạt động quy trình gửi đánh giá quán ăn và tự động tính điểm
-- Hình 1.3. Biểu đồ hoạt động quy trình báo cáo vi phạm và kiểm duyệt nội dung
-- Hình 2.1. Sơ đồ kiến trúc tổng thể của hệ thống (mức Container)
-- Hình 2.2. Luồng dữ liệu đầu-cuối khi người dùng gửi đánh giá 4 tiêu chí
-- Hình 2.3. Cấu trúc thư mục của repository `HUST-Food`
-- Hình 3.1. Sơ đồ chuyển màn hình và phân luồng Khách / Thành viên / Quản trị viên
-- Hình 3.2. Cây component của màn hình Bản đồ ẩm thực (`FoodMapView`)
-- Hình 3.3–3.4c. Màn hình chính: Đăng nhập, Bảng tin (`/`), Bản đồ (`/map` Sáng & Tối), Danh bạ quán (`/places`), Chi tiết quán (`/places/:id`), Hội nhóm (`/groups`) (`docs/images/01–07, 14–15-*.png`)
-- Hình 3.5–3.6. So sánh màn hình Desktop (1440×900) và Mobile (390×844) cạnh nhau (`docs/images/08–09-*.png`)
-- Hình 4.1. Biểu đồ tuần tự giao tiếp thời gian thực Socket.IO (nhắn tin & thông báo)
-- Hình 4.2. Tổng quan tài liệu API Postman Collection v2.1 & OpenAPI 3.0.3 (`docs/images/13-openapi-summary.png`)
-- Hình 5.1. Kiến trúc phân tầng và chuỗi xử lý yêu cầu của backend Express
-- Hình 5.2. Sơ đồ thực thể liên kết (13 collections MongoDB)
-- Hình 6.1. Luồng đăng nhập, làm mới phiên xoay vòng và thu hồi token
-- Hình 6.2. Header bảo mật trong phản hồi thực tế của Render live (`docs/images/10-render-security-headers.png`)
-- Hình 7.1. Sơ đồ triển khai hệ thống trên hạ tầng đám mây
-- Hình 7.2. `[CHÈN ẢNH]` Lịch sử triển khai trên Render (hiện chưa có GitHub Actions CI/CD)
-- Hình 7.3. Phản hồi HTTPS trực tiếp từ Render backend & giao diện kết nối dữ liệu thật (`docs/images/10-render-security-headers.png`, `02-home-desktop.png`)
-- Hình 8.1. Biểu đồ thời gian phản hồi kiểm thử tải cục bộ (`docs/images/11-perf-benchmark-chart.png`)
+- Hình 1.1. Sơ đồ Use Case tổng quan hệ thống HUST-Food (`docs/diagrams/01-hinh-1-1-use-case.drawio`)
+- Hình 1.2. Biểu đồ hoạt động quy trình gửi đánh giá 4 tiêu chí (`docs/diagrams/02-hinh-1-2-activity-review.drawio`)
+- Hình 1.3. Biểu đồ hoạt động quy trình báo cáo vi phạm và kiểm duyệt (`docs/diagrams/03-hinh-1-3-activity-moderation.drawio`)
+- Hình 2.1. Sơ đồ kiến trúc thành phần tổng thể của hệ thống (`docs/diagrams/04-hinh-2-1-architecture-container.drawio`)
+- Hình 2.2. Biểu đồ tuần tự gửi và đọc tin nhắn thời gian thực (`docs/diagrams/05-hinh-2-2-sequence-chat.drawio`)
+- Hình 2.3. Cấu trúc thư mục của repository `HUST-Food` (`docs/diagrams/12-hinh-2-3-repo-structure.drawio`)
+- Hình 3.1. Sơ đồ chuyển màn hình theo quyền truy cập (`docs/diagrams/06-hinh-3-1-screen-flow.drawio`)
+- Hình 3.2. Cây component của màn hình Bản đồ ẩm thực (`docs/diagrams/13-hinh-3-2-component-tree.drawio`)
+- Hình 3.2b–3.4d. Ảnh chụp màn hình chính: Đăng nhập, Bảng tin, Bản đồ (Sáng & Tối), Chi tiết quán, Hội nhóm
+- Hình 3.5–3.6. So sánh màn hình Desktop (1440×900) và Mobile (390×844) cạnh nhau
+- Hình 4.1. Biểu đồ tuần tự xác thực, sự kiện và mất/kết nối lại Socket.IO (`docs/diagrams/07-hinh-4-1-sequence-socketio.drawio`)
+- Hình 4.2. Tổng quan tài liệu API Postman Collection v2.1 & OpenAPI 3.0.3
+- Hình 5.1. Biểu đồ hoạt động chuỗi xử lý yêu cầu (Pipeline) Express (`docs/diagrams/08-hinh-5-1-express-pipeline.drawio`)
+- Hình 5.2. Sơ đồ thực thể liên kết ERD Crow's Foot 13 collections (`docs/diagrams/09-hinh-5-2-erd-13-collections.drawio`)
+- Hình 6.1. Biểu đồ tuần tự đăng nhập, xoay vòng JWT và đăng xuất (`docs/diagrams/10-hinh-6-1-sequence-jwt.drawio`)
+- Hình 6.2. Header bảo mật trong phản hồi thực tế của Render live
+- Hình 7.1. Sơ đồ triển khai UML Deployment Diagram (`docs/diagrams/11-hinh-7-1-deployment.drawio`)
+- Hình 7.2. `[CHÈN ẢNH]` Lịch sử triển khai trên Render Dashboard (chưa có GitHub Actions CI/CD)
+- Hình 7.3. Giao diện frontend kết nối trực tiếp HTTPS Backend Render
+- Hình 8.1. Biểu đồ thời gian phản hồi kiểm thử tải cục bộ
 - Hình 10.1. `[CHÈN ẢNH]` Bảng quản lý công việc của nhóm
-- Hình 10.2. Biểu đồ nhánh Git thực tế 28 commits gần nhất (`docs/images/12-git-graph.png`) — `[CẦN ĐIỀN: bổ sung ảnh GitHub Insights → Contributors nếu GV yêu cầu]`
+- Hình 10.2. Biểu đồ lịch sử nhánh Git thực tế (`08a09b3`, PR `#3`–`#15`)
 
 ---
 
@@ -294,41 +294,9 @@ Sinh viên và cộng đồng yêu ẩm thực quanh khu vực Bách – Kinh �
 
 ### 1.6.1. Tổng quan chức năng
 
-```mermaid
-flowchart LR
-    Guest["TN-01: Khách vãng lai"]
-    User["TN-02: Thành viên (USER)"]
-    Admin["TN-03: Quản trị viên (ADMIN)"]
+![Hình 1.1 - Use Case HUST-Food](images/diagrams/fig-1-1.png)
 
-    subgraph G1["Nhóm 1: Tài khoản & Hồ sơ"]
-      F1["Đăng ký / Đăng nhập / Quên MK / Đổi MK"]
-      F2["Hồ sơ, Follow, Bookmarks"]
-    end
-    subgraph G2["Nhóm 2: Quán ăn, Bản đồ & Đánh giá"]
-      F3["Khám phá quán, Đóng góp & Sửa quán"]
-      F4["Bản đồ GPS $geoNear & Chỉ đường"]
-      F5["Đánh giá 4 tiêu chí & Tự tính điểm"]
-    end
-    subgraph G3["Nhóm 3: Bảng tin & Kết nối"]
-      F6["Bài viết Experience / Recipe, Tìm kiếm, Tag"]
-      F7["Yummy, Bình luận, Lightbox"]
-      F8["Kết bạn, Nhắn tin 1-1 & Hội nhóm chủ đề"]
-    end
-    subgraph G4["Nhóm 4: Thông báo & Quản trị"]
-      F9["Chuông thông báo realtime"]
-      F10["Báo cáo vi phạm"]
-      F11["Dashboard Admin, Duyệt báo cáo, Khóa User"]
-    end
-
-    Guest --> F3
-    Guest --> F4
-    Guest --> F6
-    User --> F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9 & F10
-    Admin --> F11
-    Admin --> F3
-```
-
-**Hình 1.1. Sơ đồ tổng quan chức năng của hệ thống HUST-Food**
+**Hình 1.1. Sơ đồ Use Case tổng quan hệ thống HUST-Food** *(file gốc: `docs/diagrams/01-hinh-1-1-use-case.drawio`)*
 
 *Giải thích:* Hệ thống tổ chức thành 4 nhóm chức năng phục vụ 3 vai trò người dùng. Khách vãng lai (`TN-01`) chỉ tiếp cận các chức năng đọc công khai (bảng tin, danh bạ quán, bản đồ), mọi thao tác tương tác sẽ bật thông báo yêu cầu đăng nhập. Thành viên (`TN-02`) sử dụng trọn vẹn luồng khám phá, đóng góp và kết nối xã hội. Quản trị viên (`TN-03`) thừa hưởng quyền thành viên và có thêm phân hệ kiểm duyệt, thống kê và quản lý người dùng.
 
@@ -375,31 +343,9 @@ flowchart LR
 
 *Mục đích:* Cho phép thành viên (`TN-02`) chấm điểm một quán ăn theo 4 tiêu chí, đảm bảo không gửi trùng và điểm trung bình quán được cập nhật chính xác ngay sau khi lưu. *Điều kiện bắt đầu:* Người dùng đã đăng nhập và mở trang chi tiết quán (`/places/:id`). *Điều kiện kết thúc:* Điểm quán mới hiển thị trên UI hoặc báo lỗi rõ ràng.
 
-```mermaid
-sequenceDiagram
-    actor U as TN-02 (Thành viên)
-    participant FE as Trình duyệt (React)
-    participant API as Backend API
-    participant DB as MongoDB
+![Hình 1.2 - Activity Đánh giá 4 tiêu chí](images/diagrams/fig-1-2.png)
 
-    U->>FE: Chọn 4 điểm sao, nhập nhận xét, đính kèm ảnh
-    FE->>API: POST /api/v1/upload/images (nếu có ảnh)
-    API-->>FE: Trả mảng URL ảnh HTTPS
-    FE->>API: POST /api/v1/places/:id/reviews (JWT Bearer)
-    API->>DB: Kiểm tra Place ACTIVE & Review tồn tại (placeId, authorId)
-    alt Đã đánh giá trước đó (hoặc va chạm unique index 11000)
-        DB-->>API: Trùng lặp
-        API-->>FE: 400 DUPLICATE_REVIEW
-        FE-->>U: Toast gợi ý sửa đánh giá cũ
-    else Chưa đánh giá
-        API->>DB: Review.create() (hook pre-save tính overall)
-        API->>DB: Aggregate $match PUBLISHED + $avg 4 tiêu chí -> Place.updateOne()
-        API-->>FE: 201 Created { review, updatedPlaceStats }
-        FE-->>U: Cập nhật giao diện & điểm 4 tiêu chí tức thì
-    end
-```
-
-**Hình 1.2. Biểu đồ hoạt động quy trình gửi đánh giá quán ăn và tự động tính điểm**
+**Hình 1.2. Biểu đồ hoạt động (Activity Diagram) quy trình gửi đánh giá 4 tiêu chí** *(file gốc: `docs/diagrams/02-hinh-1-2-activity-review.drawio`)*
 
 **Bảng 1.6. Các bước của quy trình gửi đánh giá 4 tiêu chí**
 
@@ -415,22 +361,9 @@ sequenceDiagram
 
 *Mục đích:* Xử lý nội dung spam/sai lệch từ cộng đồng do `TN-02` báo cáo và `TN-03` kiểm duyệt. *Điều kiện bắt đầu:* Thành viên bấm "Báo cáo" trên một bài viết hoặc review. *Điều kiện kết thúc:* Báo cáo chuyển sang `RESOLVED` (đã ẩn nội dung) hoặc `REJECTED` (giữ nguyên).
 
-```mermaid
-flowchart TD
-    A["TN-02 gửi POST /api/v1/reports"] --> B{"Vượt rate limit 10/giờ/IP?"}
-    B -- "Có" --> B1["429 TOO_MANY_REQUESTS"]
-    B -- "Không" --> C["Lưu Report (status: PENDING)"]
-    C --> D["TN-03 mở /admin xem GET /api/v1/admin/reports"]
-    D --> E{"Quyết định của Admin"}
-    E -- "REJECTED" --> F["Giữ nguyên nội dung, cập nhật status = REJECTED"]
-    E -- "RESOLVED + action=HIDE" --> G["Chuyển status bài/review -> HIDDEN"]
-    G --> H{"Đối tượng là REVIEW?"}
-    H -- "Có" --> I["Gọi recalculatePlaceRatings(placeId)"]
-    H -- "Không" --> J["Hoàn tất ẩn bài viết"]
-    I --> J
-```
+![Hình 1.3 - Activity Báo cáo & Kiểm duyệt](images/diagrams/fig-1-3.png)
 
-**Hình 1.3. Biểu đồ hoạt động quy trình báo cáo vi phạm và kiểm duyệt nội dung**
+**Hình 1.3. Biểu đồ hoạt động (Activity Diagram) quy trình báo cáo vi phạm và kiểm duyệt** *(file gốc: `docs/diagrams/03-hinh-1-3-activity-moderation.drawio`)*
 
 | Bước | Tác nhân | Hành động | Dữ liệu vào, ra | Quy tắc, ngoại lệ |
 | :---: | :--- | :--- | :--- | :--- |
@@ -528,34 +461,9 @@ Người dùng truy cập **HUST-Food** qua trình duyệt trên máy tính ho�
 
 ## 2.4. Sơ đồ kiến trúc tổng thể
 
-```mermaid
-flowchart TB
-    User["Người dùng (Desktop / Mobile Browser)"]
-    subgraph ClientLayer["Lớp trình duyệt (Không tin cậy)"]
-      SPA["React 18 SPA (Vite + Tailwind + Zustand + Leaflet)"]
-    end
-    subgraph ServerLayer["Hạ tầng nhóm quản lý (Cloud)"]
-      API["Express REST API + Socket.IO Server (Node.js / Render)"]
-      DB[("MongoDB Atlas (13 collections, 2dsphere)")]
-    end
-    subgraph ExtLayer["Dịch vụ bên thứ ba"]
-      CLD["Cloudinary (Lưu trữ & CDN ảnh)"]
-      SMTP["SMTP Server (Nodemailer OTP)"]
-      OSM["OpenStreetMap / CartoDB Tiles"]
-      OSRM["OSRM Public Routing API"]
-    end
+![Hình 2.1 - Kiến trúc tổng thể](images/diagrams/fig-2-1.png)
 
-    User --> SPA
-    SPA -- "HTTPS / REST / JSON (JWT Bearer)" --> API
-    SPA <-- "WSS / Socket.IO / JSON (auth token)" --> API
-    SPA -- "HTTPS (map tiles)" --> OSM
-    SPA -- "HTTPS (route JSON)" --> OSRM
-    API -- "TLS / Mongoose Wire Protocol" --> DB
-    API -- "HTTPS (upload_stream)" --> CLD
-    API -- "SMTP / TLS" --> SMTP
-```
-
-**Hình 2.1. Sơ đồ kiến trúc tổng thể của hệ thống (mức Container)**
+**Hình 2.1. Sơ đồ kiến trúc thành phần tổng thể của hệ thống** *(file gốc: `docs/diagrams/04-hinh-2-1-architecture-container.drawio`)*
 
 **Bảng 2.3. Các thành phần của hệ thống**
 
@@ -617,25 +525,9 @@ flowchart TB
 
 Minh họa cho quy trình **Gửi tin nhắn 1-1 thời gian thực & cập nhật thông báo** (`FR-20`, `FR-21`):
 
-```mermaid
-sequenceDiagram
-    actor A as Người gửi (Browser A)
-    participant API as Express API + Socket.IO
-    participant DB as MongoDB Atlas
-    actor B as Người nhận (Browser B)
+![Hình 2.2 - Sequence Nhắn tin realtime](images/diagrams/fig-2-2.png)
 
-    A->>API: POST /api/v1/messages/:peerId { content } (HTTPS + JWT Bearer)
-    API->>API: RateLimit -> authenticate -> validate Zod
-    API->>DB: Kiểm tra peer tồn tại, Message.create(conversationKey)
-    DB-->>API: Bản ghi Message đã lưu
-    API-->>B: Socket emit "new_message" tới phòng user_<peerId> (bất đồng bộ)
-    API-->>A: 201 Created { message } (đồng bộ)
-    B->>API: GET /api/v1/messages/:senderId (khi mở hội thoại)
-    API->>DB: Message.updateMany(isRead=true)
-    API-->>A: Socket emit "messages_read" tới phòng user_<senderId>
-```
-
-**Hình 2.2. Luồng dữ liệu đầu-cuối của quy trình gửi và đọc tin nhắn thời gian thực**
+**Hình 2.2. Biểu đồ tuần tự (Sequence Diagram) gửi và đọc tin nhắn thời gian thực** *(file gốc: `docs/diagrams/05-hinh-2-2-sequence-chat.drawio`)*
 
 *Giải thích theo 4 ý:*
 1. **Giao thức & định dạng:** Gửi/đọc tin dùng HTTPS REST với JSON; đẩy sự kiện dùng WebSocket (Socket.IO, fallback polling) với payload JSON.
@@ -647,44 +539,20 @@ sequenceDiagram
 
 Dự án sử dụng mô hình **monorepo** gồm một repository GitHub duy nhất chứa cả frontend, backend và tài liệu thiết kế.
 
-```text
-HUST-Food/
-├── client/                 # Ứng dụng Frontend (React 18 + Vite + TS + Tailwind)
-│   ├── public/             # Tài nguyên tĩnh (favicon.svg)
-│   └── src/
-│       ├── components/     # Component dùng chung (common/, feedback/, layout/)
-│       ├── features/       # 11 mô-đun nghiệp vụ (auth, posts, places, reviews, maps, ...)
-│       ├── hooks/          # Custom hooks (useDebounce...)
-│       ├── services/       # Axios client + Socket client + API services
-│       ├── stores/         # Zustand stores (useAuthStore, useThemeStore)
-│       ├── types/          # Kiểu dữ liệu TypeScript
-│       └── utils/          # Tiện ích (cn, guestGuard, isObjectId)
-├── server/                 # Ứng dụng Backend (Express + Mongoose + Socket.IO)
-│   ├── src/
-│   │   ├── config/         # Kết nối DB, JWT, CORS, Cloudinary, Mailer, Socket
-│   │   ├── constants/      # Enums, errorCodes, httpStatus
-│   │   ├── controllers/    # 13 controllers
-│   │   ├── middlewares/    # auth, role, validate, upload, rateLimit, error
-│   │   ├── models/         # 12 Mongoose models
-│   │   ├── routes/         # 13 route modules + index.ts
-│   │   ├── services/       # 13 services xử lý nghiệp vụ
-│   │   └── utils/          # Validation Zod, apiResponse, realPlacesData, seedData
-│   └── tests/              # be1.test.ts, be2.test.ts + 2 script manual
-└── docs/                   # Đặc tả yêu cầu, kiến trúc, CSDL, API, Postman, báo cáo
-```
+![Hình 2.3 - Cấu trúc repository HUST-Food](images/diagrams/fig-2-3.png)
 
-**Hình 2.3. Cấu trúc thư mục của repository `HUST-Food`**
+**Hình 2.3. Cấu trúc thư mục của repository `HUST-Food`** *(file gốc: `docs/diagrams/12-hinh-2-3-repo-structure.drawio`)*
 
 **Bảng 2.6. Tổ chức mã nguồn**
 
 | Thư mục | Nội dung | Công nghệ | Người phụ trách chính |
 | :--- | :--- | :--- | :--- |
 | `client/src/features/auth`, `profiles`, `posts`, `friends`, `messages` | Giao diện xác thực, khách, hồ sơ, bảng tin, lightBox, kết bạn, nhắn tin | React 18, TypeScript, Tailwind CSS, Zustand | Tuấn (FE 1) *(phối hợp mở rộng dữ liệu)* |
-| `client/src/features/places`, `reviews`, `maps`, `notifications`, `admin` | Khám phá/chi tiết quán, đánh giá 4 tiêu chí, bản đồ Leaflet/OSRM, thông báo, quản trị | React 18, React Leaflet, Lucide | Vũ (FE 2) & Tuấn (FE 1 ghép nối) |
+| `client/src/features/places`, `reviews`, `maps`, `notifications`, `groups`, `admin` | Khám phá/chi tiết quán, đánh giá 4 tiêu chí, bản đồ Leaflet/OSRM, thông báo, hội nhóm, quản trị | React 18, React Leaflet, Lucide, Vitest | Phan Hoàng Vũ (FE 2) & Trịnh Minh Tuấn (FE 1 ghép nối) |
 | `server/src/` (Cụm 1: `auth`, `users`, `bookmarks`, `posts`, `comments`, `upload`) | Nền tảng server, 6 mô-đun backend đầu, upload ảnh, SMTP OTP | Express, Mongoose, Zod, Cloudinary, Nodemailer | Vương (BE 1) |
 | `server/src/` (Cụm 2: `places`, `reviews`, `notifications`, `reports`, `admin`, `rateLimit`) | Tìm kiếm không gian `$geoNear`, tính điểm 4 tiêu chí, Socket.IO, báo cáo, quản trị | Express, Mongoose, Socket.IO | Dũng (BE 2) |
 | `server/src/utils/realPlacesData.ts`, `seedData.ts` | 124 quán ăn thật 3 km, 184 review, 22 bài viết | TypeScript, OpenStreetMap data | Dũng (BE 2) khởi tạo, Tuấn (FE 1) mở rộng dữ liệu thật |
-| `docs/` | Tài liệu thiết kế, đặc tả API, Postman collection | Markdown, Mermaid, Postman JSON | Cả nhóm |
+| `docs/` | Tài liệu thiết kế, **13 sơ đồ `.drawio`**, Postman & OpenAPI 3.0.3, báo cáo, checklist | Markdown, Draw.io XML, OpenAPI JSON | Cả nhóm |
 
 ## 2.8. Đóng góp và sử dụng AI trong chương
 
@@ -730,29 +598,9 @@ Toàn bộ ứng dụng frontend sử dụng chiến lược **Client-Side Rende
 
 ## 3.2. Màn hình và điều hướng
 
-```mermaid
-flowchart TD
-    Gate["Auth Gate (/ , /login, /register, /forgot-password)"]
-    Gate -- "Đăng nhập / Đăng ký thành công" --> Home["MH-01: Bảng tin (/)"]
-    Gate -- "Đăng nhập với tư cách Khách" --> Home
-    Home --> PostD["MH-02: Chi tiết bài viết (/posts/:id)"]
-    Home --> Map["MH-03: Bản đồ ẩm thực (/map)"]
-    Home --> Places["MH-04: Khám phá quán (/places)"]
-    Places --> PlaceD["MH-05: Chi tiết quán (/places/:id)"]
-    PlaceD -- "Xem bản đồ / Chỉ đường" --> Map
-    PlaceD --> EditPlace["MH-06: Sửa quán (/places/:id/edit)"]
-    Places --> AddPlace["MH-06: Thêm quán (/places/new)"]
-    Home --> Groups["MH-18: Hội nhóm (/groups)"]
-    Home --> Friends["MH-07: Bạn bè (/friends)"]
-    Friends --> Msg["MH-08: Tin nhắn (/messages)"]
-    Home --> Notif["MH-09: Thông báo (/notifications)"]
-    Home --> Book["MH-10: Đã lưu (/bookmarks)"]
-    Home --> Prof["MH-11: Hồ sơ (/profile/:username)"]
-    Home --> Admin["MH-12: Quản trị (/admin)"]
-    Gate --> Info["MH-13: Giới thiệu / Điều khoản / Quy chuẩn / Liên hệ"]
-```
+![Hình 3.1 - Sơ đồ chuyển màn hình](images/diagrams/fig-3-1.png)
 
-**Hình 3.1. Sơ đồ chuyển màn hình và luồng Khách / Thành viên / Quản trị viên**
+**Hình 3.1. Sơ đồ chuyển màn hình (Screen Flow) theo quyền truy cập** *(file gốc: `docs/diagrams/06-hinh-3-1-screen-flow.drawio`)*
 
 **Bảng 3.3. Danh sách màn hình** *(đối chiếu trực tiếp `client/src/App.tsx`)*
 
@@ -789,17 +637,9 @@ Mã nguồn giao diện chia theo kiến trúc **feature-based** kết hợp th�
 - `client/src/components/layout/`: khung ứng dụng (`Sidebar`, `Header`, `Footer`, `BottomNavigation`).
 - `client/src/features/<tên-nghiệp-vụ>/`: gom `pages/`, `components/`, `services/`/`store` riêng của 12 phân hệ (`auth`, `posts`, `places`, `reviews`, `maps`, `profiles`, `notifications`, `friends`, `messages`, `groups`, `admin`, `info`).
 
-```text
-FoodMapView (client/src/features/maps/pages/FoodMapView.tsx)
-├── MapFloatingTopBar (tìm kiếm, bán kính 500m–5km, chip lọc danh mục/giá/sao)
-├── MapCanvas (React Leaflet MapContainer, TileLayer, Marker, Circle, Polyline)
-├── MapControls (GPS, Zoom +, Zoom -, đổi nền bản đồ)
-├── MapLegend (chú thích màu ghim theo loại quán)
-├── MapPlaceCard (thẻ tóm tắt quán đang chọn, bookmark, mở chi tiết, chỉ đường)
-└── MapDirectionsPanel (chế độ đi bộ/lái xe, khoảng cách, thời gian, từng bước tiếng Việt)
-```
+![Hình 3.2 - Cây component FoodMapView](images/diagrams/fig-3-2.png)
 
-**Hình 3.2. Cây component của màn hình Bản đồ ẩm thực (`FoodMapView`)**
+**Hình 3.2. Cây component của màn hình Bản đồ ẩm thực (`FoodMapView`)** *(file gốc: `docs/diagrams/13-hinh-3-2-component-tree.drawio`)*
 
 ### 3.3.2. Quản lý trạng thái
 
@@ -1187,22 +1027,9 @@ Content-Type: application/json
 | `new_group_message` *(chuẩn bị sẵn)* | Server → Client | Payload tin nhắn nhóm | Phòng `user_<memberId>` | Helper `sendGroupMessageToMembers` đã thêm ở `socket.ts` (`5c7e727`), chưa gắn vào client/service |
 | `register_user` | Client → Server | (Bỏ qua tham số) | Server | Giữ tương thích ngược, chỉ join lại chính phòng `user_${socket.data.userId}` |
 
-```mermaid
-sequenceDiagram
-    participant C1 as Client A (Socket)
-    participant S as Socket.IO Server (jwt auth)
-    participant C2 as Client B (Socket)
+![Hình 4.1 - Sequence Socket.IO](images/diagrams/fig-4-1.png)
 
-    C1->>S: connect { auth: { token: JWT_A } }
-    S->>S: verifyAccessToken + check User ACTIVE -> join room user_A
-    C2->>S: connect { auth: { token: JWT_B } }
-    S->>S: verifyAccessToken + check User ACTIVE -> join room user_B
-    Note over C1,C2: Khi A gửi tin / follow / yummy qua REST API
-    S-->>C2: emit "new_message" / "new_notification" / "friend_update"
-    Note over C2: Trường hợp B mất mạng -> client reconnect tối đa 5 lần & tải lại REST unread-count
-```
-
-**Hình 4.1. Biểu đồ tuần tự giao tiếp thời gian thực Socket.IO**
+**Hình 4.1. Biểu đồ tuần tự (Sequence Diagram) xác thực, sự kiện và mất/kết nối lại Socket.IO** *(file gốc: `docs/diagrams/07-hinh-4-1-sequence-socketio.drawio`)*
 
 ## 4.8. Giao tiếp với hệ thống bên ngoài và giữa các dịch vụ
 
@@ -1267,20 +1094,9 @@ Chương này đi sâu vào phía máy chủ: các thư viện backend, kiến t
 
 Backend theo kiến trúc **phân tầng (Layered Modular Monolith)**: `Routes → Middlewares → Controllers → Services → Models`. Tầng `services/` chứa toàn bộ nghiệp vụ và truy vấn Mongoose (không phụ thuộc `req`/`res` Express); tầng `controllers/` chỉ đọc input, gọi service và trả `successResponse`/`errorResponse`; tầng `middlewares/` xử lý xuyên suốt.
 
-```mermaid
-flowchart LR
-    Req["HTTP Request"] --> TP["trust proxy (1)"]
-    TP --> CORS["cors(corsOptions)"]
-    CORS --> Parse["express.json / urlencoded (10mb)"]
-    Parse --> RL["Rate Limiters (api, auth, report, write)"]
-    RL --> Auth["authenticate / optionalAuthenticate + requireRole"]
-    Auth --> Val["validate(Zod schema)"]
-    Val --> Ctrl["Controller -> Service -> Mongoose Model"]
-    Ctrl --> Res["successResponse / errorResponse"]
-    Ctrl -. "AppError / CastError / 11000 / MulterError" .-> Err["errorHandler tập trung"]
-```
+![Hình 5.1 - Pipeline Express](images/diagrams/fig-5-1.png)
 
-**Hình 5.1. Kiến trúc và chuỗi xử lý yêu cầu của backend Express**
+**Hình 5.1. Biểu đồ hoạt động chuỗi xử lý yêu cầu (Pipeline) Express** *(file gốc: `docs/diagrams/08-hinh-5-1-express-pipeline.drawio`)*
 
 **Bảng 5.2. Các mô-đun nghiệp vụ của backend (13 mô-đun)**
 
@@ -1378,34 +1194,9 @@ Hệ thống dùng **MongoDB (cơ sở dữ liệu tài liệu)** với ODM Mong
 
 ### 5.4.2. Lược đồ dữ liệu
 
-```mermaid
-erDiagram
-    USERS ||--o{ PLACES : createdBy
-    USERS ||--o{ POSTS : authorId
-    USERS ||--o{ REVIEWS : authorId
-    USERS ||--o{ COMMENTS : authorId
-    USERS ||--o{ REACTIONS : userId
-    USERS ||--o{ BOOKMARKS : userId
-    USERS ||--o{ FOLLOWS : "followerId / followingId"
-    USERS ||--o{ FRIENDSHIPS : "requesterId / recipientId"
-    USERS ||--o{ MESSAGES : "senderId / recipientId"
-    USERS ||--o{ NOTIFICATIONS : "recipientId / senderId"
-    USERS ||--o{ REPORTS : "reporterId / resolvedBy"
-    PLACES ||--o{ REVIEWS : placeId
-    PLACES ||--o{ POSTS : placeId
-    PLACES ||--o{ BOOKMARKS : placeId
-    POSTS ||--o{ COMMENTS : postId
-    POSTS ||--o{ REACTIONS : postId
-    POSTS ||--o{ BOOKMARKS : postId
-    POSTS ||--o{ NOTIFICATIONS : postId
-    POSTS ||--o{ REPORTS : targetPostId
-    REVIEWS ||--o{ REPORTS : targetReviewId
-    USERS ||--o{ GROUPS : "ownerId / members"
-    GROUPS ||--o{ POSTS : groupId
-    COMMENTS ||--o{ COMMENTS : parentId
-```
+![Hình 5.2 - ERD 13 collections MongoDB](images/diagrams/fig-5-2.png)
 
-**Hình 5.2. Sơ đồ thực thể liên kết (13 collections MongoDB)**
+**Hình 5.2. Sơ đồ thực thể liên kết ERD Crow's Foot (13 collections MongoDB)** *(file gốc: `docs/diagrams/09-hinh-5-2-erd-13-collections.drawio`)*
 
 **Bảng 5.4. Danh sách collection dữ liệu** *(đối chiếu trực tiếp `server/src/models/*.ts`; đặc tả từng trường ở Phụ lục B)*
 
@@ -1453,9 +1244,26 @@ erDiagram
 
 ## 5.5. Bộ nhớ đệm và xử lý bất đồng bộ
 
-**Không áp dụng Redis / hàng đợi thông điệp (BullMQ/RabbitMQ)** trong phạm vi học phần vì ràng buộc gói miễn phí (`QĐ-06`) và quy mô thử nghiệm (`GĐ-01`) chưa yêu cầu tác vụ nền nặng hay bộ nhớ đệm phân tán. Các thành phần bất đồng bộ gọn nhẹ đang dùng:
-- **Bộ đếm rate limit trong bộ nhớ (`Map`):** định kỳ dọn khóa hết hạn bằng `setInterval(...).unref()` (bộ đếm đặt lại khi restart server).
-- **Chạy song song truy vấn độc lập bằng `Promise.all`:** ví dụ `getMyNotifications` chạy song song lấy trang + đếm chưa đọc; `uploadImages` tải song song tối đa 5 ảnh lên Cloudinary.
+**Không áp dụng Redis / hàng đợi thông điệp (BullMQ/RabbitMQ)** trong phạm vi học phần vì ràng buộc gói miễn phí (`QĐ-06`) và quy mô thử nghiệm (`GĐ-01`) chưa yêu cầu tác vụ nền nặng hay bộ nhớ đệm phân tán. Các cơ chế gọn nhẹ đang sử dụng được tổng hợp tại Bảng 5.6 và Bảng 5.7.
+
+**Bảng 5.6. Sử dụng bộ nhớ đệm**
+
+| Dữ liệu / Đối tượng | Nơi lưu | Thời gian sống (TTL) | Cơ chế làm mới / xóa | Lý do |
+| :--- | :--- | :--- | :--- | :--- |
+| Bộ đếm giới hạn tốc độ (`api`, `auth`, `write`, `report`) | Bộ nhớ RAM tiến trình Node.js (`Map`) | `1 phút` (`write`), `15 phút` (`api`/`auth`), `1 giờ` (`report`) | `setInterval(...).unref()` định kỳ xóa khóa hết hạn; đặt lại khi restart | Chặn spam O(1), không tốn chi phí Redis |
+| Bản đồ ảnh tile & font Google | HTTP Cache trình duyệt / CDN (`Cloudinary`, `OSM`) | Theo header `Cache-Control` của nhà cung cấp | Tự động xác thực lại theo ETag / max-age | Giảm băng thông và thời gian tải lặp lại |
+| Dữ liệu fallback ngoại tuyến (`MOCK_MAP_PLACES`, `mockPosts`) | Bundle tĩnh phía client | Theo phiên build frontend | Cập nhật khi build/deploy phiên bản mới | Bảo đảm giao diện không trắng trang khi mất mạng |
+| Kết quả truy vấn API (`places`, `posts`, `groups`) | **Không dùng Redis server-side** | — | Truy vấn trực tiếp MongoDB với chỉ mục `IXSCAN` (`0–9 ms`) | Dữ liệu nhỏ gọn, ưu tiên độ mới tuyệt đối |
+
+**Bảng 5.7. Các tác vụ bất đồng bộ và tác vụ theo lịch**
+
+| Tác vụ | Loại | Cơ chế thực hiện | Xử lý lỗi / Thử lại |
+| :--- | :--- | :--- | :--- |
+| Dọn khóa rate limit hết hạn | Định kỳ (`setInterval`) | `cleaner.unref()` trong `rateLimit.middleware.ts` | An toàn bộ nhớ, không chặn tiến trình Node thoát |
+| Đẩy thông báo, tin nhắn, cập nhật bạn bè | Bất đồng bộ thời gian thực | `Socket.IO` phát theo phòng `user_<id>` sau khi ghi DB | Ghi DB trước khi emit; client đồng bộ lại qua REST khi reconnect |
+| Tải tối đa 5 ảnh lên Cloudinary | Bất đồng bộ song song | `Promise.all` gọi `upload_stream` | Thất bại trả `500 UPLOAD_ERROR`; thiếu khóa chuyển fallback `/uploads` |
+| Truy vấn danh sách + đếm chưa đọc | Bất đồng bộ song song | `Promise.all` trong `getMyNotifications` / `seedData.ts` | Chuyển lỗi tới `errorHandler` tập trung |
+| Gửi email OTP quên mật khẩu | Bất đồng bộ I/O | `nodemailer` gửi qua SMTP/TLS | Thiếu cấu hình SMTP fallback ghi OTP ra console (dev) |
 
 ## 5.6. Các dịch vụ tích hợp
 
@@ -1466,7 +1274,7 @@ erDiagram
 | MongoDB Atlas | Cơ sở dữ liệu chính | Mongoose driver (`MONGODB_URI`) | Atlas M0 miễn phí | 512 MB dung lượng, giới hạn kết nối đồng thời | Log lỗi và dừng tiến trình khi khởi động fail; `be1/be2.test.ts` dùng `mongodb-memory-server` |
 | Cloudinary | Lưu trữ & phân phối ảnh | SDK `cloudinary ^2.5.1` (`upload_stream`) | Gói miễn phí | Giới hạn credit/băng thông theo gói | Khi chưa cấu hình khóa → fallback lưu cục bộ `/uploads`; khi lỗi → `500 UPLOAD_ERROR` |
 | Nodemailer (SMTP) | Gửi OTP quên mật khẩu | SMTP TLS (`SMTP_HOST/PORT/USER/PASS`) | `[CẦN ĐIỀN: Gmail App Password / Sandbox Mailtrap]` | Giới hạn số mail/ngày của nhà cung cấp | Khi chưa cấu hình SMTP → fallback ghi OTP ra console (dev) |
-| OpenStreetMap / CartoDB | Nền bản đồ & tọa độ seed | Tile HTTPS trên Leaflet; Overpass/Nominatim tạo dữ liệu | Công cộng miễn phí | Có rate limit (đã gặp HTTP 429/502 khi thu thập hàng loạt) | Đổi lớp bản đồ trên `MapControls`; dùng `MOCK_MAP_PLACES` khi offline |
+| OpenStreetMap (tile thường & HOT) | Nền bản đồ sáng/tối (filter CSS `.hust-dark-tiles`) & tọa độ seed | Tile HTTPS trên Leaflet; Overpass/Nominatim tạo dữ liệu | Công cộng miễn phí | Có rate limit (đã gặp HTTP 429/502 khi thu thập hàng loạt) | Đổi lớp bản đồ trên `MapControls`; dùng `MOCK_MAP_PLACES` khi offline |
 | OSRM Public API | Chỉ đường đi bộ / lái xe | HTTPS GET `router.project-osrm.org` | Công cộng miễn phí | Không có SLA, đôi lúc chậm | Fallback vẽ đường thẳng + khoảng cách Haversine |
 
 *Chi tiết tích hợp Cloudinary (`server/src/services/upload.service.ts`):* Frontend gửi `multipart/form-data` trường `images` (≤ 5 ảnh, ≤ 5 MB/ảnh) kèm JWT → `uploadImagesMiddleware` kiểm tra MIME và lưu tạm trong `multer.memoryStorage()` (không ghi rác ổ đĩa) → hàm `isCloudinaryConfigured()` phát hiện khóa thật hay giá trị placeholder → nếu hợp lệ thì stream buffer trực tiếp vào thư mục `hust-food` trên Cloudinary (`secure: true`) và trả mảng `secure_url`. Khi chạy `NODE_ENV=test`, hàm trả URL mô phỏng để test chạy nhanh và không tốn quota.
@@ -1525,25 +1333,9 @@ Chương này trình bày tài sản cần bảo vệ, cơ chế xác thực/ph�
 | `BM-05` | Thu hồi phiên & chặn khóa | Logout xóa `refreshToken` trong DB; `authenticate` & `initSocket` luôn truy vấn lại `User` để chặn tức thời tài khoản `BANNED` | `auth.middleware.ts`, `socket.ts` |
 | `BM-06` | Quên mật khẩu an toàn & chống dò | Mã OTP băm **SHA-256** trước khi lưu DB, hết hạn **15 phút**; `authLimiter` chặn quá **20 POST/15 phút/IP** | `auth.service.ts` L26, `rateLimit.middleware.ts` |
 
-```mermaid
-sequenceDiagram
-    participant C as React SPA (useAuthStore + Axios)
-    participant API as Express Auth API
-    participant DB as MongoDB (User)
+![Hình 6.1 - Sequence JWT Rotation](images/diagrams/fig-6-1.png)
 
-    C->>API: POST /auth/login { emailOrUsername, password }
-    API->>DB: findOne().select('+passwordHash')
-    API->>API: bcrypt.compare + kiểm tra status !== BANNED
-    API->>DB: Lưu refreshToken mới (select: false)
-    API-->>C: 200 { user, accessToken (15m), refreshToken (7d) }
-    Note over C,API: Khi accessToken hết hạn -> 401 TOKEN_EXPIRED
-    C->>API: POST /auth/refresh { refreshToken } (queue 1 request)
-    API->>DB: Kiểm tra refreshToken === DB.refreshToken & status ACTIVE
-    API->>DB: Ghi đè refreshToken mới (xoay vòng)
-    API-->>C: 200 { accessToken mới, refreshToken mới }
-```
-
-**Hình 6.1. Luồng đăng nhập, làm mới phiên xoay vòng và thu hồi token**
+**Hình 6.1. Biểu đồ tuần tự (Sequence Diagram) đăng nhập, xoay vòng JWT và đăng xuất** *(file gốc: `docs/diagrams/10-hinh-6-1-sequence-jwt.drawio`)*
 
 ## 6.3. Phân quyền
 
@@ -1669,25 +1461,9 @@ Nhóm lựa chọn mô hình **PaaS + DBaaS (không tự quản VPS)** phù hợ
 
 ## 7.2. Kiến trúc triển khai
 
-```mermaid
-flowchart TB
-    Browser["Trình duyệt người dùng (Desktop / Mobile)"]
-    FE["Frontend Static CDN<br/>[CẦN ĐIỀN: Vercel / Netlify / Render Static]"]
-    Render["Render Web Service (HTTPS / WSS)<br/>hust-food.onrender.com<br/>Node.js -> dist/server.js"]
-    Atlas[("MongoDB Atlas M0 (TLS)<br/>Cluster nội bộ truy cập qua URI")]
-    Cloud["Cloudinary CDN (HTTPS)"]
-    SMTP["SMTP Server (TLS)"]
-    OSM["OpenStreetMap / CartoDB & OSRM"]
+![Hình 7.1 - Deployment Diagram](images/diagrams/fig-7-1.png)
 
-    Browser -- "HTTPS" --> FE
-    Browser -- "HTTPS /api/v1 & WSS Socket.IO" --> Render
-    Browser -- "HTTPS (tiles / routes)" --> OSM
-    Render -- "TLS (MONGODB_URI)" --> Atlas
-    Render -- "HTTPS (API Key)" --> Cloud
-    Render -- "SMTP/TLS" --> SMTP
-```
-
-**Hình 7.1. Sơ đồ triển khai hệ thống HUST-Food**
+**Hình 7.1. Sơ đồ triển khai (UML Deployment Diagram) hệ thống HUST-Food** *(file gốc: `docs/diagrams/11-hinh-7-1-deployment.drawio`)*
 
 **Bảng 7.2. Các thành phần hạ tầng**
 
@@ -2169,10 +1945,10 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 
 | Thành viên | Vai trò trong nhóm | Khía cạnh kỹ thuật phụ trách chính | Chức năng, mô-đun phụ trách | Người dự phòng |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tuấn (FE 1)** `[tuanit2hust]` | Frontend Lead & UI Architect | React/TS/Tailwind, Axios/Zustand, tích hợp FE–BE, mở rộng dữ liệu & tính năng xã hội | `FR-01`–`07`, `FR-15`–`20`, `FR-24`–`27`; `MH-01`–`05`, `10`, `11`, `13`, `14`, `16`, `17`; `API-50`–`60` | Vũ (FE 2) |
-| **Dũng (BE 2)** `[Dung16102004]` | Backend Dev & DevOps | MongoDB Atlas, `$geoNear`, Reviews, Socket.IO, Rate Limit, Admin | `FR-08`–`13`, `FR-21`–`23`; `API-31`–`49`; `places`, `reviews`, `notifications`, `reports`, `admin` | Vương (BE 1) |
-| **Vương (BE 1)** `[Vuong]` | Backend Lead & Git Master | Khởi tạo repo, Express, 8 models gốc, JWT/OTP, Cloudinary, Postman | `FR-01`–`07`, `FR-15`–`18`; `API-01`–`30`; `docs/HUST-Food.postman_collection.json` | Dũng (BE 2) |
-| **Vũ (FE 2)** `[Hoang Vu]` | Frontend Dev & Map/UI | Thiết kế, Map (sáng/tối, mobile), Places/Reviews/Notif UI, **Hội nhóm (`/groups`)**, **Vitest 15 tests**, **`React.lazy`** | `FR-08`–`13`, `FR-21`, `FR-28`; `MH-06`–`09`, `12`, `15`, `18`; `docs/05-ui-ux/` | Tuấn (FE 1) |
+| **Trịnh Minh Tuấn** *(Trưởng nhóm, FE 1)* `[tuanit2hust]` | Frontend Lead & UI Architect | React/TS/Tailwind, Axios/Zustand, tích hợp FE–BE, mở rộng dữ liệu & tính năng xã hội | `FR-01`–`07`, `FR-15`–`20`, `FR-24`–`27`; `MH-01`–`05`, `10`, `11`, `13`, `14`, `16`, `17`; `API-50`–`60` | Vũ (FE 2) |
+| **Cao Tiến Dũng** *(BE 2)* `[Dung16102004]` | Backend Dev & DevOps | MongoDB Atlas, `$geoNear`, Reviews, Socket.IO, Rate Limit, Admin | `FR-08`–`13`, `FR-21`–`23`; `API-31`–`49`; `places`, `reviews`, `notifications`, `reports`, `admin` | Vương (BE 1) |
+| **Nguyễn Duy Vương** *(BE 1)* `[Vuong]` | Backend Lead & Git Master | Khởi tạo repo, Express, 8 models gốc, JWT/OTP, Cloudinary, Postman | `FR-01`–`07`, `FR-15`–`18`; `API-01`–`30`; `docs/HUST-Food.postman_collection.json` | Dũng (BE 2) |
+| **Phan Hoàng Vũ** *(FE 2)* `[Hoang Vu]` | Frontend Dev & Map/UI | Thiết kế, Map (sáng/tối, mobile), Places/Reviews/Notif UI, **Hội nhóm (`/groups`)**, **Vitest 15 tests**, **`React.lazy`** | `FR-08`–`13`, `FR-21`, `FR-28`; `MH-06`–`09`, `12`, `15`, `18`; `docs/05-ui-ux/` | Tuấn (FE 1) |
 
 ## 10.2. Quản lý tiến độ
 
@@ -2212,11 +1988,11 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 
 > *Mỗi thành viên tự hoàn thiện phiếu của mình (≤ 1 trang). Phần chưa rõ để trống `[CẦN ĐIỀN]`.*
 
-**Bảng 10.4a. Phiếu đóng góp cá nhân — Tuấn (FE 1)**
+**Bảng 10.4a. Phiếu đóng góp cá nhân — Trịnh Minh Tuấn (Trưởng nhóm, FE 1)**
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
-| Họ tên, MSSV, vai trò | `[CẦN ĐIỀN họ tên, MSSV]` — Frontend Lead & UI Architect (`tuanit2hust`) |
+| Họ tên, MSSV, vai trò | **Trịnh Minh Tuấn**, MSSV: `[CẦN ĐIỀN]` — Trưởng nhóm, Frontend Lead & UI Architect (`tuanit2hust`) |
 | Khía cạnh & chức năng phụ trách | `auth`, `profiles`, `posts`, `friends`, `messages`, tích hợp FE–BE, Guest Mode, Lightbox, mở rộng dữ liệu thật (`FR-01`–`07`, `15`–`20`, `24`–`27`, `API-50`–`60`) |
 | Phần tự thực hiện | `[CẦN ĐIỀN rõ phần tự viết và quyết định thiết kế]` |
 | Phần có AI hỗ trợ | `[CẦN ĐIỀN mức AI và mã AI-xxx cụ thể]` |
@@ -2227,11 +2003,11 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 | Điểm chưa làm tốt | `[CẦN ĐIỀN: ví dụ push thẳng main giai đoạn cuối, chưa viết CI/CD & Playwright E2E]` |
 | Phần sẵn sàng trình bày khi vấn đáp | (1) Axios refresh queue; (2) Guest Mode guard; (3) Kết bạn/Nhắn tin Socket.IO; (4) `ImageLightbox`; (5) Quy trình chuẩn hóa 124 quán thật |
 
-**Bảng 10.4b. Phiếu đóng góp cá nhân — Dũng (BE 2)**
+**Bảng 10.4b. Phiếu đóng góp cá nhân — Cao Tiến Dũng (BE 2)**
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
-| Họ tên, MSSV, vai trò | `[CẦN ĐIỀN họ tên, MSSV]` — Backend Dev & DevOps (`Dung16102004`) |
+| Họ tên, MSSV, vai trò | **Cao Tiến Dũng**, MSSV: `[CẦN ĐIỀN]` — Backend Dev & DevOps (`Dung16102004`) |
 | Khía cạnh & chức năng phụ trách | `places`, `reviews`, `notifications`, `reports`, `admin`, `rateLimit` (`FR-08`–`13`, `21`–`23`, `API-31`–`49`) |
 | Phần tự thực hiện | `[CẦN ĐIỀN]` |
 | Phần có AI hỗ trợ | `[CẦN ĐIỀN]` |
@@ -2242,11 +2018,11 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 | Điểm chưa làm tốt | `[CẦN ĐIỀN]` |
 | Phần sẵn sàng trình bày khi vấn đáp | `[CẦN ĐIỀN 3–5 ý]` |
 
-**Bảng 10.4c. Phiếu đóng góp cá nhân — Vương (BE 1)**
+**Bảng 10.4c. Phiếu đóng góp cá nhân — Nguyễn Duy Vương (BE 1)**
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
-| Họ tên, MSSV, vai trò | `[CẦN ĐIỀN họ tên, MSSV]` — Backend Lead & Git Master (`Vuong`) |
+| Họ tên, MSSV, vai trò | **Nguyễn Duy Vương**, MSSV: `[CẦN ĐIỀN]` — Backend Lead & Git Master (`abnoka134` / `Vuong`) |
 | Khía cạnh & chức năng phụ trách | Khởi tạo repo, Models gốc, Auth JWT/OTP, Users/Follow/Bookmarks, Posts/Comments/Upload, Postman (`FR-01`–`07`, `15`–`18`, `API-01`–`30`) |
 | Phần tự thực hiện | `[CẦN ĐIỀN]` |
 | Phần có AI hỗ trợ | `[CẦN ĐIỀN]` |
@@ -2257,11 +2033,11 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 | Điểm chưa làm tốt | `[CẦN ĐIỀN]` |
 | Phần sẵn sàng trình bày khi vấn đáp | `[CẦN ĐIỀN 3–5 ý]` |
 
-**Bảng 10.4d. Phiếu đóng góp cá nhân — Vũ (FE 2)**
+**Bảng 10.4d. Phiếu đóng góp cá nhân — Phan Hoàng Vũ (FE 2)**
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
-| Họ tên, MSSV, vai trò | `[CẦN ĐIỀN họ tên, MSSV]` — Frontend Dev & Map/UI Tester (`Hoang Vu`) |
+| Họ tên, MSSV, vai trò | **Phan Hoàng Vũ**, MSSV: `[CẦN ĐIỀN]` — Frontend Dev & Map/UI Tester (`Hoang Vu`) |
 | Khía cạnh & chức năng phụ trách | Tài liệu thiết kế `docs/05-ui-ux/`, khung cấu trúc dự án, React Leaflet Map, UI Places/Reviews/Notifications (`MH-06`–`09`, `12`, `15`) |
 | Phần tự thực hiện | `[CẦN ĐIỀN]` |
 | Phần có AI hỗ trợ | `[CẦN ĐIỀN]` |
@@ -2278,7 +2054,7 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 
 **Bảng 10.5. Tổng hợp đóng góp của nhóm**
 
-| Nội dung | Tuấn (`tuanit2hust`) | Dũng (`Dung16102004`) | Vương (`Vuong`) | Vũ (`Hoang Vu`) |
+| Nội dung | Trịnh Minh Tuấn | Cao Tiến Dũng | Nguyễn Duy Vương | Phan Hoàng Vũ |
 | :--- | :---: | :---: | :---: | :---: |
 | Phân tích yêu cầu, kiến trúc | Cập nhật `PRODUCT.md`, `DESIGN.md` | Thiết kế BE2 | Khởi tạo đặc tả BE1 | Bộ tài liệu `docs/` & UI/UX |
 | Frontend | Auth, Profile, Posts, Friends, Messages, Lightbox, Guest Mode | — | — | Map Leaflet, Places, Reviews, Notif UI |
