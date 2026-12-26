@@ -7,18 +7,18 @@
 
 # HUST-FOOD: MẠNG XÃ HỘI ẨM THỰC, BẢN ĐỒ TƯƠNG TÁC VÀ ĐÁNH GIÁ QUÁN ĂN
 
-- **Nhóm:** `[CẦN ĐIỀN: Số hiệu nhóm]`
-- **Mã lớp học:** `[CẦN ĐIỀN: Mã lớp]`
+- **Nhóm:** `19`
+- **Mã lớp học:** `172920`
 - **Giảng viên hướng dẫn:** Nguyễn Mạnh Tuấn
 
 ### Danh sách sinh viên thực hiện
 
 | STT | Họ và tên | MSSV | Email | Tài khoản GitHub |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Trịnh Minh Tuấn** *(Trưởng nhóm, FE 1)* | `[CẦN ĐIỀN]` | `trinhtuan0512@gmail.com` | `tuanit2hust` (remote: `tuan-newcoder`) |
-| 2 | **Cao Tiến Dũng** *(BE 2)* | `[CẦN ĐIỀN]` | `tiendung16102004@gmail.com` | `Dung16102004` |
-| 3 | **Nguyễn Duy Vương** *(BE 1)* | `[CẦN ĐIỀN]` | `vtt0103@gmail.com` | `abnoka134` (git author: `Vuong`) |
-| 4 | **Phan Hoàng Vũ** *(FE 2)* | `[CẦN ĐIỀN]` | `hoangvu180225@gmail.com` | `Hoang Vu` (`[CẦN ĐIỀN: username GitHub]`) |
+| 1 | **Trịnh Minh Tuấn** *(Trưởng nhóm, FE 1)* | `20235453` | `tuan.tm235453@sis.hust.edu.vn` (`trinhtuan0512@gmail.com`) | `tuanit2hust` (remote: `tuan-newcoder`) |
+| 2 | **Cao Tiến Dũng** *(BE 2)* | `20239754` | `dung.ct239754@sis.hust.edu.vn` (`tiendung16102004@gmail.com`) | `Dung16102004` |
+| 3 | **Nguyễn Duy Vương** *(BE 1)* | `20235463` | `vuong.nd235463@sis.hust.edu.vn` (`vtt0103@gmail.com`) | `abnoka134` (git author: `Vuong`) |
+| 4 | **Phan Hoàng Vũ** *(FE 2)* | `20235462` | `vu.ph235462@sis.hust.edu.vn` (`hoangvu180225@gmail.com`) | `hoangvu180225-cell` (git author: `Hoang Vu`) |
 
 > *Ghi chú: Nhóm thực tế gồm **4 thành viên** (theo `docs/07-project-management/team-assignments.md` và lịch sử `git shortlog`). Xác nhận lại ai là Trưởng nhóm và bổ sung đầy đủ họ tên, MSSV, tài khoản GitHub chính thức. Nếu chuyển sang Word (`.docx`), xóa dòng STT 5 trong mẫu gốc.*
 
@@ -30,7 +30,7 @@
 
 | STT | Sản phẩm | Link hoặc vị trí | Ghi chú |
 | :---: | :--- | :--- | :--- |
-| 1 | Repository mã nguồn và tài liệu | https://github.com/tuan-newcoder/HUST-Food | `[CẦN ĐIỀN: Công khai / Riêng tư, đã cấp quyền cho tài khoản giảng viên]` |
+| 1 | Repository mã nguồn và tài liệu | https://github.com/tuan-newcoder/HUST-Food | Công khai (Public) |
 | 2 | Phiên bản nộp | Commit `08a09b3` (PR `#15`, cập nhật từ `eeba7fb`) | Ngày chốt mã nguồn khảo sát: `24/12/2026` (`[CẦN ĐIỀN: tạo Git tag nếu nộp theo tag]`) |
 | 3 | Bản demo online | Backend: `https://hust-food.onrender.com/api/v1`<br>Frontend: `[CẦN ĐIỀN: URL Frontend online trên Vercel/Netlify/...]` | Nền tảng Backend: Render (gói miễn phí — **đang hoạt động** tại kiểm tra `24/12/2026 19:38 +07:00`: `GET /health` trả `200 OK`, `/api/v1/places` đủ **124 quán**, `/api/v1/groups` trả `200 OK` với **5 nhóm**, `/api/v1/posts/feed` **30 bài viết**, xác nhận đã deploy bản `08a09b3`). Duy trì đến: `[CẦN ĐIỀN: dd/mm/yyyy]` |
 | 4 | Tài liệu Web API | `docs/HUST-Food.postman_collection.json`, `docs/04-api-spec/openapi.json` và `docs/04-api-spec/*.md` | Postman Collection v2.1 (**66 requests / 10 nhóm**) & đặc tả **OpenAPI 3.0.3** (`55 paths / 66 operations`) |
@@ -52,8 +52,8 @@
 
 ### Môi trường đã kiểm tra
 
-- **Trình duyệt máy tính:** `[CẦN ĐIỀN: Ví dụ Chrome 1xx, Edge 1xx, Firefox 1xx]`
-- **Thiết bị di động:** `[CẦN ĐIỀN: Tên thiết bị thật / kích thước giả lập DevTools, hệ điều hành, trình duyệt]`
+- **Trình duyệt máy tính:** Google Chrome, Cốc Cốc (trên Windows)
+- **Thiết bị di động:** Giả lập kích thước di động trên Chrome DevTools (`390×844`) `[CẦN ĐIỀN thêm nếu có test trên điện thoại thật]`
 - **Lưu ý khi sử dụng:**
   - Nếu triển khai trên gói miễn phí Render, lần truy cập đầu tiên sau thời gian nghỉ có thể mất khoảng 30–60 giây để máy chủ khởi động lại (`client/src/services/axiosClient.ts` đã cấu hình `timeout: 60000` ms).
   - Chức năng định vị GPS trên bản đồ (`/map`) yêu cầu người dùng cấp quyền vị trí trình duyệt; nếu từ chối, bản đồ mặc định lấy tâm tại Đại học Bách Khoa Hà Nội (`[21.005527, 105.843593]`).
@@ -63,7 +63,7 @@
 
 ## CAM KẾT CỦA NHÓM
 
-Chúng tôi, các thành viên nhóm `[CẦN ĐIỀN: Số hiệu nhóm]`, cam kết:
+Chúng tôi, các thành viên nhóm `19`, cam kết:
 
 1. Báo cáo và sản phẩm là kết quả thực hiện project của nhóm. Mã nguồn, thư viện, mẫu giao diện, hình ảnh, tài liệu và dịch vụ của bên thứ ba đều được ghi rõ nguồn và tuân thủ giấy phép sử dụng.
 2. Việc sử dụng AI được khai báo đầy đủ, đúng mức độ trong nhật ký sử dụng AI ở Phụ lục A, các bảng cuối chương và Chương 9.
@@ -77,10 +77,10 @@ Chúng tôi, các thành viên nhóm `[CẦN ĐIỀN: Số hiệu nhóm]`, cam k
 
 | STT | Họ và tên | MSSV | Nội dung phụ trách chính | Chữ ký |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | Trịnh Minh Tuấn *(Trưởng nhóm, FE 1)* | `[CẦN ĐIỀN]` | Kiến trúc FE, Auth/Profile/Posts UI, tích hợp FE–BE, Guest Mode, Lightbox, mở rộng dữ liệu thật | `[Ký]` |
-| 2 | Cao Tiến Dũng *(BE 2)* | `[CẦN ĐIỀN]` | Places, Reviews 4 tiêu chí, `$geoNear`, Socket.IO Notifications, Reports, Admin, Rate Limit | `[Ký]` |
-| 3 | Nguyễn Duy Vương *(BE 1)* | `[CẦN ĐIỀN]` | Khởi tạo repo, Models/DB, Auth JWT, Mailer OTP, Users/Follow/Bookmarks, Posts/Comments/Upload, Postman | `[Ký]` |
-| 4 | Phan Hoàng Vũ *(FE 2)* | `[CẦN ĐIỀN]` | Tài liệu thiết kế UI/UX, Leaflet Map, Places/Reviews/Notifications UI kit | `[Ký]` |
+| 1 | Trịnh Minh Tuấn *(Trưởng nhóm, FE 1)* | `20235453` | Kiến trúc FE, Auth/Profile/Posts UI, tích hợp FE–BE, Guest Mode, Lightbox, mở rộng dữ liệu thật | `[Ký]` |
+| 2 | Cao Tiến Dũng *(BE 2)* | `20239754` | Places, Reviews 4 tiêu chí, `$geoNear`, Socket.IO Notifications, Reports, Admin, Rate Limit | `[Ký]` |
+| 3 | Nguyễn Duy Vương *(BE 1)* | `20235463` | Khởi tạo repo, Models/DB, Auth JWT, Mailer OTP, Users/Follow/Bookmarks, Posts/Comments/Upload, Postman | `[Ký]` |
+| 4 | Phan Hoàng Vũ *(FE 2)* | `20235462` | Tài liệu thiết kế UI/UX, Leaflet Map (Dark Mode, Mobile), Places/Reviews/Notif UI, Hội nhóm `/groups`, Vitest, `React.lazy` | `[Ký]` |
 
 Hà Nội, ngày `[..]` tháng `12` năm `2026`
 
@@ -1992,7 +1992,7 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
-| Họ tên, MSSV, vai trò | **Trịnh Minh Tuấn**, MSSV: `[CẦN ĐIỀN]` — Trưởng nhóm, Frontend Lead & UI Architect (`tuanit2hust`) |
+| Họ tên, MSSV, vai trò | **Trịnh Minh Tuấn**, MSSV: `20235453` — Trưởng nhóm, Frontend Lead & UI Architect (`tuanit2hust`) |
 | Khía cạnh & chức năng phụ trách | `auth`, `profiles`, `posts`, `friends`, `messages`, tích hợp FE–BE, Guest Mode, Lightbox, mở rộng dữ liệu thật (`FR-01`–`07`, `15`–`20`, `24`–`27`, `API-50`–`60`) |
 | Phần tự thực hiện | `[CẦN ĐIỀN rõ phần tự viết và quyết định thiết kế]` |
 | Phần có AI hỗ trợ | `[CẦN ĐIỀN mức AI và mã AI-xxx cụ thể]` |
@@ -2007,7 +2007,7 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
-| Họ tên, MSSV, vai trò | **Cao Tiến Dũng**, MSSV: `[CẦN ĐIỀN]` — Backend Dev & DevOps (`Dung16102004`) |
+| Họ tên, MSSV, vai trò | **Cao Tiến Dũng**, MSSV: `20239754` — Backend Dev & DevOps (`Dung16102004`) |
 | Khía cạnh & chức năng phụ trách | `places`, `reviews`, `notifications`, `reports`, `admin`, `rateLimit` (`FR-08`–`13`, `21`–`23`, `API-31`–`49`) |
 | Phần tự thực hiện | `[CẦN ĐIỀN]` |
 | Phần có AI hỗ trợ | `[CẦN ĐIỀN]` |
@@ -2022,7 +2022,7 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
-| Họ tên, MSSV, vai trò | **Nguyễn Duy Vương**, MSSV: `[CẦN ĐIỀN]` — Backend Lead & Git Master (`abnoka134` / `Vuong`) |
+| Họ tên, MSSV, vai trò | **Nguyễn Duy Vương**, MSSV: `20235463` — Backend Lead & Git Master (`abnoka134` / `Vuong`) |
 | Khía cạnh & chức năng phụ trách | Khởi tạo repo, Models gốc, Auth JWT/OTP, Users/Follow/Bookmarks, Posts/Comments/Upload, Postman (`FR-01`–`07`, `15`–`18`, `API-01`–`30`) |
 | Phần tự thực hiện | `[CẦN ĐIỀN]` |
 | Phần có AI hỗ trợ | `[CẦN ĐIỀN]` |
@@ -2037,7 +2037,7 @@ Nhóm gồm **4 thành viên**, chia theo hai cặp song song **BE 1 – FE 1** 
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
-| Họ tên, MSSV, vai trò | **Phan Hoàng Vũ**, MSSV: `[CẦN ĐIỀN]` — Frontend Dev & Map/UI Tester (`Hoang Vu`) |
+| Họ tên, MSSV, vai trò | **Phan Hoàng Vũ**, MSSV: `20235462` — Frontend Dev & Map/UI Tester (`hoangvu180225-cell` / `Hoang Vu`) |
 | Khía cạnh & chức năng phụ trách | Tài liệu thiết kế `docs/05-ui-ux/`, khung cấu trúc dự án, React Leaflet Map, UI Places/Reviews/Notifications (`MH-06`–`09`, `12`, `15`) |
 | Phần tự thực hiện | `[CẦN ĐIỀN]` |
 | Phần có AI hỗ trợ | `[CẦN ĐIỀN]` |
