@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="HUST-Food Generator" version="24.7.17">
+  <diagram name="Hình 3.2 - Cây component FoodMapView" id="13-hinh-3-2-component-tree">
+    <mxGraphModel dx="1080" dy="440" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="440" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="r_11" value="FoodMapView
+(client/src/features/maps/pages/FoodMapView.tsx)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="365" y="24" width="350" height="52" as="geometry"/></mxCell>
+        <mxCell id="r_12" value="MapFloatingTopBar
+(tìm kiếm, bán kính
+500m–5km, chip lọc)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="30" y="150" width="162" height="76" as="geometry"/></mxCell>
+        <mxCell id="e_13" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="540" y="76" as="sourcePoint"/><mxPoint x="111.0" y="150" as="targetPoint"/><Array as="points"><mxPoint x="540" y="114"/><mxPoint x="111.0" y="114"/></Array></mxGeometry></mxCell>
+        <mxCell id="r_14" value="MapCanvas
+(MapContainer,
+TileLayer, Circle)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="206" y="150" width="162" height="76" as="geometry"/></mxCell>
+        <mxCell id="e_15" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="540" y="76" as="sourcePoint"/><mxPoint x="287.0" y="150" as="targetPoint"/><Array as="points"><mxPoint x="540" y="114"/><mxPoint x="287.0" y="114"/></Array></mxGeometry></mxCell>
+        <mxCell id="r_16" value="MapControls
+(GPS, Zoom +/−,
+đổi lớp bản đồ)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="382" y="150" width="162" height="76" as="geometry"/></mxCell>
+        <mxCell id="e_17" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="540" y="76" as="sourcePoint"/><mxPoint x="463.0" y="150" as="targetPoint"/><Array as="points"><mxPoint x="540" y="114"/><mxPoint x="463.0" y="114"/></Array></mxGeometry></mxCell>
+        <mxCell id="r_18" value="MapLegend
+(chú giải màu ghim
+theo danh mục)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="558" y="150" width="162" height="76" as="geometry"/></mxCell>
+        <mxCell id="e_19" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="540" y="76" as="sourcePoint"/><mxPoint x="639.0" y="150" as="targetPoint"/><Array as="points"><mxPoint x="540" y="114"/><mxPoint x="639.0" y="114"/></Array></mxGeometry></mxCell>
+        <mxCell id="r_20" value="MapPlaceCard
+(tóm tắt quán, lưu,
+chi tiết, chỉ đường)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="734" y="150" width="162" height="76" as="geometry"/></mxCell>
+        <mxCell id="e_21" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="540" y="76" as="sourcePoint"/><mxPoint x="815.0" y="150" as="targetPoint"/><Array as="points"><mxPoint x="540" y="114"/><mxPoint x="815.0" y="114"/></Array></mxGeometry></mxCell>
+        <mxCell id="r_22" value="MapDirectionsPanel
+(đi bộ/lái xe,
+bước tiếng Việt)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="910" y="150" width="142" height="76" as="geometry"/></mxCell>
+        <mxCell id="e_23" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="540" y="76" as="sourcePoint"/><mxPoint x="981.0" y="150" as="targetPoint"/><Array as="points"><mxPoint x="540" y="114"/><mxPoint x="981.0" y="114"/></Array></mxGeometry></mxCell>
+        <mxCell id="r_24" value="MapResizeHandler
+(invalidateSize)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="60" y="295" width="165" height="58" as="geometry"/></mxCell>
+        <mxCell id="e_25" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="287" y="226" as="sourcePoint"/><mxPoint x="142.5" y="295" as="targetPoint"/><Array as="points"><mxPoint x="287" y="262"/><mxPoint x="142.5" y="262"/></Array></mxGeometry></mxCell>
+        <mxCell id="r_26" value="MapViewportController
+(flyTo, fitBounds)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="240" y="295" width="185" height="58" as="geometry"/></mxCell>
+        <mxCell id="e_27" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="287" y="226" as="sourcePoint"/><mxPoint x="332.5" y="295" as="targetPoint"/><Array as="points"><mxPoint x="287" y="262"/><mxPoint x="332.5" y="262"/></Array></mxGeometry></mxCell>
+        <mxCell id="r_28" value="Marker / Polyline
+(ghim quán, tuyến OSRM)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="440" y="295" width="165" height="58" as="geometry"/></mxCell>
+        <mxCell id="e_29" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="287" y="226" as="sourcePoint"/><mxPoint x="522.5" y="295" as="targetPoint"/><Array as="points"><mxPoint x="287" y="262"/><mxPoint x="522.5" y="262"/></Array></mxGeometry></mxCell>
+        <mxCell id="fr_30" value="Dịch vụ &amp; Trạng thái liên kết (Props / Hooks)" style="rounded=0;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;dashed=1;dashPattern=6 4;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="650" y="286" width="400" height="118" as="geometry"/></mxCell>
+        <mxCell id="r_31" value="routingService.ts
+(OSRM + Haversine)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="674" y="322" width="166" height="56" as="geometry"/></mxCell>
+        <mxCell id="r_32" value="useThemeStore
+(bộ lọc .hust-dark-tiles)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=10;" vertex="1" parent="1"><mxGeometry x="860" y="322" width="166" height="56" as="geometry"/></mxCell>
+        <mxCell id="e_33" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;dashed=1;dashPattern=5 4;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="540" y="380" as="sourcePoint"/><mxPoint x="650" y="380" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e_34" value="" style="endArrow=none;endFill=0;startArrow=none;startFill=0;rounded=0;dashed=1;dashPattern=5 4;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="287" y="353" as="sourcePoint"/><mxPoint x="540" y="380" as="targetPoint"/><Array as="points"><mxPoint x="287" y="380"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_35" value="" style="endArrow=open;endFill=0;startArrow=none;startFill=0;rounded=0;dashed=1;dashPattern=5 4;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="981" y="226" as="sourcePoint"/><mxPoint x="981" y="286" as="targetPoint"/></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

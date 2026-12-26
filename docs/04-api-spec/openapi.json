@@ -1,0 +1,2849 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HUST-Food API",
+    "version": "1.0.0",
+    "description": "Đặc tả OpenAPI 3.0.3 đồng bộ từ `docs/HUST-Food.postman_collection.json` và `server/src/routes/*.route.ts` (60 APIs `/api/v1/*` + `/health`)."
+  },
+  "servers": [
+    {
+      "url": "https://hust-food.onrender.com/api/v1",
+      "description": "Production (Render)"
+    },
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Local Development"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "0. Health Check"
+        ],
+        "summary": "GET /health",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "1. Auth (F01 - F03)"
+        ],
+        "summary": "POST /auth/register",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "username": "student_bk",
+                "email": "student@hustfood.vn",
+                "password": "123456",
+                "fullName": "Sinh viên Bách Khoa"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "1. Auth (F01 - F03)"
+        ],
+        "summary": "POST /auth/login",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "emailOrUsername": "tuan_le",
+                "password": "123456"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "1. Auth (F01 - F03)"
+        ],
+        "summary": "POST /auth/refresh",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "refreshToken": "{{refreshToken}}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "1. Auth (F01 - F03)"
+        ],
+        "summary": "POST /auth/logout",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "1. Auth (F01 - F03)"
+        ],
+        "summary": "POST /auth/forgot-password",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "tuan.le@hustfood.vn"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": [
+          "1. Auth (F01 - F03)"
+        ],
+        "summary": "POST /auth/reset-password",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "token": "123456",
+                "newPassword": "newpass123"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "tags": [
+          "1. Auth (F01 - F03)"
+        ],
+        "summary": "POST /auth/change-password",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "currentPassword": "123456",
+                "newPassword": "12345678"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "GET /users/me",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "PUT /users/me",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "fullName": "Lê Anh Tuấn",
+                "bio": "Reviewer ẩm thực quanh khu Bách Khoa"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/top-reviewers": {
+      "get": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "GET /users/top-reviewers",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "5"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/users/{username}": {
+      "get": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "GET /users/:username",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/users/{username}/posts": {
+      "get": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "GET /users/:username/posts",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "postType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "ALL"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "12"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/users/{username}/places": {
+      "get": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "GET /users/:username/places",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "12"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/users/{userId}/follow": {
+      "post": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "POST /users/:id/follow",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/users/{userId}/followers": {
+      "get": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "GET /users/:id/followers",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "20"
+            }
+          }
+        ]
+      }
+    },
+    "/users/{userId}/following": {
+      "get": {
+        "tags": [
+          "2. Users & Follow (F03 - F04)"
+        ],
+        "summary": "GET /users/:id/following",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "20"
+            }
+          }
+        ]
+      }
+    },
+    "/bookmarks/toggle": {
+      "post": {
+        "tags": [
+          "3. Bookmarks (F05)"
+        ],
+        "summary": "POST /bookmarks/toggle",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "targetType": "PLACE",
+                "targetId": "{{placeId}}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks": {
+      "get": {
+        "tags": [
+          "3. Bookmarks (F05)"
+        ],
+        "summary": "GET /bookmarks",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "PLACE"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "12"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/upload/images": {
+      "post": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "POST /upload/images",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "maxItems": 5
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/posts/feed": {
+      "get": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "GET /posts/feed",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "ALL"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "10"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/posts/search": {
+      "get": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "GET /posts/search",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "bun ca"
+            }
+          },
+          {
+            "name": "postType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "ALL"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "10"
+            }
+          }
+        ]
+      }
+    },
+    "/posts/tags/trending": {
+      "get": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "GET /posts/tags/trending",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "8"
+            }
+          }
+        ]
+      }
+    },
+    "/posts": {
+      "post": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "POST /posts",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "postType": "EXPERIENCE",
+                "title": "Review Bún cá cay ngõ Tự Do",
+                "content": "Nước dùng đậm đà, giá sinh viên 35k cực kỳ đáng thử.",
+                "images": [],
+                "tags": [
+                  "bun-ca-cay",
+                  "ngo-tu-do"
+                ],
+                "placeId": "{{placeId}}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/posts/{postId}": {
+      "get": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "GET /posts/:id",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "PUT /posts/:id",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Review Bún cá cay ngõ Tự Do (Cập nhật)"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "DELETE /posts/:id",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/posts/{postId}/yummy": {
+      "post": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "POST /posts/:id/yummy",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/posts/{postId}/comments": {
+      "get": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "GET /posts/:id/comments",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "15"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "POST /posts/:id/comments",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "content": "Quán này trưa hay đông nhưng ăn rất ngon!",
+                "parentId": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comments/{commentId}": {
+      "delete": {
+        "tags": [
+          "4. Upload, Posts & Comments (F14 - F19)"
+        ],
+        "summary": "DELETE /comments/:id",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "commentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/places": {
+      "get": {
+        "tags": [
+          "5. Places & GeoNear Maps (F06 - F08, F11 - F13)"
+        ],
+        "summary": "GET /places",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "ALL"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "rating"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "12"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "5. Places & GeoNear Maps (F06 - F08, F11 - F13)"
+        ],
+        "summary": "POST /places",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Bún Cá Cay Bách Khoa",
+                "category": "STREET_FOOD",
+                "address": "18 Ngõ Tự Do, Hai Bà Trưng, Hà Nội",
+                "coverImage": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600",
+                "priceRange": {
+                  "min": 30000,
+                  "max": 50000
+                },
+                "openingHours": {
+                  "open": "07:00",
+                  "close": "21:30"
+                },
+                "menu": [
+                  {
+                    "name": "Bún cá đặc biệt",
+                    "price": 45000
+                  }
+                ],
+                "location": {
+                  "type": "Point",
+                  "coordinates": [
+                    105.8464,
+                    21.0007
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/nearby": {
+      "get": {
+        "tags": [
+          "5. Places & GeoNear Maps (F06 - F08, F11 - F13)"
+        ],
+        "summary": "GET /places/nearby ($geoNear)",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "21.0055"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "105.8431"
+            }
+          },
+          {
+            "name": "radius",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "1500"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "50"
+            }
+          }
+        ]
+      }
+    },
+    "/places/{placeId}": {
+      "get": {
+        "tags": [
+          "5. Places & GeoNear Maps (F06 - F08, F11 - F13)"
+        ],
+        "summary": "GET /places/:id",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "5. Places & GeoNear Maps (F06 - F08, F11 - F13)"
+        ],
+        "summary": "PUT /places/:id",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Bún Cá Cay Bách Khoa (Mới)"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "5. Places & GeoNear Maps (F06 - F08, F11 - F13)"
+        ],
+        "summary": "DELETE /places/:id (Admin)",
+        "description": "Yêu cầu quyền ADMIN (`role: \"ADMIN\"`).",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/places/{placeId}/reviews": {
+      "get": {
+        "tags": [
+          "6. Reviews 4 Tiêu Chí (F09 - F10)"
+        ],
+        "summary": "GET /places/:id/reviews",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "star",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "ALL"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "10"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "6. Reviews 4 Tiêu Chí (F09 - F10)"
+        ],
+        "summary": "POST /places/:id/reviews",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "ratings": {
+                  "taste": 5,
+                  "price": 4,
+                  "hygiene": 4,
+                  "service": 5
+                },
+                "content": "Nước dùng đậm đà, giá hợp lý và phục vụ rất nhanh nhẹn.",
+                "images": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reviews/{reviewId}": {
+      "put": {
+        "tags": [
+          "6. Reviews 4 Tiêu Chí (F09 - F10)"
+        ],
+        "summary": "PUT /reviews/:id",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "ratings": {
+                  "taste": 5,
+                  "price": 5,
+                  "hygiene": 4,
+                  "service": 5
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "6. Reviews 4 Tiêu Chí (F09 - F10)"
+        ],
+        "summary": "DELETE /reviews/:id",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "GET /notifications",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "15"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/notifications/{notificationId}/read": {
+      "patch": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "PATCH /notifications/:id/read",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/notifications/read-all": {
+      "patch": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "PATCH /notifications/read-all",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reports": {
+      "post": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "POST /reports",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "targetType": "POST",
+                "targetPostId": "{{postId}}",
+                "reason": "SPAM",
+                "description": "Bài viết có dấu hiệu spam quảng cáo."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/stats": {
+      "get": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "GET /admin/stats",
+        "description": "Yêu cầu quyền ADMIN (`role: \"ADMIN\"`).",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/admin/reports": {
+      "get": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "GET /admin/reports",
+        "description": "Yêu cầu quyền ADMIN (`role: \"ADMIN\"`).",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "PENDING"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "20"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/admin/reports/{reportId}": {
+      "patch": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "PATCH /admin/reports/:id",
+        "description": "Yêu cầu quyền ADMIN (`role: \"ADMIN\"`).",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "action": "HIDE_TARGET"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "GET /admin/users",
+        "description": "Yêu cầu quyền ADMIN (`role: \"ADMIN\"`).",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "ALL"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "20"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/admin/users/{userId}/status": {
+      "patch": {
+        "tags": [
+          "7. Notifications, Reports & Admin (F20 - F25)"
+        ],
+        "summary": "PATCH /admin/users/:id/status",
+        "description": "Yêu cầu quyền ADMIN (`role: \"ADMIN\"`).",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "status": "BANNED"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/friends": {
+      "get": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "GET /friends",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/friends/requests": {
+      "get": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "GET /friends/requests",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/friends/suggestions": {
+      "get": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "GET /friends/suggestions",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/friends/status/{userId}": {
+      "get": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "GET /friends/status/:userId",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/friends/request/{userId}": {
+      "post": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "POST /friends/request/:userId",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/friends/accept/{userId}": {
+      "post": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "POST /friends/accept/:userId",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/friends/{userId}": {
+      "delete": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "DELETE /friends/:userId",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/messages/conversations": {
+      "get": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "GET /messages/conversations",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/messages/unread-count": {
+      "get": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "GET /messages/unread-count",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/messages/{peerId}": {
+      "get": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "GET /messages/:peerId",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "peerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "8. Friends & Messages (Kết bạn & Nhắn tin)"
+        ],
+        "summary": "POST /messages/:peerId",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "peerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "content": "Trưa nay ra Tạ Quang Bửu ăn bún chả không?"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups": {
+      "get": {
+        "tags": [
+          "9. Groups (Hội nhóm chủ đề)"
+        ],
+        "summary": "GET /groups",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "all"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": ""
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "9. Groups (Hội nhóm chủ đề)"
+        ],
+        "summary": "POST /groups",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Hội Bún Cá Cay Bách Khoa",
+                "description": "Review các quán bún cá cay ngon quanh trường",
+                "category": "STREET_FOOD",
+                "area": "Quanh Bách Khoa",
+                "isPrivate": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}": {
+      "get": {
+        "tags": [
+          "9. Groups (Hội nhóm chủ đề)"
+        ],
+        "summary": "GET /groups/:groupId",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/groups/{groupId}/join": {
+      "post": {
+        "tags": [
+          "9. Groups (Hội nhóm chủ đề)"
+        ],
+        "summary": "POST /groups/:groupId/join",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/groups/{groupId}/leave": {
+      "post": {
+        "tags": [
+          "9. Groups (Hội nhóm chủ đề)"
+        ],
+        "summary": "POST /groups/:groupId/leave",
+        "responses": {
+          "200": {
+            "description": "Thành công (chuẩn `{ success: true, data, meta? }`)"
+          },
+          "201": {
+            "description": "Tạo mới thành công"
+          },
+          "400": {
+            "description": "Dữ liệu đầu vào không hợp lệ (Zod validation error)"
+          },
+          "401": {
+            "description": "Chưa xác thực hoặc accessToken hết hạn"
+          },
+          "403": {
+            "description": "Không đủ quyền truy cập hoặc tài khoản bị khóa"
+          },
+          "429": {
+            "description": "Vượt giới hạn tốc độ (Rate limit)"
+          }
+        },
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  }
+}

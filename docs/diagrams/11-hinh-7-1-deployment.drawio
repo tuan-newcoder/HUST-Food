@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="HUST-Food Generator" version="24.7.17">
+  <diagram name="Hình 7.1 - Deployment Diagram" id="11-hinh-7-1-deployment">
+    <mxGraphModel dx="1040" dy="560" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="560" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="nd_11" value="«device» Máy tính / Điện thoại
+«execution environment» Trình duyệt Web" style="shape=cube;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;verticalAlign=top;spacingTop=18;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="340" y="22" width="360" height="112" as="geometry"/></mxCell>
+        <mxCell id="r_12" value="«artifact» React 18 SPA
+(client/dist)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="405" y="80" width="230" height="38" as="geometry"/></mxCell>
+        <mxCell id="nd_13" value="«cloud» Hosting Frontend
+(Vercel / Netlify / Render Static)" style="shape=cube;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;verticalAlign=top;spacingTop=18;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="26" y="210" width="270" height="116" as="geometry"/></mxCell>
+        <mxCell id="r_14" value="«artifact» Bundle JS/CSS
+(682 kB chính + 12 chunks)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="50" y="268" width="220" height="38" as="geometry"/></mxCell>
+        <mxCell id="nd_15" value="«cloud» Render Web Service
+(hust-food.onrender.com)" style="shape=cube;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;verticalAlign=top;spacingTop=18;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="340" y="200" width="360" height="134" as="geometry"/></mxCell>
+        <mxCell id="r_16" value="«artifact» Node.js + Express + Socket.IO
+(dist/server.js, trust proxy=1)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="380" y="262" width="280" height="52" as="geometry"/></mxCell>
+        <mxCell id="nd_17" value="«external» OSM &amp; OSRM
+(tile.openstreetmap.org / HOT)" style="shape=cube;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;verticalAlign=top;spacingTop=18;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="745" y="210" width="270" height="116" as="geometry"/></mxCell>
+        <mxCell id="r_18" value="Tile PNG + JSON tuyến đường
+(không yêu cầu API key)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="770" y="268" width="218" height="38" as="geometry"/></mxCell>
+        <mxCell id="nd_19" value="«database» MongoDB Atlas M0" style="shape=cube;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;verticalAlign=top;spacingTop=18;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="60" y="405" width="280" height="122" as="geometry"/></mxCell>
+        <mxCell id="r_20" value="13 collections, 24 indexes
+(124 quán thật, 5 nhóm)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="92" y="462" width="214" height="46" as="geometry"/></mxCell>
+        <mxCell id="nd_21" value="«cloud» Cloudinary CDN" style="shape=cube;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;verticalAlign=top;spacingTop=18;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="385" y="405" width="270" height="122" as="geometry"/></mxCell>
+        <mxCell id="r_22" value="Lưu trữ &amp; tối ưu ảnh
+(tối đa 5 ảnh × 5 MB)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="412" y="462" width="214" height="46" as="geometry"/></mxCell>
+        <mxCell id="nd_23" value="«cloud» SMTP Mail Server" style="shape=cube;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;verticalAlign=top;spacingTop=18;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="700" y="405" width="280" height="122" as="geometry"/></mxCell>
+        <mxCell id="r_24" value="Nodemailer OTP
+quên mật khẩu (6 số)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=0;fontFamily=Arial;shadow=0;fontSize=11;" vertex="1" parent="1"><mxGeometry x="730" y="462" width="218" height="46" as="geometry"/></mxCell>
+        <mxCell id="e_25" value="«HTTPS»" style="endArrow=block;endFill=1;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="410" y="134" as="sourcePoint"/><mxPoint x="160" y="210" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e_26" value="«HTTPS /api/v1 &amp; WSS»" style="endArrow=block;endFill=1;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="520" y="134" as="sourcePoint"/><mxPoint x="520" y="200" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e_27" value="«HTTPS tiles / route»" style="endArrow=block;endFill=1;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="630" y="134" as="sourcePoint"/><mxPoint x="880" y="210" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e_28" value="«TLS / MONGODB_URI»" style="endArrow=block;endFill=1;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="440" y="334" as="sourcePoint"/><mxPoint x="200" y="405" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e_29" value="«HTTPS API Key»" style="endArrow=block;endFill=1;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="520" y="334" as="sourcePoint"/><mxPoint x="520" y="405" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e_30" value="«SMTP / TLS»" style="endArrow=block;endFill=1;startArrow=none;startFill=0;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Arial;fontSize=10;fontStyle=0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="600" y="334" as="sourcePoint"/><mxPoint x="840" y="405" as="targetPoint"/></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
