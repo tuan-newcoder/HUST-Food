@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import path from "node:path";
 import cors from "cors";
+import helmet from "helmet";
 import corsOptions from "./config/corsOptions";
 import apiRoutes from "./routes";
 import errorHandler from "./middlewares/error.middleware";
@@ -14,6 +15,12 @@ const app = express();
 app.set("trust proxy", 1);
 
 // Middlewares
+app.use(
+  helmet({
+    // Cho phép Frontend (khác origin) tải ảnh tĩnh từ /uploads
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
 app.use(cors(corsOptions));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));

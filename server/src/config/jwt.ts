@@ -5,15 +5,21 @@ export interface JwtPayload {
   role: string;
 }
 
-const getAccessSecret = (): string =>
-  process.env.JWT_ACCESS_SECRET ||
-  process.env.JWT_SECRET ||
-  'hust_food_access_secret_key_2026';
+const getAccessSecret = (): string => {
+  const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('Missing JWT_ACCESS_SECRET (or JWT_SECRET) environment variable.');
+  }
+  return secret;
+};
 
-const getRefreshSecret = (): string =>
-  process.env.JWT_REFRESH_SECRET ||
-  process.env.REFRESH_TOKEN_SECRET ||
-  'hust_food_refresh_token_secret_key_2026';
+const getRefreshSecret = (): string => {
+  const secret = process.env.JWT_REFRESH_SECRET || process.env.REFRESH_TOKEN_SECRET;
+  if (!secret) {
+    throw new Error('Missing JWT_REFRESH_SECRET (or REFRESH_TOKEN_SECRET) environment variable.');
+  }
+  return secret;
+};
 
 export const generateAccessToken = (payload: JwtPayload): string => {
   const options: SignOptions = {
