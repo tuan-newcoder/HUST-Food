@@ -15,10 +15,10 @@
 
 | STT | Họ và tên | MSSV | Email | Tài khoản GitHub |
 | :---: | :--- | :---: | :--- | :--- |
-| 1 | Trịnh Minh Tuấn (Trưởng nhóm, FE 1) | 20235453 | tuan.tm235453@sis.hust.edu.vn (trinhtuan0512@gmail.com) | tuanit2hust (remote: tuan-newcoder) |
-| 2 | Cao Tiến Dũng (BE 2) | 20239754 | dung.ct239754@sis.hust.edu.vn (tiendung16102004@gmail.com) | Dung16102004 |
-| 3 | Nguyễn Duy Vương (BE 1) | 20235463 | vuong.nd235463@sis.hust.edu.vn (vtt0103@gmail.com) | abnoka134 (git author: Vuong) |
-| 4 | Phan Hoàng Vũ (FE 2) | 20235462 | vu.ph235462@sis.hust.edu.vn (hoangvu180225@gmail.com) | Hoang Vu (hoangvu180225-cell) |
+| 1 | Trịnh Minh Tuấn (Trưởng nhóm) | 20235453 | tuan.tm235453@sis.hust.edu.vn (trinhtuan0512@gmail.com) | tuanit2hust (remote: tuan-newcoder) |
+| 2 | Cao Tiến Dũng | 20239754 | dung.ct239754@sis.hust.edu.vn (tiendung16102004@gmail.com) | Dung16102004 |
+| 3 | Nguyễn Duy Vương | 20235463 | vuong.nd235463@sis.hust.edu.vn (vtt0103@gmail.com) | abnoka134 (git author: Vuong) |
+| 4 | Phan Hoàng Vũ | 20235462 | vu.ph235462@sis.hust.edu.vn (hoangvu180225@gmail.com) | Hoang Vu (hoangvu180225-cell) |
 
 Hà Nội, tháng 12 năm 2026
 
@@ -75,10 +75,10 @@ Tình trạng sử dụng AI trong dự án: ☑ Có sử dụng &nbsp;&nbsp; �
 
 | STT | Họ và tên | MSSV | Nội dung phụ trách chính | Chữ ký |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | Trịnh Minh Tuấn (Trưởng nhóm, FE 1) | 20235453 | Kiến trúc FE, Auth/Profile/Posts UI, tích hợp FE–BE, Guest Mode, Lightbox, mở rộng dữ liệu thật | Trịnh Minh Tuấn |
-| 2 | Cao Tiến Dũng (BE 2) | 20239754 | Places, Reviews 4 tiêu chí, $geoNear, Socket.IO Notifications, Reports, Admin, Rate Limit | Cao Tiến Dũng |
-| 3 | Nguyễn Duy Vương (BE 1) | 20235463 | Khởi tạo repo, Models/DB, Auth JWT, Mailer OTP, Users/Follow/Bookmarks, Posts/Comments/Upload, Postman | Nguyễn Duy Vương |
-| 4 | Phan Hoàng Vũ (FE 2) | 20235462 | Tài liệu thiết kế UI/UX, Leaflet Map (Dark Mode, Mobile), Places/Reviews/Notif UI, Hội nhóm /groups, Vitest, React.lazy | Phan Hoàng Vũ |
+| 1 | Trịnh Minh Tuấn (Trưởng nhóm) | 20235453 | Kiến trúc FE, Auth/Profile/Posts UI, tích hợp FE–BE, Guest Mode, Lightbox, mở rộng dữ liệu thật | Trịnh Minh Tuấn |
+| 2 | Cao Tiến Dũng | 20239754 | Places, Reviews 4 tiêu chí, $geoNear, Socket.IO Notifications, Reports, Admin, Rate Limit | Cao Tiến Dũng |
+| 3 | Nguyễn Duy Vương | 20235463 | Khởi tạo repo, Models/DB, Auth JWT, Mailer OTP, Users/Follow/Bookmarks, Posts/Comments/Upload, Postman | Nguyễn Duy Vương |
+| 4 | Phan Hoàng Vũ | 20235462 | Tài liệu thiết kế UI/UX, Leaflet Map (Dark Mode, Mobile), Places/Reviews/Notif UI, Hội nhóm /groups, Vitest, React.lazy | Phan Hoàng Vũ |
 
 Hà Nội, ngày `[..]` tháng `12` năm `2026`
 
@@ -552,7 +552,7 @@ Dự án sử dụng mô hình monorepo gồm một repository GitHub duy nhất
 | Thư mục | Nội dung | Công nghệ | Người phụ trách chính |
 | :--- | :--- | :--- | :--- |
 | `client/src/features/auth`, `profiles`, `posts`, `friends`, `messages` | Giao diện xác thực, khách, hồ sơ, bảng tin, lightBox, kết bạn, nhắn tin | React 18, TypeScript, Tailwind CSS, Zustand | Trịnh Minh Tuấn *(phối hợp mở rộng dữ liệu)* |
-| `client/src/features/places`, `reviews`, `maps`, `notifications`, `groups`, `admin` | Khám phá/chi tiết quán, đánh giá 4 tiêu chí, bản đồ Leaflet/OSRM, thông báo, hội nhóm, quản trị | React 18, React Leaflet, Lucide, Vitest | Phan Hoàng Vũ & Trịnh Minh Tuấn (FE 1 ghép nối) |
+| `client/src/features/places`, `reviews`, `maps`, `notifications`, `groups`, `admin` | Khám phá/chi tiết quán, đánh giá 4 tiêu chí, bản đồ Leaflet/OSRM, thông báo, hội nhóm, quản trị | React 18, React Leaflet, Lucide, Vitest | Phan Hoàng Vũ & Trịnh Minh Tuấn (ghép nối) |
 | `server/src/` (Cụm 1: `auth`, `users`, `bookmarks`, `posts`, `comments`, `upload`) | Nền tảng server, 6 mô-đun backend đầu, upload ảnh, SMTP OTP | Express, Mongoose, Zod, Cloudinary, Nodemailer | Nguyễn Duy Vương |
 | `server/src/` (Cụm 2: `places`, `reviews`, `notifications`, `reports`, `admin`, `rateLimit`) | Tìm kiếm không gian `$geoNear`, tính điểm 4 tiêu chí, Socket.IO, báo cáo, quản trị | Express, Mongoose, Socket.IO | Cao Tiến Dũng |
 | `server/src/utils/realPlacesData.ts`, `seedData.ts` | 124 quán ăn thật 3 km, 184 review, 22 bài viết | TypeScript, OpenStreetMap data | Cao Tiến Dũng khởi tạo, Trịnh Minh Tuấn mở rộng dữ liệu thật |
@@ -1834,7 +1834,7 @@ Tổng hợp theo mức ưu tiên: Must: 18/18 hoàn thành | Should: 5/5 hoàn 
 
 Chương này tổng hợp minh bạch cách nhóm sử dụng công cụ AI hỗ trợ phát triển trong HUST-Food (phân biệt hoàn toàn với tính năng sản phẩm — ứng dụng hiện không tích hợp API LLM vào runtime ở mục 5.6).
 
-> *Lưu ý quan trọng: Các mã `AI-xxx` dưới đây chỉ liệt kê phần có bằng chứng trực tiếp từ cấu hình repository và phiên làm việc hiện tại. Các thành viên Vương (BE 1), Dũng (BE 2), Vũ (FE 2) cần tự bổ sung đầy đủ nhật ký cá nhân vào Phụ lục A và cập nhật lại số liệu Bảng 9.3, 9.4 trước khi nộp.*
+> *Lưu ý quan trọng: Các mã `AI-xxx` dưới đây chỉ liệt kê phần có bằng chứng trực tiếp từ cấu hình repository và phiên làm việc hiện tại. Các thành viên Vương, Dũng, Vũ cần tự bổ sung đầy đủ nhật ký cá nhân vào Phụ lục A và cập nhật lại số liệu Bảng 9.3, 9.4 trước khi nộp.*
 
 ## 9.1. Quy ước sử dụng AI của nhóm
 
@@ -1976,10 +1976,10 @@ Nhóm gồm 4 thành viên, chia theo hai cặp song song BE 1 – FE 1 (Tài kh
 
 | Thành viên | Vai trò trong nhóm | Khía cạnh kỹ thuật phụ trách chính | Chức năng, mô-đun phụ trách | Người dự phòng |
 | :--- | :--- | :--- | :--- | :--- |
-| Trịnh Minh Tuấn *(Trưởng nhóm, FE 1)* `[tuanit2hust]` | Frontend Lead & UI Architect | React/TS/Tailwind, Axios/Zustand, tích hợp FE–BE, mở rộng dữ liệu & tính năng xã hội | `FR-01`–`07`, `FR-15`–`20`, `FR-24`–`27`; `MH-01`–`05`, `10`, `11`, `13`, `14`, `16`, `17`; `API-50`–`60` | Vũ (FE 2) |
-| Cao Tiến Dũng *(BE 2)* `[Dung16102004]` | Backend Dev & DevOps | MongoDB Atlas, `$geoNear`, Reviews, Socket.IO, Rate Limit, Admin | `FR-08`–`13`, `FR-21`–`23`; `API-31`–`49`; `places`, `reviews`, `notifications`, `reports`, `admin` | Vương (BE 1) |
-| Nguyễn Duy Vương *(BE 1)* `[Vuong]` | Backend Lead & Git Master | Khởi tạo repo, Express, 8 models gốc, JWT/OTP, Cloudinary, Postman | `FR-01`–`07`, `FR-15`–`18`; `API-01`–`30`; `docs/HUST-Food.postman_collection.json` | Dũng (BE 2) |
-| Phan Hoàng Vũ *(FE 2)* `[Hoang Vu]` | Frontend Dev & Map/UI | Thiết kế, Map (sáng/tối, mobile), Places/Reviews/Notif UI, Hội nhóm (`/groups`), Vitest 15 tests, `React.lazy` | `FR-08`–`13`, `FR-21`, `FR-28`; `MH-06`–`09`, `12`, `15`, `18`; `docs/05-ui-ux/` | Tuấn (FE 1) |
+| Trịnh Minh Tuấn (Trưởng nhóm) `[tuanit2hust]` | Frontend Lead & UI Architect | React/TS/Tailwind, Axios/Zustand, tích hợp FE–BE, mở rộng dữ liệu & tính năng xã hội | `FR-01`–`07`, `FR-15`–`20`, `FR-24`–`27`; `MH-01`–`05`, `10`, `11`, `13`, `14`, `16`, `17`; `API-50`–`60` | Vũ |
+| Cao Tiến Dũng `[Dung16102004]` | Backend Dev & DevOps | MongoDB Atlas, `$geoNear`, Reviews, Socket.IO, Rate Limit, Admin | `FR-08`–`13`, `FR-21`–`23`; `API-31`–`49`; `places`, `reviews`, `notifications`, `reports`, `admin` | Vương |
+| Nguyễn Duy Vương `[Vuong]` | Backend Lead & Git Master | Khởi tạo repo, Express, 8 models gốc, JWT/OTP, Cloudinary, Postman | `FR-01`–`07`, `FR-15`–`18`; `API-01`–`30`; `docs/HUST-Food.postman_collection.json` | Dũng |
+| Phan Hoàng Vũ `[Hoang Vu]` | Frontend Dev & Map/UI | Thiết kế, Map (sáng/tối, mobile), Places/Reviews/Notif UI, Hội nhóm (`/groups`), Vitest 15 tests, `React.lazy` | `FR-08`–`13`, `FR-21`, `FR-28`; `MH-06`–`09`, `12`, `15`, `18`; `docs/05-ui-ux/` | Tuấn |
 
 ## 10.2. Quản lý tiến độ
 
@@ -2017,7 +2017,7 @@ Thống kê tại phiên bản nộp `08a09b3`: `46` commit (không tính merge)
 
 ## 10.4. Đóng góp của từng thành viên
 
-**Bảng 10.4. Phiếu đóng góp cá nhân — Trịnh Minh Tuấn (Trưởng nhóm, FE 1)**
+**Bảng 10.4. Phiếu đóng góp cá nhân — Trịnh Minh Tuấn (Trưởng nhóm)**
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
@@ -2032,7 +2032,7 @@ Thống kê tại phiên bản nộp `08a09b3`: `46` commit (không tính merge)
 | Điểm chưa làm tốt | Push thẳng nhánh main ở giai đoạn tích hợp cuối với một số commit ngắn; chưa thiết lập CI/CD GitHub Actions, Docker và kiểm thử E2E Playwright; chưa ghi nhận quy trình rà soát chéo PR trên GitHub |
 | Phần sẵn sàng trình bày khi vấn đáp | (1) Axios refresh queue; (2) Guest Mode guard; (3) Kết bạn/Nhắn tin Socket.IO; (4) `ImageLightbox`; (5) Quy trình chuẩn hóa 124 quán thật |
 
-**Bảng 10.5. Phiếu đóng góp cá nhân — Cao Tiến Dũng (BE 2)**
+**Bảng 10.5. Phiếu đóng góp cá nhân — Cao Tiến Dũng**
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
@@ -2047,7 +2047,7 @@ Thống kê tại phiên bản nộp `08a09b3`: `46` commit (không tính merge)
 | Điểm chưa làm tốt | Chưa thiết lập CI/CD tự động; chưa viết test tự động cho admin và socket; rà soát chéo pull request giữa các thành viên chưa đầy đủ |
 | Phần sẵn sàng trình bày khi vấn đáp | (1) Tìm quán gần theo bán kính trên bản đồ; (2) Chặn đánh giá trùng và tự tính lại điểm quán; (3) Thông báo realtime có xác thực người dùng; (4) Chống spam bằng giới hạn số request và triển khai hệ thống lên Render |
 
-**Bảng 10.6. Phiếu đóng góp cá nhân — Nguyễn Duy Vương (BE 1)**
+**Bảng 10.6. Phiếu đóng góp cá nhân — Nguyễn Duy Vương**
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
@@ -2062,7 +2062,7 @@ Thống kê tại phiên bản nộp `08a09b3`: `46` commit (không tính merge)
 | Điểm chưa làm tốt | Giai đoạn đầu còn một số commit gộp lớn hoặc thông điệp chưa chuẩn Conventional Commits (`sua loi`, `fix`, `edit`); chưa có rà soát chéo pull request; ban đầu còn fallback secret mặc định trong `jwt.ts` (đã được vá và đẩy lên Render ở commit `89bd2ea` ngày 27/12/2026). |
 | Phần sẵn sàng trình bày khi vấn đáp | (1) Kiến trúc phân tầng BE 1, `apiResponse.ts` và `error.middleware.ts`; (2) Luồng đăng ký/đăng nhập, xoay vòng JWT Refresh Token và OTP SMTP; (3) Middleware xác thực, phân quyền RBAC và Zod chống mass assignment; (4) Thiết kế 10 model gốc, `unique index` và upload ảnh Multer + Cloudinary; (5) Kiểm thử API với Postman Collection và `be1.test.ts` (15/15 ca pass). |
 
-**Bảng 10.7. Phiếu đóng góp cá nhân — Phan Hoàng Vũ (FE 2)**
+**Bảng 10.7. Phiếu đóng góp cá nhân — Phan Hoàng Vũ**
 
 | Nội dung | Thành viên tự điền |
 | :--- | :--- |
