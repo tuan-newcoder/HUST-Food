@@ -5,7 +5,7 @@
 ## BÁO CÁO KẾT QUẢ THỰC HIỆN PROJECT
 ### Học phần: IT4409 - Công nghệ Web và dịch vụ trực tuyến
 
-# HUST-FOOD: MẠNG XÃ HỘI ẨM THỰC, BẢN ĐỒ TƯƠNG TÁC VÀ ĐÁNH GIÁ QUÁN ĂN
+# HUST-FOOD: MẠNG XÃ HỘI ẨM THỰC, BẢN ĐỒ ẨM THỰC & ĐÁNH GIÁ QUÁN ĂN
 
 - **Nhóm:** 19
 - **Mã lớp học:** 172920
