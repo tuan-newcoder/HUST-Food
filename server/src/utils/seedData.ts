@@ -25,6 +25,11 @@ const OLD_DUMMY_POST_TITLES = [
   '[Quảng cáo] Nhận làm hộ đồ án giá rẻ siêu tốc liên hệ ngay',
 ];
 
+const OLD_REPLACED_AVATARS = new Set([
+  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=faces',
+  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=faces',
+]);
+
 const ensureUser = async (payload: {
   username: string;
   email: string;
@@ -38,6 +43,12 @@ const ensureUser = async (payload: {
   let user = await User.findOne({ username: payload.username });
   if (!user) {
     user = await User.create(payload);
+  } else if (
+    (payload.username === 'tranglee' || payload.username === 'namhoang_cook') &&
+    OLD_REPLACED_AVATARS.has(user.avatarUrl)
+  ) {
+    user.avatarUrl = payload.avatarUrl;
+    await user.save();
   }
   return user;
 };
@@ -86,7 +97,7 @@ const seedData = async () => {
         email: 'trang.le@hustfood.vn',
         passwordHash: defaultPassHash,
         fullName: 'Lê Minh Trang',
-        avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=faces',
+        avatarUrl: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=200&h=200&fit=crop',
         bio: 'Reviewer món ngon quanh Trần Đại Nghĩa - Lê Thanh Nghị - Mai Hắc Đế',
         role: 'USER',
         status: 'ACTIVE',
@@ -96,7 +107,7 @@ const seedData = async () => {
         email: 'nam.hoang@hustfood.vn',
         passwordHash: defaultPassHash,
         fullName: 'Hoàng Nam',
-        avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=faces',
+        avatarUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop',
         bio: 'Đầu bếp KTX • Chia sẻ công thức nấu ăn tiết kiệm & quán ăn thật',
         role: 'USER',
         status: 'ACTIVE',

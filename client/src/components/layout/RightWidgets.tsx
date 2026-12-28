@@ -45,7 +45,7 @@ const DEFAULT_TOP_REVIEWERS: TopReviewerItem[] = [
     name: 'Lê Minh Trang',
     username: 'tranglee',
     avatar:
-      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=faces',
+      'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=200&h=200&fit=crop',
     postsCount: 38,
     subtitle: 'Chuyên gia Bún cá',
   },

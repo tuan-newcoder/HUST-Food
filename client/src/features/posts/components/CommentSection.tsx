@@ -28,7 +28,7 @@ const MOCK_COMMENTS: Comment[] = [
       _id: 'usr_mock_1',
       username: 'hoang_nam',
       fullName: 'Hoàng Nam',
-      avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop',
+      avatarUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop',
     },
     repliesCount: 1,
     createdAt: '2026-11-08T10:00:00Z',

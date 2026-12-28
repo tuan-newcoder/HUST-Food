@@ -68,7 +68,7 @@ export const INITIAL_REVIEWS: Record<string, Review[]> = Object.fromEntries(
             username: 'tranglee',
             fullName: 'Lê Minh Trang',
             avatarUrl:
-              'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=faces',
+              'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=200&h=200&fit=crop',
           },
           createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
         },
